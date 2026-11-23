@@ -16,7 +16,7 @@ export function badgeSvg(label: string, title: string, unlocked: boolean, size =
   </g>
   <g transform="rotate(-10 60 60)">
     <text font-family="var(--font-sans)" font-size="10.5" font-weight="800" letter-spacing="1.5" fill="${ink}">
-      <textPath href="#${id}" startOffset="50%" text-anchor="middle">${escapeXml(title.toUpperCase())}</textPath>
+      <textPath href="#${id}" startOffset="25%" text-anchor="middle">${escapeXml(title.toUpperCase())}</textPath>
     </text>
     <text x="60" y="${label.length > 2 ? 66 : 70}" text-anchor="middle" font-family="var(--font-hand)" font-weight="700"
       font-size="${label.length > 2 ? 20 : 30}" fill="${ink}">${escapeXml(label)}</text>

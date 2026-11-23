@@ -275,6 +275,7 @@
 
 .diagram {
   margin-block: 1.6em;
+  margin-inline: 0;
   padding: 20px;
   border-radius: var(--radius-l);
   border: 1px solid var(--line);

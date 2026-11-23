@@ -69,7 +69,7 @@ if (form) {
     const message = passed
       ? score === total
         ? '¡Pleno! No has fallado ni una.'
-        : `¡Aprobado! Repasa las ${total - score === 1 ? 'explicación de la pregunta' : 'explicaciones de las preguntas'} que has fallado antes de seguir.`
+        : `¡Aprobado! Repasa ${total - score === 1 ? 'la explicación de la pregunta' : 'las explicaciones de las preguntas'} que has fallado antes de seguir.`
       : `Te faltan ${needed - score} ${needed - score === 1 ? 'acierto' : 'aciertos'} para aprobar. Lee las explicaciones de abajo, repasa la lección correspondiente y vuelve a intentarlo.`;
 
     result.hidden = false;

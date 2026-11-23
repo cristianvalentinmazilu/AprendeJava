@@ -76,8 +76,12 @@ p {
 
 code,
 kbd,
-pre {
+pre,
+.cm-content {
   font-family: var(--font-mono);
+  /* Sin ligaduras: quien empieza debe ver «<=» y «==» tal y como se teclean. */
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 kbd {
@@ -418,7 +422,7 @@ kbd {
 
 @media (max-width: 1023px) {
   .side-close {
-    display: inline-grid;
+    display: grid;
     margin: 0 0 8px auto;
   }
 }

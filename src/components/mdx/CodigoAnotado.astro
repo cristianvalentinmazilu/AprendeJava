@@ -48,11 +48,11 @@ const { lineas, titulo } = Astro.props;
     border-radius: 4px;
   }
   .ann-row[data-noted] .ann-code {
-    background: color-mix(in srgb, var(--marker) 40%, transparent);
+    background: color-mix(in srgb, var(--marker) 28%, transparent);
   }
   .ann-note {
     font-size: 1.3rem;
-    white-space: nowrap;
+    min-width: 12ch;
   }
   .ann-note::before {
     content: '← ';

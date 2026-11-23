@@ -43,8 +43,8 @@ const tools = [
               <h2 class="side-block-title" id={`side-${block.id}`}>
                 {block.title}
               </h2>
-              <span class="side-block-count" data-block-count title="Lecciones completadas">
-                0/{ready.length}
+              <span class="side-block-count" data-block-count={ready.length > 0 ? '' : undefined} title="Lecciones completadas">
+                {ready.length > 0 ? `0/${ready.length}` : 'pronto'}
               </span>
             </div>
             <div class="boxes" aria-hidden="true">

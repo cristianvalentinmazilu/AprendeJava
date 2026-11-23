@@ -52,8 +52,12 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && sidebar?.dataset.open === 'true') setMenu(false);
 });
 
-// La lección actual, visible en la barra lateral.
-sidebar?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'center' });
+// La lección actual, visible en la barra lateral (desplazando solo la barra, no la página).
+const current = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
+if (sidebar && current) {
+  const top = current.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+  sidebar.scrollTop += top - sidebar.clientHeight / 2;
+}
 
 // ---------- Progreso en la barra lateral ----------
 function renderProgress() {
@@ -75,7 +79,7 @@ function renderProgress() {
     const stats = blockStats(p, block);
     const section = document.querySelector<HTMLElement>(`.side-block[data-block="${block.id}"]`);
     if (!section) continue;
-    const count = section.querySelector('[data-block-count]');
+    const count = stats.lessonsTotal > 0 ? section.querySelector('[data-block-count]') : null;
     if (count) count.textContent = `${stats.lessonsComplete}/${stats.lessonsTotal}`;
     section.dataset.complete = String(stats.lessonsTotal > 0 && stats.lessonsComplete === stats.lessonsTotal);
     const exam = section.querySelector<HTMLElement>('.side-link[data-exam]');
