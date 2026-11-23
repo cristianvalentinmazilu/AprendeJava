@@ -565,7 +565,7 @@ kbd {
 }
 
 .side-link[aria-current='page'] .side-title {
-  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--marker) 70%, transparent) 62%);
+  background: linear-gradient(transparent 74%, color-mix(in srgb, var(--marker) 65%, transparent) 74%);
 }
 
 .side-link[data-soon='true'] {
