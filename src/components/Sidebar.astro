@@ -1,0 +1,113 @@
+---
+import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
+import Icon from './Icon.astro';
+
+interface Props {
+  currentSlug?: string;
+  currentExam?: string;
+  currentPath?: string;
+}
+const { currentSlug, currentExam, currentPath } = Astro.props;
+const { blocks } = await getCourse();
+const tools = [
+  { href: url('/playground/'), label: 'Playground de Java', key: 'playground' },
+  { href: url('/glosario/'), label: 'Glosario', key: 'glosario' },
+  { href: url('/progreso/'), label: 'Tu progreso y logros', key: 'progreso' },
+];
+---
+
+<aside class="sidebar" id="sidebar" aria-label="Temario del curso" data-open="false">
+  <button class="icon-btn side-close" type="button" data-close-menu aria-label="Cerrar el temario">
+    <Icon name="close" />
+  </button>
+
+  <div class="storage-warning" data-storage-warning hidden>
+    Este navegador no deja guardar datos: tu progreso se perderá al cerrar la pestaña.
+  </div>
+
+  <div class="side-status" data-course-status>
+    <span data-course-summary>Tu progreso se guarda en este navegador.</span>
+    <div class="side-status-bar" aria-hidden="true"><span data-course-bar></span></div>
+  </div>
+
+  <nav aria-label="Lecciones">
+    {
+      blocks.map((block) => {
+        const ready = block.lessons.filter((l) => l.ready);
+        return (
+          <section class="side-block" data-block={block.id} aria-labelledby={`side-${block.id}`}>
+            <div class="side-block-head">
+              <span class="side-block-num" aria-hidden="true">
+                {block.number}
+              </span>
+              <h2 class="side-block-title" id={`side-${block.id}`}>
+                {block.title}
+              </h2>
+              <span class="side-block-count" data-block-count title="Lecciones completadas">
+                0/{ready.length}
+              </span>
+            </div>
+            <div class="boxes" aria-hidden="true">
+              {ready.map((l) => (
+                <span data-box={l.slug} />
+              ))}
+            </div>
+            <ul class="side-lessons">
+              {block.lessons.map((lesson) => (
+                <li>
+                  <a
+                    class="side-link"
+                    href={lessonUrl(lesson.id)}
+                    aria-current={lesson.slug === currentSlug ? 'page' : undefined}
+                    data-lesson={lesson.ready ? lesson.slug : undefined}
+                    data-exercises={lesson.ready ? lesson.exerciseIds.join(',') : undefined}
+                    data-soon={lesson.ready ? undefined : 'true'}
+                  >
+                    <span class="side-title">{lesson.title}</span>
+                    <span class="side-count" data-lesson-count>
+                      {lesson.ready
+                        ? lesson.exerciseIds.length > 0
+                          ? `0/${lesson.exerciseIds.length}`
+                          : 'leer'
+                        : 'pronto'}
+                    </span>
+                  </a>
+                </li>
+              ))}
+              <li class="side-exam">
+                <a
+                  class="side-link"
+                  href={examUrl(block.id)}
+                  aria-current={currentExam === block.id ? 'page' : undefined}
+                  data-exam={block.examReady ? block.id : undefined}
+                  data-soon={block.examReady ? undefined : 'true'}
+                >
+                  <span class="side-title">Examen: {block.title}</span>
+                  <span class="side-count" data-exam-state>
+                    {block.examReady ? `${block.examQuestions} preguntas` : 'pronto'}
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        );
+      })
+    }
+  </nav>
+
+  <nav class="side-tools" aria-labelledby="side-tools-title">
+    <p class="side-tools-title" id="side-tools-title">Herramientas</p>
+    <ul class="side-lessons">
+      {
+        tools.map((t) => (
+          <li>
+            <a class="side-link" href={t.href} aria-current={currentPath === t.key ? 'page' : undefined}>
+              <span class="side-title">{t.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</aside>
+<div class="sidebar-backdrop" data-open="false" data-close-menu></div>

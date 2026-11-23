@@ -1,0 +1,117 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/caveat';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/prose.css';
+import '../styles/code.css';
+
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import Moka from '../components/Moka.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { SITE } from '../data/site';
+import { getClientCourse, url } from '../lib/course';
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentSlug?: string;
+  currentExam?: string;
+  currentPath?: string;
+}
+
+const { title, description = SITE.description, currentSlug, currentExam, currentPath } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const clientCourse = await getClientCourse();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta name="theme-color" content="#fbfcfe" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a2321" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // Aplica el tema antes de pintar la página para evitar parpadeos.
+      (function () {
+        var dark = false;
+        try {
+          var saved = localStorage.getItem('aprende-java:tema');
+          dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {
+          dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="site-header">
+      <button class="icon-btn menu-btn" type="button" data-open-menu aria-controls="sidebar" aria-expanded="false" aria-label="Abrir el temario">
+        <Icon name="menu" />
+      </button>
+      <a class="brand" href={url('/')}>
+        <Moka />
+        <span>Aprende <span class="brand-java">Java</span></span>
+      </a>
+      <span class="header-spacer"></span>
+      <button class="search-trigger" type="button" data-open-search aria-haspopup="dialog" aria-label="Buscar en el curso">
+        <Icon name="search" />
+        <span class="search-label">Buscar lecciones…</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Cambiar a modo oscuro">
+        <span class="t-dark"><Icon name="moon" /></span>
+        <span class="t-light"><Icon name="sun" /></span>
+      </button>
+    </header>
+
+    <div class="shell">
+      <Sidebar currentSlug={currentSlug} currentExam={currentExam} currentPath={currentPath} />
+      <div class="main">
+        <main id="contenido" tabindex="-1">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+    </div>
+
+    <SearchDialog />
+    <script type="application/json" id="datos-curso" set:html={JSON.stringify(clientCourse).replace(/</g, '\\u003c')} />
+
+    <script>
+      import '../scripts/layout';
+    </script>
+
+    <style is:global>
+      .theme-toggle .t-light,
+      :root[data-theme='dark'] .theme-toggle .t-dark {
+        display: none;
+      }
+      :root[data-theme='dark'] .theme-toggle .t-light {
+        display: contents;
+      }
+      main:focus {
+        outline: none;
+      }
+    </style>
+  </body>
+</html>

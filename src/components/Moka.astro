@@ -1,0 +1,14 @@
+---
+import { mokaSvg } from '../lib/moka-svg';
+import type { Mood } from '../lib/explain';
+
+interface Props {
+  mood?: Mood;
+  class?: string;
+  size?: number;
+}
+const { mood = 'normal', class: extra = '', size } = Astro.props;
+const svg = mokaSvg(mood, `moka ${extra}`.trim());
+---
+
+<Fragment set:html={size ? svg.replace('<svg ', `<svg width="${size}" height="${size}" `) : svg} />

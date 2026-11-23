@@ -1,0 +1,137 @@
+---
+import { url } from '../lib/course';
+import Icon from './Icon.astro';
+---
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index={url('/buscar.json')}>
+  <form method="dialog" class="search-box" role="search">
+    <h2 id="search-title" class="visually-hidden">Buscar en el curso</h2>
+    <Icon name="search" />
+    <input
+      id="search-input"
+      type="search"
+      placeholder="Busca una lección o un término: bucle, String, null…"
+      autocomplete="off"
+      spellcheck="false"
+      aria-controls="search-results"
+      aria-describedby="search-help"
+    />
+    <button class="icon-btn" type="submit" value="cancel" aria-label="Cerrar el buscador">
+      <Icon name="close" />
+    </button>
+  </form>
+  <p id="search-help" class="search-help">
+    <kbd>↑</kbd> <kbd>↓</kbd> para moverte, <kbd>Intro</kbd> para abrir, <kbd>Esc</kbd> para cerrar.
+  </p>
+  <ul id="search-results" class="search-results" role="listbox" aria-label="Resultados"></ul>
+  <p class="search-empty" data-search-empty hidden></p>
+</dialog>
+
+<style>
+  .search-dialog {
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(560px, calc(100vh - 80px));
+    margin: 72px auto auto;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.25);
+    overflow: hidden;
+  }
+
+  .search-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .search-dialog::backdrop {
+    background: rgb(10 14 25 / 0.5);
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .search-box :global(svg) {
+    width: 20px;
+    height: 20px;
+    color: var(--ink-3);
+    flex: none;
+  }
+
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    font-size: var(--step-1);
+    outline: none;
+  }
+
+  .search-help {
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+  }
+
+  .search-results :global(a) {
+    display: block;
+    padding: 10px 12px;
+    border-radius: var(--radius-m);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .search-results :global(a[aria-selected='true']),
+  .search-results :global(a:hover) {
+    background: var(--blue-soft);
+  }
+
+  .search-results :global(.r-kind) {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    font-weight: 650;
+  }
+
+  .search-results :global(.r-title) {
+    font-weight: 750;
+  }
+
+  .search-results :global(.r-text) {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-results :global(mark) {
+    background: var(--marker);
+    color: var(--marker-ink);
+    border-radius: 2px;
+  }
+
+  .search-empty {
+    margin: 0;
+    padding: 20px 16px 24px;
+    color: var(--ink-2);
+  }
+</style>

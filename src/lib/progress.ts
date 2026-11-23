@@ -1,0 +1,214 @@
+// Progreso del alumno guardado en localStorage (solo en el navegador).
+// Todas las operaciones van con try/catch: si el navegador bloquea el
+// almacenamiento (modo privado, cookies desactivadas…), la web sigue
+// funcionando y el progreso se guarda solo en memoria mientras dure la visita.
+
+import type { ClientCourse } from './course';
+
+const STORAGE_KEY = 'aprende-java:progreso:v1';
+const CODE_PREFIX = 'aprende-java:codigo:';
+export const CHANGE_EVENT = 'aprende-java:progreso';
+
+export interface ExamResult {
+  score: number;
+  total: number;
+  passed: boolean;
+  at: number;
+}
+
+export interface Progress {
+  v: 1;
+  /** «leccion/ejercicio» -> fecha en la que se resolvió. */
+  exercises: Record<string, number>;
+  /** Lecciones sin ejercicios marcadas como leídas. */
+  read: Record<string, number>;
+  /** Mejor resultado de cada examen, por id de bloque. */
+  exams: Record<string, ExamResult>;
+}
+
+const empty = (): Progress => ({ v: 1, exercises: {}, read: {}, exams: {} });
+
+let memory: Progress | null = null;
+let storageOk: boolean | null = null;
+
+export function storageAvailable(): boolean {
+  if (storageOk !== null) return storageOk;
+  try {
+    const probe = '__aprende-java__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    storageOk = true;
+  } catch {
+    storageOk = false;
+  }
+  return storageOk;
+}
+
+export function loadProgress(): Progress {
+  if (memory) return memory;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.v === 1) {
+        memory = { ...empty(), ...parsed };
+        return memory!;
+      }
+    }
+  } catch {
+    /* almacenamiento no disponible o JSON dañado: empezamos de cero */
+  }
+  memory = empty();
+  return memory;
+}
+
+function persist(p: Progress) {
+  memory = p;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+  } catch {
+    /* sin almacenamiento: se queda en memoria */
+  }
+  window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
+}
+
+// Si el progreso cambia en otra pestaña, recargamos la copia en memoria.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) {
+      memory = null;
+      window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
+    }
+  });
+}
+
+export const exerciseKey = (lesson: string, exercise: string) => `${lesson}/${exercise}`;
+
+export function isExerciseSolved(lesson: string, exercise: string): boolean {
+  return Boolean(loadProgress().exercises[exerciseKey(lesson, exercise)]);
+}
+
+export function markExerciseSolved(lesson: string, exercise: string) {
+  const p = loadProgress();
+  const key = exerciseKey(lesson, exercise);
+  if (p.exercises[key]) return;
+  persist({ ...p, exercises: { ...p.exercises, [key]: Date.now() } });
+}
+
+export function isLessonRead(lesson: string): boolean {
+  return Boolean(loadProgress().read[lesson]);
+}
+
+export function markLessonRead(lesson: string) {
+  const p = loadProgress();
+  if (p.read[lesson]) return;
+  persist({ ...p, read: { ...p.read, [lesson]: Date.now() } });
+}
+
+export function recordExam(block: string, score: number, total: number, passed: boolean): { firstPass: boolean } {
+  const p = loadProgress();
+  const prev = p.exams[block];
+  const firstPass = passed && !prev?.passed;
+  // Guardamos el mejor intento y no se pierde un aprobado anterior.
+  const best = !prev || score / total > prev.score / prev.total ? { score, total, passed, at: Date.now() } : prev;
+  persist({ ...p, exams: { ...p.exams, [block]: { ...best, passed: best.passed || Boolean(prev?.passed) } } });
+  return { firstPass };
+}
+
+export function resetProgress() {
+  try {
+    const remove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k === STORAGE_KEY || k.startsWith(CODE_PREFIX))) remove.push(k);
+    }
+    remove.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* nada que borrar */
+  }
+  persist(empty());
+}
+
+// ---------- Código guardado de los ejercicios ----------
+
+export function loadCode(key: string): string | null {
+  try {
+    return localStorage.getItem(CODE_PREFIX + key);
+  } catch {
+    return null;
+  }
+}
+
+export function saveCode(key: string, code: string) {
+  try {
+    localStorage.setItem(CODE_PREFIX + key, code);
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+export function clearCode(key: string) {
+  try {
+    localStorage.removeItem(CODE_PREFIX + key);
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+// ---------- Estadísticas a partir del temario ----------
+
+export function readCourse(): ClientCourse {
+  const el = document.getElementById('datos-curso');
+  try {
+    return el ? JSON.parse(el.textContent || '[]') : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface LessonStats {
+  solved: number;
+  total: number;
+  complete: boolean;
+}
+
+export function lessonStats(p: Progress, slug: string, exercises: string[]): LessonStats {
+  if (exercises.length === 0) {
+    const read = Boolean(p.read[slug]);
+    return { solved: read ? 1 : 0, total: 1, complete: read };
+  }
+  const solved = exercises.filter((id) => p.exercises[exerciseKey(slug, id)]).length;
+  return { solved, total: exercises.length, complete: solved === exercises.length };
+}
+
+export function blockStats(p: Progress, block: ClientCourse[number]) {
+  const lessons = block.lessons.map((l) => lessonStats(p, l.slug, l.exercises));
+  const exercisesTotal = block.lessons.reduce((n, l) => n + l.exercises.length, 0);
+  const exercisesSolved = block.lessons.reduce(
+    (n, l) => n + l.exercises.filter((id) => p.exercises[exerciseKey(l.slug, id)]).length,
+    0,
+  );
+  return {
+    lessonsComplete: lessons.filter((l) => l.complete).length,
+    lessonsTotal: lessons.length,
+    exercisesSolved,
+    exercisesTotal,
+    examPassed: Boolean(p.exams[block.id]?.passed),
+  };
+}
+
+export function courseStats(p: Progress, course: ClientCourse) {
+  const blocks = course.map((b) => blockStats(p, b));
+  return {
+    exercisesSolved: blocks.reduce((n, b) => n + b.exercisesSolved, 0),
+    exercisesTotal: blocks.reduce((n, b) => n + b.exercisesTotal, 0),
+    lessonsComplete: blocks.reduce((n, b) => n + b.lessonsComplete, 0),
+    lessonsTotal: blocks.reduce((n, b) => n + b.lessonsTotal, 0),
+    examsPassed: blocks.filter((b) => b.examPassed).length,
+    examsTotal: course.filter((b) => b.examReady).length,
+  };
+}
+
+export function onProgressChange(cb: () => void) {
+  window.addEventListener(CHANGE_EVENT, cb);
+}

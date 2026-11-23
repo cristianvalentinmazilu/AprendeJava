@@ -1,0 +1,601 @@
+/* Bloques de código, ejemplos ejecutables, consola, editor, Moka y ejercicios. */
+
+pre.astro-code {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line);
+  background: var(--code-bg) !important;
+  font-size: var(--code-size);
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+pre.astro-code code {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Bloque con barra (título y acciones) ---------- */
+
+.code-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.prose .code-block {
+  margin-top: 1.2em;
+}
+
+.code-block > pre.astro-code {
+  border: 0;
+  border-radius: 0;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 6px 4px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--step--1);
+}
+
+.code-title {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-note {
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+
+.code-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.code-block .cm-editor {
+  max-height: 520px;
+}
+
+/* ---------- Consola de salida ---------- */
+
+.console {
+  background: var(--console-bg);
+  color: var(--console-ink);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.code-block .console {
+  border-top: 1px solid var(--line);
+}
+
+.console-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 0;
+  color: var(--console-dim);
+}
+
+.console-status {
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.console-status[data-state='ok'] {
+  color: var(--console-green);
+}
+
+.console-status[data-state='error'] {
+  color: var(--console-red);
+}
+
+.console-body {
+  margin: 0;
+  padding: 8px 14px 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.console-body .err {
+  color: var(--console-red);
+}
+
+.console-body .dim {
+  color: var(--console-dim);
+}
+
+.console-foot {
+  padding: 0 14px 10px;
+  color: var(--console-dim);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+}
+
+.spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Moka (mascota) ---------- */
+
+.moka {
+  overflow: visible;
+}
+
+.moka .steam path {
+  animation: steam 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.moka .steam path:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.moka .steam path:nth-child(3) {
+  animation-delay: 1s;
+}
+
+@keyframes steam {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(2px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(-3px);
+  }
+}
+
+.moka .face > g {
+  display: none;
+}
+
+.moka[data-mood='normal'] .face .m-normal,
+.moka:not([data-mood]) .face .m-normal,
+.moka[data-mood='feliz'] .face .m-feliz,
+.moka[data-mood='pensando'] .face .m-pensando,
+.moka[data-mood='preocupada'] .face .m-preocupada {
+  display: inline;
+}
+
+.moka-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+}
+
+.code-block .moka-row {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.moka-row .moka {
+  width: 64px;
+  height: 64px;
+}
+
+.moka-bubble {
+  position: relative;
+  padding: 10px 14px 12px;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 14px;
+  background: var(--surface);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.moka-bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 20px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-left: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  transform: rotate(45deg);
+}
+
+.moka-bubble p {
+  margin: 0;
+}
+
+.moka-bubble p + p {
+  margin-top: 0.5em;
+}
+
+.moka-title {
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  font-weight: 650;
+  color: var(--red);
+}
+
+.moka-bubble[data-mood='feliz'] .moka-title {
+  color: var(--green);
+}
+
+.moka-bubble[data-mood='normal'] .moka-title {
+  color: var(--blue);
+}
+
+.moka-line {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-3);
+  margin-left: 0.4em;
+}
+
+.moka-bubble code {
+  font-size: 0.86em;
+  padding: 0.08em 0.32em;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+/* ---------- Ejercicios ---------- */
+
+.exercises {
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 2px solid var(--ink);
+}
+
+.ex-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.ex-head h2 {
+  font-size: var(--step-3);
+}
+
+.ex-score {
+  color: var(--ink-2);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 20px;
+}
+
+.ex-tab {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-tab:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.ex-tab[aria-selected='true'] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--on-blue);
+}
+
+.ex-tab[data-solved='true']:not([aria-selected='true']) {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.ex-panel[hidden] {
+  display: none;
+}
+
+.ex-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ex-panel-head h3 {
+  font-size: var(--step-2);
+}
+
+.ex-panel-head small {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--step--1);
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+
+.ex-solved {
+  display: none;
+}
+
+.ex-panel[data-solved='true'] .ex-solved {
+  display: inline-flex;
+}
+
+.ex-prompt {
+  margin-top: 12px;
+  font-size: var(--step-1);
+  line-height: 1.6;
+}
+
+.ex-prompt > * + * {
+  margin-top: 0.8em;
+}
+
+.ex-prompt p {
+  margin-bottom: 0;
+}
+
+.ex-prompt :not(pre) > code {
+  font-size: 0.86em;
+  padding: 0.12em 0.36em;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.ex-check {
+  margin-top: 16px;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+.ex-check-title {
+  font-weight: 750;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.ex-check pre {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-s);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  font-size: 0.84rem;
+  white-space: pre-wrap;
+}
+
+.ex-check ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.ex-check code {
+  font-size: 0.9em;
+}
+
+.ex-workspace {
+  margin-top: 18px;
+}
+
+.ex-editor {
+  min-height: 160px;
+}
+
+.ex-editor-fallback {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: var(--code-size);
+  white-space: pre;
+  overflow-x: auto;
+  min-height: 160px;
+}
+
+.ex-stdin {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--step--1);
+}
+
+.ex-stdin label {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.ex-stdin textarea {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  resize: vertical;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--code-bg);
+}
+
+.ex-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ex-actions .shortcut {
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}
+
+.ex-actions .spacer {
+  flex: 1;
+}
+
+.ex-feedback {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.ex-feedback[hidden] {
+  display: none;
+}
+
+.ex-feedback .console {
+  border-bottom: 1px solid var(--line);
+}
+
+.test-list {
+  list-style: none;
+  margin: 0;
+  padding: 10px 14px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.92rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.test-list li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 6px;
+}
+
+.test-list .mark {
+  font-weight: 900;
+}
+
+.test-list .pass .mark {
+  color: var(--green);
+}
+
+.test-list .fail .mark {
+  color: var(--red);
+}
+
+.test-list code {
+  font-size: 0.88em;
+}
+
+.test-list .why {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.88em;
+}
+
+.diff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--step--1);
+}
+
+.diff p {
+  margin: 0 0 4px;
+  font-weight: 750;
+  color: var(--ink-2);
+}
+
+.diff pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-s);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.diff .bad-line {
+  background: var(--red-soft);
+  box-shadow: inset 2px 0 0 var(--red);
+}
+
+@media (max-width: 640px) {
+  .diff {
+    grid-template-columns: 1fr;
+  }
+}
+
+.solution {
+  margin-top: 14px;
+}
+
+.solution[hidden] {
+  display: none;
+}
+
+.solution .code-title {
+  color: var(--green);
+}
+
+.lesson-done {
+  margin-top: 48px;
+  padding: 18px 20px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-l);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.lesson-done p {
+  margin: 0;
+  flex: 1 1 260px;
+  color: var(--ink-2);
+}
