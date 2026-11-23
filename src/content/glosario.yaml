@@ -1,0 +1,376 @@
+# Glosario de términos de Java. Cada término: id (para el enlace), term, definition,
+# example (opcional, código Java), lesson (slug de la lección relacionada, opcional) y aka (sinónimos para el buscador).
+
+- id: ambito
+  term: Ámbito
+  aka: [scope, alcance]
+  definition: Zona del código donde existe una variable. Una variable declarada dentro de unas llaves solo existe dentro de ellas.
+  example: |
+    for (int i = 0; i < 3; i++) {
+        // aquí existe i
+    }
+    // aquí i ya no existe
+  lesson: metodos
+
+- id: argumento
+  term: Argumento
+  definition: Valor concreto que pasas a un método al llamarlo. Se copia en el parámetro correspondiente.
+  example: |
+    saludar("Ana");   // "Ana" es el argumento
+  lesson: metodos
+
+- id: array
+  term: Array
+  aka: [arreglo, vector, matriz]
+  definition: Estructura de tamaño fijo que guarda varios valores del mismo tipo, cada uno en una posición numerada desde 0.
+  example: |
+    int[] notas = {7, 9, 5};
+    System.out.println(notas[0]);   // 7
+  lesson: arrays
+
+- id: atributo
+  term: Atributo
+  aka: [campo, propiedad, field]
+  definition: Variable que pertenece a un objeto y forma parte de su estado. Se declara dentro de la clase, fuera de los métodos.
+  example: |
+    class Perro {
+        String nombre;   // atributo
+    }
+  lesson: clases-y-objetos
+
+- id: boolean
+  term: boolean
+  aka: [booleano, 'true', 'false']
+  definition: Tipo primitivo que solo puede valer `true` (verdadero) o `false` (falso). Es el resultado de cualquier comparación.
+  example: |
+    boolean mayorDeEdad = edad >= 18;
+  lesson: variables-y-tipos
+
+- id: bucle
+  term: Bucle
+  aka: [loop, iteración, while, for]
+  definition: Estructura que repite un bloque de código mientras se cumple una condición. En Java hay `while`, `do-while`, `for` y for-each.
+  example: |
+    for (int i = 1; i <= 3; i++) {
+        System.out.println(i);
+    }
+  lesson: bucles
+
+- id: bytecode
+  term: Bytecode
+  definition: Código intermedio que genera el compilador de Java en los ficheros `.class`. No lo ejecuta tu procesador directamente, sino la máquina virtual de Java (JVM), y por eso el mismo programa funciona en Windows, macOS o Linux.
+
+- id: camelcase
+  term: camelCase
+  definition: Forma de escribir nombres de varias palabras sin espacios, con la primera en minúscula y las demás con mayúscula inicial. Es la costumbre en Java para variables y métodos.
+  example: |
+    int numeroDeAlumnos = 28;
+    double calcularMedia() { … }
+  lesson: variables-y-tipos
+
+- id: cast
+  term: Cast
+  aka: [conversión de tipos, casting]
+  definition: Conversión explícita de un valor a otro tipo, escribiendo el tipo entre paréntesis. Al pasar de `double` a `int` se pierden los decimales.
+  example: |
+    double precio = 9.99;
+    int entero = (int) precio;   // 9
+  lesson: variables-y-tipos
+
+- id: char
+  term: char
+  aka: [carácter]
+  definition: Tipo primitivo que guarda un único carácter. Se escribe entre comillas simples.
+  example: |
+    char inicial = 'J';
+  lesson: variables-y-tipos
+
+- id: clase
+  term: Clase
+  aka: [class]
+  definition: Plano o plantilla que define los atributos y los métodos que tendrán sus objetos. Todo código Java vive dentro de una clase.
+  example: |
+    class Libro {
+        String titulo;
+        int paginas;
+    }
+  lesson: clases-y-objetos
+
+- id: compilador
+  term: Compilador
+  aka: [compilar, javac]
+  definition: Programa (`javac`) que comprueba tu código y lo traduce a bytecode. Si encuentra un error de sintaxis o de tipos, no genera nada y te dice en qué línea está el problema.
+
+- id: concatenar
+  term: Concatenar
+  aka: [juntar textos]
+  definition: Unir textos (y otros valores) para formar uno solo. En Java se hace con el operador `+` cuando uno de los lados es un `String`.
+  example: |
+    String saludo = "Hola, " + nombre + "!";
+  lesson: operadores
+
+- id: constante
+  term: Constante
+  aka: [final]
+  definition: Variable cuyo valor no puede cambiar después de asignarlo. Se declara con `final` y, por costumbre, su nombre va en mayúsculas.
+  example: |
+    final double IVA = 0.21;
+  lesson: variables-y-tipos
+
+- id: constructor
+  term: Constructor
+  definition: Método especial que se ejecuta al crear un objeto con `new` y se encarga de dejarlo listo. Se llama igual que la clase y no tiene tipo de retorno.
+  example: |
+    class Punto {
+        int x, y;
+        Punto(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+  lesson: clases-y-objetos
+
+- id: double
+  term: double
+  aka: [decimal, coma flotante]
+  definition: Tipo primitivo para números con decimales. Los decimales se escriben con punto.
+  example: |
+    double altura = 1.72;
+  lesson: variables-y-tipos
+
+- id: encapsulacion
+  term: Encapsulación
+  aka: [private, getter, setter]
+  definition: Principio que consiste en ocultar los datos internos de un objeto (con `private`) y permitir usarlos solo a través de métodos controlados.
+  lesson: encapsulacion
+
+- id: excepcion
+  term: Excepción
+  aka: [exception, error en tiempo de ejecución]
+  definition: Objeto que representa un error ocurrido mientras el programa se ejecuta. Si nadie la captura con `try`/`catch`, el programa se detiene.
+  example: |
+    int x = 5 / 0;   // ArithmeticException
+  lesson: excepciones
+
+- id: for-each
+  term: for-each
+  aka: [for mejorado]
+  definition: Variante del `for` que recorre todos los elementos de un array o colección sin usar índices.
+  example: |
+    for (String fruta : frutas) {
+        System.out.println(fruta);
+    }
+  lesson: arrays
+
+- id: herencia
+  term: Herencia
+  aka: [extends, subclase]
+  definition: Mecanismo por el que una clase (hija) reutiliza los atributos y métodos de otra (padre) y puede añadir o cambiar comportamiento.
+  example: |
+    class Gato extends Animal { … }
+  lesson: herencia
+
+- id: indice
+  term: Índice
+  aka: [posición]
+  definition: Número que indica la posición de un elemento en un array, un texto o una lista. En Java siempre empieza en 0.
+  lesson: arrays
+
+- id: int
+  term: int
+  aka: [entero]
+  definition: Tipo primitivo para números enteros, desde −2.147.483.648 hasta 2.147.483.647. Para números más grandes se usa `long`.
+  example: |
+    int alumnos = 28;
+  lesson: variables-y-tipos
+
+- id: interfaz
+  term: Interfaz
+  aka: [interface, implements]
+  definition: Contrato que enumera métodos que una clase se compromete a tener. Una clase la cumple con `implements`.
+  lesson: interfaces
+
+- id: jdk
+  term: JDK
+  aka: [Java Development Kit]
+  definition: Kit de desarrollo de Java. Incluye el compilador (`javac`), la máquina virtual (JVM) y la biblioteca estándar. Es lo que instalas para programar en Java en tu ordenador.
+
+- id: jvm
+  term: JVM
+  aka: [máquina virtual de Java, Java Virtual Machine]
+  definition: Programa que ejecuta el bytecode de Java. Existe una JVM para cada sistema operativo, y gracias a ella el mismo programa funciona en todos.
+
+- id: lambda
+  term: Lambda
+  aka: [función anónima, flecha]
+  definition: Forma corta de escribir un trozo de comportamiento que se puede pasar como dato, con la sintaxis `parámetros -> resultado`.
+  example: |
+    numeros.forEach(n -> System.out.println(n * 2));
+  lesson: lambdas-y-streams
+
+- id: main
+  term: main
+  definition: Método por el que empieza a ejecutarse un programa Java. Su cabecera es siempre `public static void main(String[] args)`.
+  example: |
+    public static void main(String[] args) {
+        System.out.println("Empieza aquí");
+    }
+  lesson: variables-y-tipos
+
+- id: metodo
+  term: Método
+  aka: [función, procedimiento]
+  definition: Bloque de código con nombre que realiza una tarea. Puede recibir parámetros y devolver un resultado con `return`.
+  example: |
+    static int doble(int n) {
+        return n * 2;
+    }
+  lesson: metodos
+
+- id: new
+  term: new
+  definition: Palabra clave que crea un objeto nuevo (o un array) reservando memoria para él y llamando a su constructor.
+  example: |
+    Perro toby = new Perro();
+    int[] datos = new int[10];
+  lesson: clases-y-objetos
+
+- id: 'null'
+  term: 'null'
+  definition: Valor especial que indica que una variable de tipo objeto no apunta a ningún objeto.
+  example: |
+    String nombre = null;
+  lesson: clases-y-objetos
+
+- id: nullpointerexception
+  term: NullPointerException
+  aka: [NPE]
+  definition: Excepción que se produce al usar un atributo o método de una variable que vale `null`.
+  example: |
+    String s = null;
+    s.length();   // NullPointerException
+  lesson: clases-y-objetos
+
+- id: objeto
+  term: Objeto
+  aka: [instancia, ejemplar]
+  definition: Ejemplar concreto de una clase, con sus propios valores en los atributos. Se crea con `new`.
+  example: |
+    Libro nada = new Libro("Nada", 304);
+  lesson: clases-y-objetos
+
+- id: operador
+  term: Operador
+  definition: Símbolo que realiza una operación con uno o varios valores. Aritméticos (`+ - * / %`), de comparación (`== != < >`), lógicos (`&& || !`) y de asignación (`= += ++`).
+  lesson: operadores
+
+- id: modulo
+  term: Operador módulo
+  aka: ['%', resto]
+  definition: El operador `%` devuelve el resto de una división entera. Sirve para saber si un número es par, obtener la última cifra o repartir en grupos.
+  example: |
+    System.out.println(17 % 5);   // 2
+  lesson: operadores
+
+- id: parametro
+  term: Parámetro
+  definition: Variable declarada en la cabecera de un método que recibe el valor (argumento) que se le pasa al llamarlo.
+  example: |
+    static void saludar(String nombre) {   // nombre es el parámetro
+        System.out.println("Hola, " + nombre);
+    }
+  lesson: metodos
+
+- id: primitivo
+  term: Tipo primitivo
+  aka: [tipo básico]
+  definition: 'Tipos básicos de Java que guardan directamente un valor simple: `int`, `long`, `double`, `float`, `boolean`, `char`, `byte` y `short`. Se escriben en minúscula y no tienen métodos.'
+  lesson: variables-y-tipos
+
+- id: referencia
+  term: Referencia
+  definition: 'Lo que realmente guarda una variable de tipo objeto: una «flecha» al objeto. Si copias la variable, las dos apuntan al mismo objeto.'
+  lesson: clases-y-objetos
+
+- id: return
+  term: return
+  definition: Instrucción que termina un método y, si no es `void`, devuelve un valor a quien lo llamó.
+  example: |
+    static boolean esPar(int n) {
+        return n % 2 == 0;
+    }
+  lesson: metodos
+
+- id: scanner
+  term: Scanner
+  aka: [leer teclado, entrada]
+  definition: Clase de `java.util` que lee datos de la entrada estándar (el teclado) u otras fuentes.
+  example: |
+    Scanner sc = new Scanner(System.in);
+    int edad = sc.nextInt();
+  lesson: condicionales
+
+- id: sobrecarga
+  term: Sobrecarga
+  aka: [overloading]
+  definition: Tener varios métodos con el mismo nombre pero distintos parámetros. Java elige cuál ejecutar según los argumentos.
+  example: |
+    static int sumar(int a, int b) { … }
+    static int sumar(int a, int b, int c) { … }
+  lesson: metodos
+
+- id: static
+  term: static
+  definition: Modificador que hace que un método o atributo pertenezca a la clase y no a cada objeto. Se usa sin crear objetos, como `Math.sqrt(9)`.
+  lesson: clases-y-objetos
+
+- id: stream
+  term: Stream
+  aka: [flujo, filter, map]
+  definition: Secuencia de elementos que se procesa encadenando operaciones como `filter`, `map` o `sorted`, normalmente a partir de una colección.
+  lesson: lambdas-y-streams
+
+- id: string
+  term: String
+  aka: [cadena, texto]
+  definition: Clase que representa un texto. Sus valores se escriben entre comillas dobles y se comparan con `equals`, no con `==`.
+  example: |
+    String ciudad = "Valencia";
+    System.out.println(ciudad.length());   // 8
+  lesson: variables-y-tipos
+
+- id: switch
+  term: switch
+  definition: Estructura que elige qué código ejecutar según el valor de una variable, comparándolo con varios casos.
+  example: |
+    switch (dia) {
+        case 6, 7 -> System.out.println("Fin de semana");
+        default -> System.out.println("Laborable");
+    }
+  lesson: condicionales
+
+- id: this
+  term: this
+  definition: Referencia al objeto actual dentro de sus propios métodos. Se usa sobre todo para distinguir un atributo de un parámetro con el mismo nombre.
+  example: |
+    Punto(int x) {
+        this.x = x;
+    }
+  lesson: clases-y-objetos
+
+- id: variable
+  term: Variable
+  definition: Espacio con nombre donde se guarda un dato. En Java cada variable tiene un tipo fijo.
+  example: |
+    int edad = 25;
+    edad = 26;
+  lesson: variables-y-tipos
+
+- id: void
+  term: void
+  definition: Tipo de retorno de un método que no devuelve ningún valor.
+  example: |
+    static void saludar() {
+        System.out.println("¡Hola!");
+    }
+  lesson: metodos

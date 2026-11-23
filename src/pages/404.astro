@@ -1,0 +1,50 @@
+---
+import Moka from '../components/Moka.astro';
+import Base from '../layouts/Base.astro';
+import { getCourse, lessonUrl, url } from '../lib/course';
+
+const { lessons } = await getCourse();
+const first = lessons.find((l) => l.ready);
+---
+
+<Base title="Página no encontrada">
+  <div class="page">
+    <div class="nf">
+      <Moka mood="preocupada" class="nf-moka" />
+      <p class="nf-code">Exception in thread "main" PageNotFoundException</p>
+      <h1 class="lesson-title">Aquí no hay ninguna página</h1>
+      <p class="lesson-lead">
+        Puede que el enlace esté mal escrito o que la lección haya cambiado de sitio. Elige por dónde seguir o usa el
+        buscador de arriba.
+      </p>
+      <div class="nf-links">
+        {first && <a class="btn btn-primary" href={lessonUrl(first.id)}>Ir a la primera lección</a>}
+        <a class="btn btn-secondary" href={url('/#temario')}>Ver el temario</a>
+        <a class="btn btn-ghost" href={url('/glosario/')}>Glosario</a>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    max-width: 640px;
+    margin: 24px auto 0;
+  }
+  .nf :global(.nf-moka) {
+    width: 110px;
+    height: 110px;
+  }
+  .nf-code {
+    margin: 18px 0 10px;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--red);
+  }
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+</style>

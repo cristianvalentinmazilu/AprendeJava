@@ -1,4 +1,641 @@
 ---
+import Icon from '../components/Icon.astro';
+import Moka from '../components/Moka.astro';
 import Base from '../layouts/Base.astro';
+import { examUrl, getCourse, lessonUrl } from '../lib/course';
+
+const { blocks, lessons } = await getCourse();
+const ready = lessons.filter((l) => l.ready);
+const totalExercises = ready.reduce((n, l) => n + l.exerciseIds.length, 0);
+const first = ready[0];
+
+const heroLines = [
+  { c: 'public class Main {', n: 'la clase' },
+  { c: '    public static void main(String[] args) {', n: 'aquí empieza todo' },
+  { c: '        String nombre = "tú";', n: 'una variable' },
+  { c: `        int lecciones = ${ready.length};`, n: '' },
+  { c: '', n: '' },
+  { c: '        System.out.println("Hola, " + nombre + ".");', n: 'muestra un texto' },
+  { c: '        System.out.println("Te esperan " + lecciones + " lecciones.");', n: '' },
+  { c: '    }', n: '' },
+  { c: '}', n: '' },
+];
+const heroCode = heroLines.map((l) => l.c).join('\n');
+
+const faqs = [
+  {
+    q: '¿Es gratis de verdad?',
+    a: 'Sí. Todo el curso es gratuito y no hace falta registrarse ni dar ningún dato.',
+  },
+  {
+    q: '¿Necesito instalar Java?',
+    a: 'No. El código se escribe en el navegador y se compila y ejecuta en un servidor externo. Si quieres programar también en tu ordenador, instala un JDK (versión 17 o superior) y un editor como IntelliJ IDEA o VS Code.',
+  },
+  {
+    q: '¿Necesito saber programar?',
+    a: 'No. El bloque Básico empieza desde el primer programa. Solo necesitas saber usar un ordenador y tener ganas de practicar.',
+  },
+  {
+    q: '¿Dónde se guarda mi progreso?',
+    a: 'En tu propio navegador (localStorage). No sale de tu dispositivo, así que si cambias de ordenador o borras los datos del navegador empezarás de cero.',
+  },
+  {
+    q: '¿Qué versión de Java se usa?',
+    a: 'Los ejemplos funcionan con Java 17 o superior. Se explica el Java que se usa en clase y en el trabajo: clases, colecciones, excepciones, lambdas y streams.',
+  },
+  {
+    q: '¿Puedo seguirlo desde el móvil?',
+    a: 'Sí, la web se adapta a cualquier pantalla. Para escribir código con comodidad es mejor un ordenador o una tableta con teclado.',
+  },
+  {
+    q: '¿Qué pasa si me atasco en un reto?',
+    a: 'Pulsa «Pedir una pista a Moka»: cada reto tiene pistas progresivas. Si el código no compila, Moka te explica el error en castellano sencillo. Y siempre puedes ver una solución posible.',
+  },
+];
 ---
-<Base><div class="page"><h1>Inicio</h1></div></Base>
+
+<Base>
+  <section class="hero grid-paper" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1 id="hero-title">Aprende Java desde cero, en castellano</h1>
+        <p class="hero-lead">
+          Lecciones de cinco minutos con ejemplos que ejecutas en el navegador, retos que se corrigen al momento y un
+          examen al final de cada bloque. Gratis y sin registrarte.
+        </p>
+        <div class="hero-cta">
+          {
+            first && (
+              <a class="btn btn-primary btn-big" href={lessonUrl(first.id)} data-continue>
+                Empezar la primera lección
+              </a>
+            )
+          }
+          <a class="btn btn-secondary btn-big" href="#temario">Ver el temario</a>
+        </div>
+        <p class="hero-facts">
+          {ready.length} lecciones y {totalExercises} retos ya disponibles, y más en camino.
+        </p>
+      </div>
+
+      <figure class="hero-card" data-hero-code={heroCode}>
+        <div class="code-bar">
+          <span class="code-title">Main.java</span>
+          <div class="code-actions">
+            <button class="btn btn-primary btn-small" type="button" data-hero-run>
+              <Icon name="play" /><span>Ejecutar</span>
+            </button>
+          </div>
+        </div>
+        <div class="hero-code" aria-label="Código de ejemplo">
+          {
+            heroLines.map((l, i) => (
+              <div class="hl">
+                <span class="hl-n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <code>{l.c || ' '}</code>
+                <span class="hl-note hand" aria-hidden="true">
+                  {l.n}
+                </span>
+              </div>
+            ))
+          }
+          <span class="hero-try hand" aria-hidden="true">¡pulsa Ejecutar!</span>
+        </div>
+        <div class="hero-out" hidden></div>
+        <figcaption class="visually-hidden">Un programa de Java de ejemplo que puedes ejecutar.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="home">
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">Cómo funciona</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-n hand" aria-hidden="true">1</span>
+          <h3>Lee la lección</h3>
+          <p>Explicaciones cortas, con diagramas y ejemplos que ejecutas con un clic. Puedes editarlos y ver qué pasa.</p>
+        </li>
+        <li>
+          <span class="step-n hand" aria-hidden="true">2</span>
+          <h3>Resuelve los retos</h3>
+          <p>Tu código se compila de verdad. Si falla, ves el error real del compilador y Moka te lo explica en castellano.</p>
+        </li>
+        <li>
+          <span class="step-n hand" aria-hidden="true">3</span>
+          <h3>Aprueba el examen</h3>
+          <p>Uno al final de cada bloque. Al aprobarlo consigues un logro y pasas al siguiente nivel.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="syllabus" id="temario" aria-labelledby="temario-title">
+      <h2 id="temario-title">Temario</h2>
+      <p class="section-lead">Tres bloques, de tu primer programa a las lambdas y los streams.</p>
+      {
+        blocks.map((b) => (
+          <section class="sy-block" aria-labelledby={`sy-${b.id}`}>
+            <div class="sy-head">
+              <span class="sy-num hand" aria-hidden="true">
+                {b.number}
+              </span>
+              <div>
+                <h3 id={`sy-${b.id}`}>{b.title}</h3>
+                <p>{b.summary}</p>
+              </div>
+            </div>
+            <ol class="sy-lessons">
+              {b.lessons.map((l) => (
+                <li data-lesson={l.ready ? l.slug : undefined} data-exercises={l.exerciseIds.join(',')}>
+                  <a href={lessonUrl(l.id)}>{l.title}</a>
+                  <span class="sy-meta">
+                    {l.ready ? `${l.minutes} min, ${l.exerciseIds.length} retos` : 'en preparación'}
+                  </span>
+                </li>
+              ))}
+              <li class="sy-exam" data-exam={b.examReady ? b.id : undefined}>
+                <a href={examUrl(b.id)}>Examen: {b.title}</a>
+                <span class="sy-meta">{b.examReady ? `${b.examQuestions} preguntas` : 'en preparación'}</span>
+              </li>
+            </ol>
+          </section>
+        ))
+      }
+    </section>
+
+    <section class="meet" aria-labelledby="meet-title">
+      <div class="meet-copy">
+        <h2 id="meet-title">Cuando algo falla, Moka te lo explica</h2>
+        <p>
+          Los mensajes del compilador de Java están en inglés y asustan un poco al principio. Moka, la taza de este curso,
+          los lee por ti y te dice qué ha pasado y cómo arreglarlo, señalando la línea del error.
+        </p>
+      </div>
+      <div class="meet-demo" aria-label="Ejemplo de error explicado por Moka">
+        <div class="console">
+          <div class="console-head"><span>$ javac Main.java</span><span class="console-status" data-state="error">Error de compilación</span></div>
+          <pre class="console-body"><span class="err">Main.java:4: error: incompatible types: String cannot be converted to int
+        int edad = "veinte";
+                   ^
+1 error</span></pre>
+        </div>
+        <div class="moka-row">
+          <Moka mood="pensando" />
+          <div class="moka-bubble" data-mood="pensando">
+            <p class="moka-title">Un texto no es un número <span class="moka-line">línea 4</span></p>
+            <p>
+              Estás usando un texto donde va un <code>int</code>. Los textos no se convierten solos: usa
+              <code>Integer.parseInt(texto)</code>, o quita las comillas si querías escribir un número.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Preguntas frecuentes</h2>
+      {
+        faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="final-cta grid-paper" aria-labelledby="cta-title">
+      <Moka mood="feliz" class="cta-moka" />
+      <div>
+        <h2 id="cta-title">¿Empezamos?</h2>
+        <p>La primera lección dura cinco minutos y acabarás con tu primer programa funcionando.</p>
+      </div>
+      {
+        first && (
+          <a class="btn btn-primary btn-big" href={lessonUrl(first.id)} data-continue>
+            Empezar la primera lección
+          </a>
+        )
+      }
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { NoBackendError, runJava } from '../lib/runner';
+  import { lessonStats, loadProgress, readCourse } from '../lib/progress';
+  import {
+    consoleNetworkError,
+    consoleResult,
+    consoleRunning,
+    createConsole,
+    createMoka,
+    explainUnavailable,
+    showMoka,
+  } from '../scripts/run-ui';
+
+  // Ejecutar el programa del hero.
+  const card = document.querySelector<HTMLElement>('.hero-card');
+  const btn = card?.querySelector<HTMLButtonElement>('[data-hero-run]');
+  const out = card?.querySelector<HTMLElement>('.hero-out');
+  if (card && btn && out) {
+    const con = createConsole();
+    const moka = createMoka();
+    out.append(con, moka);
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      out.hidden = false;
+      card.classList.add('ran');
+      consoleRunning(con);
+      try {
+        const r = await runJava(card.dataset.heroCode!);
+        consoleResult(con, r);
+        if (r.status === 'ok') {
+          showMoka(moka, {
+            mood: 'feliz',
+            title: '¡Tu primer programa en Java!',
+            html: 'Se ha compilado y ejecutado de verdad. En la primera lección aprenderás qué hace cada línea.',
+          });
+        }
+      } catch (err) {
+        consoleNetworkError(con);
+        if (err instanceof NoBackendError) showMoka(moka, explainUnavailable());
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  // Temario con el progreso del alumno y botón «Continuar».
+  const p = loadProgress();
+  document.querySelectorAll<HTMLElement>('.sy-lessons li[data-lesson]').forEach((li) => {
+    const ids = (li.dataset.exercises ?? '').split(',').filter(Boolean);
+    li.dataset.done = String(lessonStats(p, li.dataset.lesson!, ids).complete);
+  });
+  document.querySelectorAll<HTMLElement>('.sy-lessons li[data-exam]').forEach((li) => {
+    li.dataset.done = String(Boolean(p.exams[li.dataset.exam!]?.passed));
+  });
+
+  const course = readCourse();
+  const started = Object.keys(p.exercises).length > 0 || Object.keys(p.read).length > 0;
+  if (started) {
+    // Primera lección lista que no esté completa.
+    const pending = course
+      .flatMap((b) => b.lessons)
+      .find((l) => !lessonStats(p, l.slug, l.exercises).complete);
+    if (pending) {
+      document.querySelectorAll<HTMLAnchorElement>('[data-continue]').forEach((a) => {
+        a.href = a.href.replace(/[^/]+\/$/, `${pending.slug}/`);
+        a.textContent = `Continuar: ${pending.title}`;
+      });
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    padding: 56px clamp(20px, 4vw, 56px) 64px;
+    overflow: hidden;
+  }
+  /* El margen rojo del cuaderno. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: clamp(10px, 2vw, 28px);
+    width: 2px;
+    background: color-mix(in srgb, var(--red) 55%, transparent);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 48px;
+    align-items: center;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .hero h1 {
+    font-size: var(--step-5);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  .hero-lead {
+    margin: 20px 0 0;
+    font-size: var(--step-1);
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .btn-big {
+    min-height: 50px;
+    padding-inline: 1.4em;
+    font-size: var(--step-1);
+  }
+  .hero-facts {
+    margin: 18px 0 0;
+    color: var(--ink-3);
+    font-size: var(--step--1);
+  }
+  .hero-card {
+    margin: 0;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-l);
+    background: var(--code-bg);
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+    overflow: hidden;
+  }
+  .hero-code {
+    position: relative;
+    padding: 14px 0 44px;
+    overflow-x: auto;
+  }
+  .hl {
+    display: grid;
+    grid-template-columns: 2.4em max-content 1fr;
+    align-items: center;
+    min-height: 1.6em;
+    font-size: 0.86rem;
+  }
+  .hl-n {
+    text-align: right;
+    padding-right: 1em;
+    color: var(--code-gutter);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .hl code {
+    white-space: pre;
+    color: var(--astro-code-foreground);
+  }
+  .hl-note {
+    padding-left: 16px;
+    font-size: 1.15rem;
+    white-space: nowrap;
+  }
+  .hl-note:not(:empty)::before {
+    content: '← ';
+  }
+  .hero-try {
+    position: absolute;
+    right: 18px;
+    bottom: 10px;
+    font-size: 1.35rem;
+    transform: rotate(-4deg);
+  }
+  .hero-card.ran .hero-try {
+    display: none;
+  }
+  .hero-out .console {
+    border-top: 1px solid var(--line);
+  }
+  .hero-out .moka-row {
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 1180px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-card {
+      max-width: 720px;
+    }
+  }
+  @media (max-width: 640px) {
+    .hl-note {
+      display: none;
+    }
+    .hero {
+      padding-top: 36px;
+    }
+  }
+
+  .home {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 56px) 72px;
+  }
+  .home > section {
+    margin-top: 80px;
+  }
+  .home h2 {
+    font-size: var(--step-4);
+    letter-spacing: -0.02em;
+  }
+  .section-lead {
+    margin: 10px 0 0;
+    color: var(--ink-2);
+    font-size: var(--step-1);
+  }
+
+  .steps {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .steps li {
+    position: relative;
+    padding-top: 8px;
+    border-top: 2px solid var(--ink);
+  }
+  .step-n {
+    display: block;
+    font-size: 3.4rem;
+    line-height: 1;
+    margin: 8px 0 6px;
+  }
+  .steps h3 {
+    font-size: var(--step-2);
+  }
+  .steps p {
+    margin: 8px 0 0;
+    color: var(--ink-2);
+  }
+  @media (max-width: 800px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sy-block {
+    margin-top: 36px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 12px 40px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .sy-head {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .sy-num {
+    font-size: 3.6rem;
+    line-height: 0.85;
+  }
+  .sy-head h3 {
+    font-size: var(--step-3);
+  }
+  .sy-head p {
+    margin: 8px 0 0;
+    color: var(--ink-2);
+  }
+  .sy-lessons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: lesson;
+  }
+  .sy-lessons li {
+    counter-increment: lesson;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--grid);
+  }
+  .sy-lessons li::before {
+    content: counter(lesson);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    width: 1.6em;
+    flex: none;
+  }
+  .sy-lessons li.sy-exam::before {
+    content: '★';
+    color: var(--red);
+  }
+  .sy-lessons a {
+    flex: 1;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 650;
+  }
+  .sy-lessons a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .sy-lessons li:not([data-lesson]):not([data-exam]) a {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .sy-lessons li[data-done='true'] a::after {
+    content: ' ✓';
+    color: var(--green);
+  }
+  .sy-meta {
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  @media (max-width: 800px) {
+    .sy-block {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .meet {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 32px 48px;
+    align-items: center;
+  }
+  .meet-copy p {
+    margin: 14px 0 0;
+    color: var(--ink-2);
+    font-size: var(--step-1);
+  }
+  .meet-demo {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .meet-demo .console-head {
+    padding-top: 10px;
+  }
+  .meet-demo .moka-row :global(.moka) {
+    width: 64px;
+    height: 64px;
+  }
+  @media (max-width: 800px) {
+    .meet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .faq details {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq h2 {
+    margin-bottom: 16px;
+  }
+  .faq summary {
+    cursor: pointer;
+    padding: 16px 0;
+    font-weight: 750;
+    font-size: var(--step-1);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary::after {
+    content: '+';
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--ink-3);
+  }
+  .faq details[open] summary::after {
+    content: '−';
+  }
+  .faq details p {
+    margin: 0 0 18px;
+    color: var(--ink-2);
+    max-width: 68ch;
+  }
+
+  .final-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 28px;
+    padding: 32px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-l);
+  }
+  .final-cta > div {
+    flex: 1 1 280px;
+  }
+  .final-cta h2 {
+    font-size: var(--step-3);
+  }
+  .final-cta p {
+    margin: 6px 0 0;
+    color: var(--ink-2);
+  }
+  .final-cta :global(.cta-moka) {
+    width: 84px;
+    height: 84px;
+  }
+</style>

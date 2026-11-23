@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro';
+import { icon } from '../lib/icons';
+
+const starter = `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String nombre = sc.nextLine();
+        System.out.println("¡Hola, " + nombre + "! Este es tu playground de Java.");
+
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Vuelta " + i);
+        }
+    }
+}`;
+---
+
+<Base title="Playground de Java" description="Escribe y ejecuta código Java en el navegador, sin instalar nada." currentPath="playground">
+  <div class="page">
+    <div class="pg" data-starter={starter}>
+      <header class="pg-head">
+        <div>
+          <h1 class="lesson-title">Playground de Java</h1>
+          <p class="lesson-lead">Escribe lo que quieras y ejecútalo. Tu código se guarda en este navegador.</p>
+        </div>
+      </header>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <span class="code-title">Main.java</span>
+          <div class="code-actions">
+            <button class="btn btn-ghost btn-small" type="button" data-pg="share">
+              <Fragment set:html={icon('flag')} /><span>Copiar enlace</span>
+            </button>
+            <button class="btn btn-ghost btn-small" type="button" data-pg="reset">
+              <Fragment set:html={icon('reset')} /><span>Restaurar ejemplo</span>
+            </button>
+          </div>
+        </div>
+        <div class="pg-editor"><pre class="ex-editor-fallback">{starter}</pre></div>
+        <div class="ex-stdin">
+          <label for="pg-stdin">Entrada del programa (lo que leerá el Scanner, una línea por dato)</label>
+          <textarea id="pg-stdin" rows="2" spellcheck="false">Ada</textarea>
+        </div>
+      </div>
+
+      <div class="ex-actions">
+        <button class="btn btn-primary" type="button" data-pg="run">
+          <Fragment set:html={icon('play')} /> Ejecutar
+        </button>
+        <span class="shortcut">o <kbd>Ctrl</kbd> + <kbd>Intro</kbd> en el editor</span>
+        <span class="spacer"></span>
+        <span class="pg-status" role="status"></span>
+      </div>
+
+      <div class="ex-feedback pg-out" hidden></div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { createEditor } from '../lib/editor';
+  import { NoBackendError, runJava } from '../lib/runner';
+  import {
+    consoleNetworkError,
+    consoleResult,
+    consoleRunning,
+    createConsole,
+    createMoka,
+    explainResult,
+    explainUnavailable,
+    md,
+    showMoka,
+  } from '../scripts/run-ui';
+
+  const KEY = 'aprende-java:codigo:playground';
+  const root = document.querySelector<HTMLElement>('.pg')!;
+  const starter = root.dataset.starter!;
+  const box = root.querySelector<HTMLElement>('.pg-editor')!;
+  const stdin = root.querySelector<HTMLTextAreaElement>('#pg-stdin')!;
+  const out = root.querySelector<HTMLElement>('.pg-out')!;
+  const status = root.querySelector<HTMLElement>('.pg-status')!;
+  const runBtn = root.querySelector<HTMLButtonElement>('[data-pg="run"]')!;
+  const con = createConsole();
+  const moka = createMoka();
+  out.append(con, moka);
+
+  // Código inicial: el del enlace compartido, el guardado o el de ejemplo.
+  function fromHash(): string | null {
+    const m = /^#codigo=(.+)$/.exec(location.hash);
+    if (!m) return null;
+    try {
+      const bin = atob(decodeURIComponent(m[1]));
+      return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+    } catch {
+      return null;
+    }
+  }
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {
+    /* sin almacenamiento */
+  }
+
+  let timer: number | undefined;
+  box.innerHTML = '';
+  const editor = createEditor(box, {
+    doc: fromHash() ?? saved ?? starter,
+    label: 'Editor del playground',
+    onRun: run,
+    onChange(code) {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        try {
+          localStorage.setItem(KEY, code);
+        } catch {
+          /* sin almacenamiento */
+        }
+      }, 400);
+    },
+  });
+
+  let busy = false;
+  async function run() {
+    if (busy) return;
+    busy = true;
+    runBtn.disabled = true;
+    out.hidden = false;
+    moka.hidden = true;
+    editor.markLine(null);
+    consoleRunning(con);
+    try {
+      const r = await runJava(editor.getValue(), { stdin: stdin.value });
+      consoleResult(con, r);
+      const e = explainResult(r);
+      if (e) {
+        showMoka(moka, e);
+        if (e.line) editor.markLine(e.line);
+      }
+    } catch (err) {
+      consoleNetworkError(con);
+      showMoka(moka, err instanceof NoBackendError ? explainUnavailable() : { mood: 'preocupada', title: 'Algo ha fallado', html: md(String(err)) });
+    } finally {
+      busy = false;
+      runBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener('click', run);
+
+  root.querySelector('[data-pg="reset"]')?.addEventListener('click', () => {
+    editor.setValue(starter);
+    stdin.value = 'Ada';
+    status.textContent = 'Ejemplo restaurado.';
+  });
+
+  root.querySelector('[data-pg="share"]')?.addEventListener('click', async () => {
+    const bytes = new TextEncoder().encode(editor.getValue());
+    let bin = '';
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    const link = `${location.origin}${location.pathname}#codigo=${encodeURIComponent(btoa(bin))}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      status.textContent = 'Enlace copiado: quien lo abra verá este código.';
+    } catch {
+      history.replaceState(null, '', link);
+      status.textContent = 'Copia el enlace de la barra de direcciones para compartir este código.';
+    }
+  });
+</script>
+
+<style>
+  .pg {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .pg-head {
+    margin-bottom: 24px;
+  }
+  .pg-editor :global(.cm-editor) {
+    min-height: 340px;
+  }
+  .pg-editor :global(.cm-scroller) {
+    min-height: 340px;
+  }
+  .pg-status {
+    color: var(--ink-2);
+    font-size: var(--step--1);
+  }
+</style>

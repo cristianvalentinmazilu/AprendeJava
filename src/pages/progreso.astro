@@ -1,0 +1,261 @@
+---
+import Base from '../layouts/Base.astro';
+import { examUrl, getCourse, lessonUrl } from '../lib/course';
+
+const { blocks } = await getCourse();
+---
+
+<Base title="Tu progreso y logros" description="Retos resueltos, exámenes aprobados y logros conseguidos en Aprende Java." currentPath="progreso">
+  <div class="page">
+    <div class="progress-wrap">
+      <header class="lesson-head">
+        <h1 class="lesson-title">Tu progreso</h1>
+        <p class="lesson-lead">
+          Se guarda solo en este navegador: no hace falta registrarse. Si borras los datos del navegador o cambias de
+          dispositivo, empezarás de cero.
+        </p>
+      </header>
+
+      <dl class="stats">
+        <div><dt>Retos resueltos</dt><dd data-stat="exercises">0</dd></div>
+        <div><dt>Lecciones completadas</dt><dd data-stat="lessons">0</dd></div>
+        <div><dt>Exámenes aprobados</dt><dd data-stat="exams">0</dd></div>
+      </dl>
+
+      <section aria-labelledby="logros-titulo">
+        <h2 id="logros-titulo" class="section-title">Logros</h2>
+        <ul class="badges" data-badges></ul>
+      </section>
+
+      <section aria-labelledby="bloques-titulo">
+        <h2 id="bloques-titulo" class="section-title">Por bloques</h2>
+        <div class="blocks">
+          {
+            blocks.map((b) => (
+              <section class="pblock" aria-labelledby={`pb-${b.id}`}>
+                <h3 id={`pb-${b.id}`}>
+                  Bloque {b.number}: {b.title}
+                </h3>
+                <ul>
+                  {b.lessons.map((l) => (
+                    <li data-lesson={l.ready ? l.slug : undefined} data-exercises={l.exerciseIds.join(',')}>
+                      <a href={lessonUrl(l.id)}>{l.title}</a>
+                      <span class="pstate">{l.ready ? '' : 'en preparación'}</span>
+                    </li>
+                  ))}
+                  <li data-exam={b.examReady ? b.id : undefined}>
+                    <a href={examUrl(b.id)}>Examen: {b.title}</a>
+                    <span class="pstate">{b.examReady ? 'sin hacer' : 'en preparación'}</span>
+                  </li>
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="danger" aria-labelledby="borrar-titulo">
+        <h2 id="borrar-titulo" class="section-title">Empezar de cero</h2>
+        <p>Borra los retos resueltos, el código que has escrito y los resultados de los exámenes. No se puede deshacer.</p>
+        <button class="btn btn-secondary" type="button" data-reset>Borrar mi progreso</button>
+        <p class="reset-status" role="status"></p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { achievementsFor } from '../data/achievements';
+  import { badgeSvg } from '../lib/badge-svg';
+  import {
+    courseStats,
+    lessonStats,
+    loadProgress,
+    onProgressChange,
+    readCourse,
+    resetProgress,
+  } from '../lib/progress';
+
+  const course = readCourse();
+  const achievements = achievementsFor(course);
+
+  function render() {
+    const p = loadProgress();
+    const s = courseStats(p, course);
+    const set = (k: string, v: string) => {
+      const el = document.querySelector(`[data-stat="${k}"]`);
+      if (el) el.textContent = v;
+    };
+    set('exercises', `${s.exercisesSolved}/${s.exercisesTotal}`);
+    set('lessons', `${s.lessonsComplete}/${s.lessonsTotal}`);
+    set('exams', `${s.examsPassed}/${s.examsTotal}`);
+
+    const list = document.querySelector('[data-badges]');
+    if (list) {
+      list.innerHTML = achievements
+        .map((a) => {
+          const on = a.unlocked(p, course);
+          return `<li class="badge" data-unlocked="${on}">${badgeSvg(a.label, a.title, on, 96)}
+            <p><strong>${a.title}</strong><span>${a.text}</span></p></li>`;
+        })
+        .join('');
+    }
+
+    document.querySelectorAll<HTMLElement>('li[data-lesson]').forEach((li) => {
+      const ids = (li.dataset.exercises ?? '').split(',').filter(Boolean);
+      const st = lessonStats(p, li.dataset.lesson!, ids);
+      li.dataset.done = String(st.complete);
+      li.querySelector('.pstate')!.textContent = ids.length
+        ? `${st.solved}/${st.total} retos`
+        : st.complete
+          ? 'leída'
+          : 'sin leer';
+    });
+    document.querySelectorAll<HTMLElement>('li[data-exam]').forEach((li) => {
+      const r = p.exams[li.dataset.exam!];
+      li.dataset.done = String(Boolean(r?.passed));
+      li.querySelector('.pstate')!.textContent = r ? (r.passed ? `aprobado (${r.score}/${r.total})` : `mejor nota ${r.score}/${r.total}`) : 'sin hacer';
+    });
+  }
+
+  render();
+  onProgressChange(render);
+
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset]');
+  const status = document.querySelector<HTMLElement>('.reset-status');
+  let armed = false;
+  let timer: number | undefined;
+  resetBtn?.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      resetBtn.textContent = 'Pulsa otra vez para borrarlo todo';
+      timer = window.setTimeout(() => {
+        armed = false;
+        resetBtn.textContent = 'Borrar mi progreso';
+      }, 4000);
+      return;
+    }
+    clearTimeout(timer);
+    armed = false;
+    resetProgress();
+    resetBtn.textContent = 'Borrar mi progreso';
+    if (status) status.textContent = 'Progreso borrado. Empiezas de cero.';
+  });
+</script>
+
+<style>
+  .progress-wrap {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .section-title {
+    font-size: var(--step-2);
+    margin: 44px 0 16px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+  .stats div {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .stats dt {
+    color: var(--ink-2);
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+  .stats dd {
+    margin: 6px 0 0;
+    font-size: var(--step-3);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .badges {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .badges :global(.badge) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 10px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .badges :global(.badge[data-unlocked='false']) {
+    background: transparent;
+    border-style: dashed;
+  }
+  .badges :global(.badge[data-unlocked='false'] p) {
+    color: var(--ink-3);
+  }
+  .badges :global(.badge svg) {
+    flex: none;
+  }
+  .badges :global(.badge p) {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+  .badges :global(.badge strong) {
+    display: block;
+    font-size: var(--step-0);
+    color: var(--ink);
+  }
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .pblock {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .pblock h3 {
+    font-size: var(--step-1);
+    margin-bottom: 10px;
+  }
+  .pblock ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font-size: var(--step--1);
+  }
+  .pblock li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pblock li[data-done='true'] a::before {
+    content: '✓ ';
+    color: var(--green);
+    font-weight: 800;
+  }
+  .pstate {
+    color: var(--ink-3);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .danger p {
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+  .reset-status {
+    color: var(--green);
+    font-weight: 650;
+  }
+</style>

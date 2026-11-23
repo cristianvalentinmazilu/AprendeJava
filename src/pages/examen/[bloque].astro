@@ -1,0 +1,348 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { Code } from 'astro:components';
+import { marked } from 'marked';
+import Moka from '../../components/Moka.astro';
+import { blockById, BLOCKS } from '../../data/blocks';
+import Base from '../../layouts/Base.astro';
+import { badgeSvg } from '../../lib/badge-svg';
+import { getCourse, neighbours, url } from '../../lib/course';
+
+export async function getStaticPaths() {
+  const exams = await getCollection('exams');
+  return BLOCKS.map((b) => ({ params: { bloque: b.id }, props: { exam: exams.find((e) => e.data.block === b.id) } }));
+}
+
+interface Props {
+  exam?: CollectionEntry<'exams'>;
+}
+const { exam } = Astro.props;
+const block = blockById(Astro.params.bloque!)!;
+const { blocks } = await getCourse();
+const blockData = blocks.find((b) => b.id === block.id)!;
+const ready = exam?.data.status === 'lista' && exam.data.questions.length > 0;
+const questions = exam?.data.questions ?? [];
+const passScore = exam?.data.passScore ?? 0.7;
+const needed = Math.ceil(questions.length * passScore);
+const { prev, next } = await neighbours(`examen-${block.id}`);
+const inline = (s: string) => marked.parseInline(s) as string;
+---
+
+<Base title={`Examen: ${block.title}`} description={exam?.data.description ?? block.summary} currentExam={block.id}>
+  <div class="page">
+    <div class="exam-wrap">
+      <header class="lesson-head">
+        <p class="lesson-kicker"><a href={url('/#temario')}>Bloque {block.number}: {block.title}</a>, examen final</p>
+        <h1 class="lesson-title">Examen: {block.title}</h1>
+        <p class="lesson-lead">{exam?.data.description ?? block.summary}</p>
+        {
+          ready && (
+            <div class="lesson-meta">
+              <span class="chip">{questions.length} preguntas</span>
+              <span class="chip">Apruebas con {needed}</span>
+              <span class="chip chip-done" data-best hidden />
+            </div>
+          )
+        }
+      </header>
+
+      {
+        !ready && (
+          <div class="moka-row exam-draft">
+            <Moka mood="pensando" />
+            <div class="moka-bubble" data-mood="normal">
+              <p class="moka-title">Examen en preparación</p>
+              <p>
+                Este examen estará listo cuando terminemos todas las lecciones del bloque {block.title}. Mientras tanto,
+                practica con los retos de las lecciones que ya están disponibles.
+              </p>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        ready && (
+          <form
+            class="exam"
+            data-exam={block.id}
+            data-needed={needed}
+            data-answers={JSON.stringify(questions.map((q) => q.answer))}
+            data-achievement={JSON.stringify(block.achievement)}
+            data-badge={badgeSvg(String(block.number), block.achievement.title, true, 120)}
+            data-next-url={next?.href}
+            data-next-title={next?.title}
+            novalidate
+          >
+            <div class="exam-result" tabindex="-1" hidden />
+            <ol class="questions">
+              {questions.map((q, i) => (
+                <li class="q" data-q={i}>
+                  <fieldset>
+                    <legend>
+                      <span class="q-num">Pregunta {i + 1}</span>
+                      <span class="q-text" set:html={inline(q.question)} />
+                    </legend>
+                    {q.code && (
+                      <div class="q-code">
+                        <Code code={q.code.replace(/\n$/, '')} lang="java" theme="css-variables" />
+                      </div>
+                    )}
+                    <div class="q-options">
+                      {q.options.map((opt, j) => (
+                        <label class="q-option">
+                          <input type="radio" name={`q${i}`} value={j} />
+                          <span set:html={inline(opt)} />
+                        </label>
+                      ))}
+                    </div>
+                    <p class="q-feedback" hidden>
+                      <strong class="q-verdict" />
+                      <span set:html={inline(q.explanation)} />
+                    </p>
+                  </fieldset>
+                </li>
+              ))}
+            </ol>
+            <div class="exam-actions">
+              <button class="btn btn-primary" type="submit" data-submit>
+                Corregir el examen
+              </button>
+              <button class="btn btn-secondary" type="button" data-retry hidden>
+                Repetir el examen
+              </button>
+              <p class="exam-missing" role="status" />
+            </div>
+          </form>
+        )
+      }
+
+      <nav class="pager" aria-label="Anterior y siguiente">
+        {
+          prev && (
+            <a class="prev" href={prev.href} rel="prev">
+              <small>Anterior</small>
+              <strong>{prev.title}</strong>
+            </a>
+          )
+        }
+        {
+          next && (
+            <a class="next" href={next.href} rel="next">
+              <small>Siguiente</small>
+              <strong>{next.title}</strong>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/exam';
+</script>
+
+<style>
+  .exam-wrap {
+    max-width: var(--measure);
+    margin: 0 auto;
+  }
+  .exam-draft {
+    padding: 0;
+  }
+  .exam-draft :global(.moka) {
+    width: 72px;
+    height: 72px;
+  }
+  .questions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+  .q fieldset {
+    margin: 0;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    min-width: 0;
+  }
+  .q legend {
+    padding: 0;
+    float: left;
+    width: 100%;
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .q legend + * {
+    clear: both;
+  }
+  .q-num {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    font-weight: 650;
+    margin-bottom: 4px;
+  }
+  .q-text :global(code) {
+    font-size: 0.88em;
+  }
+  .q-code {
+    clear: both;
+    padding-top: 12px;
+  }
+  .q-options {
+    clear: both;
+    display: grid;
+    gap: 8px;
+    padding-top: 14px;
+  }
+  .q-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+    font-size: var(--step-0);
+  }
+  .q-option:hover {
+    border-color: var(--line-strong);
+  }
+  .q-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue);
+    flex: none;
+    margin: 0;
+  }
+  .q-option:has(input:checked) {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .q-option:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .q-option :global(code) {
+    font-size: 0.9em;
+  }
+  .q-option[data-state='correct'] {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .q-option[data-state='wrong'] {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .q[data-result] .q-option {
+    cursor: default;
+  }
+  .q-feedback {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+    font-size: var(--step-0);
+  }
+  .q-feedback :global(code) {
+    font-size: 0.88em;
+  }
+  .q-verdict {
+    margin-right: 6px;
+  }
+  .q[data-result='ok'] .q-verdict {
+    color: var(--green);
+  }
+  .q[data-result='ko'] .q-verdict {
+    color: var(--red);
+  }
+  .exam-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .exam-missing {
+    margin: 0;
+    color: var(--red);
+    font-weight: 650;
+  }
+  .exam-result {
+    margin-bottom: 28px;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .exam-result:focus {
+    outline: none;
+  }
+  .exam-result :global(.er-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+  .exam-result :global(.er-score) {
+    font-size: var(--step-4);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .exam-result :global(.er-score small) {
+    font-size: var(--step-1);
+    font-weight: 650;
+    color: var(--ink-2);
+  }
+  .exam-result :global(.stamp) {
+    display: inline-block;
+    padding: 6px 14px 4px;
+    border: 3px solid var(--red);
+    border-radius: 8px;
+    color: var(--red);
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+    transform: rotate(-8deg);
+    opacity: 0.9;
+    animation: stamp 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  @keyframes stamp {
+    from {
+      transform: rotate(-8deg) scale(1.8);
+      opacity: 0;
+    }
+  }
+  .exam-result :global(.moka-row) {
+    padding: 16px 0 0;
+  }
+  .exam-result :global(.achievement) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 22px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .exam-result :global(.achievement h2) {
+    font-size: var(--step-2);
+    margin: 0 0 4px;
+  }
+  .exam-result :global(.achievement p) {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .exam-result :global(.er-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+</style>
