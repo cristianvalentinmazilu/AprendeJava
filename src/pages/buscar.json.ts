@@ -34,10 +34,19 @@ export const GET: APIRoute = async () => {
       text: `${lesson.data.description} ${text}`.slice(0, 4000),
     });
     if (!ready) continue;
+    // Cada sección (##) con su propio texto, para encontrar el punto exacto de la lección.
     const { headings } = await render(lesson);
-    for (const h of headings.filter((h) => h.depth === 2)) {
-      entries.push({ kind: `Sección de «${lesson.data.title}»`, title: h.text, url: `${href}#${h.slug}`, text: lesson.data.description });
-    }
+    const h2 = headings.filter((h) => h.depth === 2);
+    const parts = (lesson.body ?? '').split(/^## .*$/m).slice(1);
+    h2.forEach((h, i) => {
+      if (h.text.toLowerCase() === lesson.data.title.toLowerCase()) return;
+      entries.push({
+        kind: `Sección de «${lesson.data.title}»`,
+        title: h.text,
+        url: `${href}#${h.slug}`,
+        text: plainText(parts[i] ?? lesson.data.description).slice(0, 1500),
+      });
+    });
   }
 
   for (const block of blocks.filter((b) => b.examReady)) {
@@ -55,7 +64,7 @@ export const GET: APIRoute = async () => {
       kind: 'Glosario',
       title: term.data.term,
       url: url(`/glosario/#${term.id}`),
-      text: `${term.data.definition} ${term.data.aka.join(' ')}`,
+      text: plainText(`${term.data.definition} ${term.data.aka.join(' ')}`),
     });
   }
 

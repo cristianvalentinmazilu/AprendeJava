@@ -58,7 +58,11 @@ export function consoleResult(con: HTMLElement, r: RunResult) {
     if (r.stdout) html += escapeHtml(r.stdout.replace(/\n$/, ''));
     if (r.stderr) html += `${html ? '\n' : ''}<span class="err">${escapeHtml(r.stderr)}</span>`;
     if (r.status === 'timeout') html += `${html ? '\n' : ''}<span class="err">El programa no terminó a tiempo y se ha detenido.</span>`;
-    if (!html) html = '<span class="dim">(el programa no ha mostrado nada)</span>';
+    if (!html) {
+      html = r.tests
+        ? `<span class="dim">Se han ejecutado ${r.tests.length} tests: tienes el resultado debajo.</span>`
+        : '<span class="dim">(el programa no ha mostrado nada)</span>';
+    }
   }
   body.innerHTML = html;
   foot.textContent = `Ejecutado con ${r.backend} en ${(r.durationMs / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} s`;
