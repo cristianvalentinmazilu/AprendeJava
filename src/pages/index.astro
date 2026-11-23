@@ -87,7 +87,7 @@ const faqs = [
             </button>
           </div>
         </div>
-        <div class="hero-code" aria-label="Código de ejemplo">
+        <div class="hero-code" role="group" aria-label="Código de ejemplo">
           {
             heroLines.map((l, i) => (
               <div class="hl">
@@ -173,7 +173,7 @@ const faqs = [
           los lee por ti y te dice qué ha pasado y cómo arreglarlo, señalando la línea del error.
         </p>
       </div>
-      <div class="meet-demo" aria-label="Ejemplo de error explicado por Moka">
+      <div class="meet-demo" role="group" aria-label="Ejemplo de error explicado por Moka">
         <div class="console">
           <div class="console-head"><span>$ javac Main.java</span><span class="console-status" data-state="error">Error de compilación</span></div>
           <pre class="console-body"><span class="err">Main.java:4: error: incompatible types: String cannot be converted to int
