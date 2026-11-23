@@ -1,0 +1,73 @@
+---
+// Variables dibujadas como cajas con etiqueta: tipo arriba, valor dentro y nombre debajo.
+interface Var {
+  tipo: string;
+  nombre: string;
+  valor: string;
+}
+interface Props {
+  vars: Var[];
+  titulo?: string;
+}
+const { vars, titulo } = Astro.props;
+---
+
+<figure class="diagram vars grid-paper">
+  <div class="vars-row">
+    {
+      vars.map((v) => (
+        <div class="var">
+          <span class="var-type">{v.tipo}</span>
+          <div class="var-box">
+            <code class="var-value">{v.valor}</code>
+          </div>
+          <span class="var-name hand">{v.nombre}</span>
+        </div>
+      ))
+    }
+  </div>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .vars-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px 28px;
+    justify-content: center;
+  }
+  .var {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+  }
+  .var-type {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--astro-code-token-keyword);
+    background: var(--blue-soft);
+    padding: 1px 8px;
+    border-radius: 4px;
+  }
+  .var-box {
+    min-width: 96px;
+    min-height: 54px;
+    display: grid;
+    place-items: center;
+    padding: 8px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--line-strong);
+  }
+  .var-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--astro-code-token-constant);
+  }
+  .var-name {
+    color: var(--ink);
+    font-size: 1.4rem;
+  }
+</style>

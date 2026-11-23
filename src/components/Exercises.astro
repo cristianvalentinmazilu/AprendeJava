@@ -1,0 +1,180 @@
+---
+import { Code } from 'astro:components';
+import { marked } from 'marked';
+import type { LessonEntry } from '../lib/course';
+import { icon } from '../lib/icons';
+
+interface Props {
+  lesson: string;
+  exercises: LessonEntry['data']['exercises'];
+  nextUrl?: string;
+  nextTitle?: string;
+}
+const { lesson, exercises, nextUrl, nextTitle } = Astro.props;
+const n = exercises.length;
+
+const reqText = (r: (typeof exercises)[number]['mustContain'][number], must: boolean) => {
+  if (typeof r === 'string') return must ? `Tu código debe usar \`${r}\`.` : `No puedes usar \`${r}\`.`;
+  return r.message;
+};
+const inline = (s: string) => marked.parseInline(s) as string;
+
+// Lo que el navegador necesita para comprobar cada ejercicio (el enunciado ya va en el HTML).
+const config = (e: (typeof exercises)[number]) =>
+  JSON.stringify({
+    id: e.id,
+    starter: e.starter.replace(/\n$/, ''),
+    expectedOutput: e.expectedOutput,
+    tests: e.tests,
+    stdin: e.stdin,
+    mustContain: e.mustContain,
+    mustNotContain: e.mustNotContain,
+    hints: e.hints.map((h) => marked.parseInline(h)),
+  });
+---
+
+<section class="exercises" id="ejercicios" data-lesson={lesson} data-next-url={nextUrl} data-next-title={nextTitle} aria-labelledby="ejercicios-titulo">
+  <div class="ex-head">
+    <h2 id="ejercicios-titulo">Hora de practicar</h2>
+    <p class="ex-score"><span data-ex-solved>0</span> de {n} retos resueltos</p>
+  </div>
+
+  <div class="ex-tabs" role="tablist" aria-label="Retos de esta lección">
+    {
+      exercises.map((e, i) => (
+        <button
+          class="ex-tab"
+          type="button"
+          role="tab"
+          id={`tab-${e.id}`}
+          aria-controls={`panel-${e.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-ex={e.id}
+          title={e.title}
+        >
+          {i + 1}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    exercises.map((e, i) => (
+      <div class="ex-panel" role="tabpanel" id={`panel-${e.id}`} aria-labelledby={`tab-${e.id}`} hidden={i !== 0} data-ex={e.id} data-config={config(e)}>
+        <div class="ex-panel-head">
+          <div>
+            <small>
+              Reto {i + 1} de {n}
+            </small>
+            <h3>{e.title}</h3>
+          </div>
+          <span class="chip chip-done ex-solved">
+            <Fragment set:html={icon('check')} /> Resuelto
+          </span>
+        </div>
+
+        <div class="ex-prompt" set:html={marked.parse(e.prompt)} />
+
+        <div class="ex-check">
+          {e.expectedOutput !== undefined ? (
+            <>
+              <p class="ex-check-title">Salida esperada</p>
+              <pre>{e.expectedOutput.replace(/\n$/, '')}</pre>
+            </>
+          ) : (
+            <>
+              <p class="ex-check-title">Al ejecutar se comprobará que</p>
+              <ul>
+                {e.tests!.map((t) => (
+                  <li>
+                    <code>{t.label ?? t.call}</code> da <code>{t.expected}</code>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {(e.mustContain.length > 0 || e.mustNotContain.length > 0) && (
+            <>
+              <p class="ex-check-title" style="margin-top: 10px">
+                Requisitos
+              </p>
+              <ul>
+                {e.mustContain.map((r) => (
+                  <li set:html={inline(reqText(r, true))} />
+                ))}
+                {e.mustNotContain.map((r) => (
+                  <li set:html={inline(reqText(r, false))} />
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+
+        <div class="ex-workspace code-block">
+          <div class="code-bar">
+            <span class="code-title">Main.java</span>
+            <div class="code-actions">
+              <button class="btn btn-ghost btn-small" type="button" data-act="reset">
+                <Fragment set:html={icon('reset')} />
+                <span>Reiniciar</span>
+              </button>
+              <button class="btn btn-ghost btn-small" type="button" data-act="solution" aria-expanded="false" aria-controls={`sol-${e.id}`}>
+                <Fragment set:html={icon('eye')} />
+                <span>Ver solución</span>
+              </button>
+            </div>
+          </div>
+          <div class="ex-editor">
+            <pre class="ex-editor-fallback">{e.starter.replace(/\n$/, '')}</pre>
+          </div>
+          {e.stdin !== undefined && (
+            <div class="ex-stdin">
+              <label for={`stdin-${e.id}`}>Entrada del programa (lo que leerá el Scanner)</label>
+              <textarea id={`stdin-${e.id}`} rows="2" spellcheck="false">{e.stdin}</textarea>
+            </div>
+          )}
+        </div>
+
+        <div class="ex-actions">
+          <button class="btn btn-primary" type="button" data-act="run">
+            <Fragment set:html={icon('play')} />
+            Ejecutar y comprobar
+          </button>
+          <span class="shortcut">
+            o <kbd>Ctrl</kbd> + <kbd>Intro</kbd> en el editor
+          </span>
+          <span class="spacer" />
+          <button class="btn btn-ghost" type="button" data-act="hint">
+            <Fragment set:html={icon('bulb')} />
+            Pedir una pista a Moka
+          </button>
+        </div>
+
+        <div class="ex-feedback" hidden />
+
+        <div class="solution code-block" id={`sol-${e.id}`} hidden>
+          <div class="code-bar">
+            <span class="code-title">Una solución posible (hay más)</span>
+          </div>
+          <Code code={e.solution.replace(/\n$/, '')} lang="java" theme="css-variables" />
+        </div>
+      </div>
+    ))
+  }
+
+  <div class="lesson-done" data-lesson-done hidden>
+    <p><strong>¡Lección completada!</strong> Has resuelto todos los retos.</p>
+    {
+      nextUrl && (
+        <a class="btn btn-primary" href={nextUrl}>
+          Siguiente: {nextTitle}
+        </a>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import '../scripts/exercises';
+</script>

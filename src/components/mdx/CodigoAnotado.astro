@@ -1,0 +1,73 @@
+---
+// Código con anotaciones escritas «a mano» al margen, como las correcciones de un profe.
+interface Linea {
+  c: string;
+  n?: string;
+}
+interface Props {
+  lineas: Linea[];
+  titulo?: string;
+}
+const { lineas, titulo } = Astro.props;
+---
+
+<figure class="diagram annotated">
+  <div class="ann-grid">
+    {
+      lineas.map((l) => (
+        <div class="ann-row" data-noted={l.n ? 'true' : undefined}>
+          <code class="ann-code">{l.c || ' '}</code>
+          {l.n && <span class="ann-note hand">{l.n}</span>}
+        </div>
+      ))
+    }
+  </div>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .annotated {
+    background: var(--code-bg);
+  }
+  .ann-grid {
+    display: grid;
+    gap: 2px;
+    min-width: min-content;
+  }
+  .ann-row {
+    display: grid;
+    grid-template-columns: minmax(max-content, auto) 1fr;
+    align-items: center;
+    column-gap: 18px;
+  }
+  .ann-code {
+    font-size: var(--code-size);
+    white-space: pre;
+    color: var(--astro-code-foreground);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .ann-row[data-noted] .ann-code {
+    background: color-mix(in srgb, var(--marker) 40%, transparent);
+  }
+  .ann-note {
+    font-size: 1.3rem;
+    white-space: nowrap;
+  }
+  .ann-note::before {
+    content: '← ';
+  }
+  @media (max-width: 720px) {
+    .ann-row {
+      grid-template-columns: 1fr;
+    }
+    .ann-note {
+      white-space: normal;
+      padding-left: 1.2em;
+      margin-bottom: 4px;
+    }
+    .ann-note::before {
+      content: '↑ ';
+    }
+  }
+</style>

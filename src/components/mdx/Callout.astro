@@ -1,0 +1,19 @@
+---
+import Icon from '../Icon.astro';
+
+interface Props {
+  type?: 'nota' | 'cuidado' | 'truco';
+  title?: string;
+}
+const { type = 'nota', title } = Astro.props;
+const icons = { nota: 'info', cuidado: 'warning', truco: 'bulb' } as const;
+const defaults = { nota: 'Nota', cuidado: 'Cuidado', truco: 'Truco' };
+---
+
+<aside class={`callout callout-${type}`}>
+  <Icon name={icons[type]} />
+  <div class="callout-body">
+    <p class="callout-title">{title ?? defaults[type]}</p>
+    <slot />
+  </div>
+</aside>

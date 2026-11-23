@@ -1,0 +1,94 @@
+---
+// Un array como fila de casillas con su índice debajo.
+interface Props {
+  nombre: string;
+  tipo?: string;
+  valores: string[];
+  resaltar?: number;
+  nota?: string;
+  titulo?: string;
+}
+const { nombre, tipo = 'int', valores, resaltar, nota, titulo } = Astro.props;
+---
+
+<figure class="diagram arr">
+  <p class="arr-name"><code>{tipo}[] {nombre}</code></p>
+  <div class="arr-scroll">
+    <div class="arr-cells" role="list" aria-label={`Array ${nombre} con ${valores.length} elementos`}>
+      {
+        valores.map((v, i) => (
+          <div class="cell" role="listitem" data-hl={i === resaltar ? 'true' : undefined}>
+            <code class="cell-v">{v}</code>
+            <span class="cell-i">[{i}]</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <p class="arr-legend">
+    <code>{nombre}.length</code> vale {valores.length}; los índices van de 0 a {valores.length - 1}.
+    {nota && <span class="hand arr-note">{nota}</span>}
+  </p>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .arr-name {
+    margin: 0 0 10px;
+    font-size: var(--step--1);
+  }
+  .arr-scroll {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .arr-cells {
+    display: flex;
+    width: max-content;
+  }
+  .cell {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  .cell-v {
+    display: grid;
+    place-items: center;
+    min-width: 58px;
+    height: 52px;
+    padding: 0 8px;
+    border: 2px solid var(--ink);
+    margin-left: -2px;
+    background: var(--surface);
+    font-weight: 600;
+    color: var(--astro-code-token-constant);
+  }
+  .cell:first-child .cell-v {
+    margin-left: 0;
+    border-radius: 6px 0 0 6px;
+  }
+  .cell:last-child .cell-v {
+    border-radius: 0 6px 6px 0;
+  }
+  .cell-i {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .cell[data-hl] .cell-v {
+    background: var(--marker);
+    color: var(--marker-ink);
+  }
+  .cell[data-hl] .cell-i {
+    color: var(--red);
+    font-weight: 800;
+  }
+  .arr-legend {
+    margin: 12px 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+  .arr-note {
+    display: block;
+    margin-top: 6px;
+  }
+</style>

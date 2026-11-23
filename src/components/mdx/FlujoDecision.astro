@@ -1,0 +1,85 @@
+---
+// Diagrama de flujo de un if / if-else.
+interface Props {
+  condicion: string;
+  si: string;
+  no?: string;
+  titulo?: string;
+}
+const { condicion, si, no, titulo } = Astro.props;
+const id = `fd-${Math.random().toString(36).slice(2, 8)}`;
+const lines = (t: string) => t.split('\n');
+const label = `Diagrama de flujo: si ${condicion} es true, ${si.replace(/\n/g, ' ')}${no ? `; si es false, ${no.replace(/\n/g, ' ')}` : '; si es false, no hace nada'}. Después, el programa sigue.`;
+---
+
+<figure class="diagram flow">
+  <svg viewBox="0 0 560 330" role="img" aria-label={label}>
+    <defs>
+      <marker id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="var(--ink-2)"></path>
+      </marker>
+    </defs>
+    <g fill="none" stroke="var(--ink-2)" stroke-width="2">
+      <path d="M280 0V22" marker-end={`url(#${id})`}></path>
+      <path d="M150 70H110V146" marker-end={`url(#${id})`}></path>
+      {no ? <path d="M410 70H450V146" marker-end={`url(#${id})`} /> : <path d="M410 70H450V250H290" marker-end={`url(#${id})`} />}
+      <path d="M110 206V250H270" marker-end={`url(#${id})`}></path>
+      {no && <path d="M450 206V250H290" />}
+      <path d="M280 250V286" marker-end={`url(#${id})`}></path>
+    </g>
+    <path d="M280 24L410 70L280 116L150 70Z" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"></path>
+    <text x="280" y="75" text-anchor="middle" class="t-code">{condicion}</text>
+
+    <text x="122" y="60" class="t-hand t-true">true</text>
+    <text x="398" y="60" text-anchor="end" class="t-hand t-false">false</text>
+
+    <rect x="10" y="150" width="200" height="56" rx="8" fill="var(--surface)" stroke="var(--green)" stroke-width="2"></rect>
+    <text x="110" y={lines(si).length > 1 ? 174 : 183} text-anchor="middle" class="t-code">
+      {lines(si).map((l, i) => <tspan x="110" dy={i === 0 ? 0 : 18}>{l}</tspan>)}
+    </text>
+    {
+      no && (
+        <>
+          <rect x="350" y="150" width="200" height="56" rx="8" fill="var(--surface)" stroke="var(--red)" stroke-width="2" />
+          <text x="450" y={lines(no).length > 1 ? 174 : 183} text-anchor="middle" class="t-code">
+            {lines(no).map((l, i) => (
+              <tspan x="450" dy={i === 0 ? 0 : 18}>
+                {l}
+              </tspan>
+            ))}
+          </text>
+        </>
+      )
+    }
+    <text x="280" y="314" text-anchor="middle" class="t-hand t-next">el programa sigue</text>
+  </svg>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .flow svg {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+  .t-code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    fill: var(--ink);
+  }
+  .t-hand {
+    font-family: var(--font-hand);
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .t-true {
+    fill: var(--green);
+  }
+  .t-false {
+    fill: var(--red);
+  }
+  .t-next {
+    fill: var(--ink-2);
+  }
+</style>

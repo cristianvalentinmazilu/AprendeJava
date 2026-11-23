@@ -1,0 +1,213 @@
+---
+// Ejecución paso a paso: resalta la línea, muestra las variables y la salida, y Moka lo explica.
+import { Code } from 'astro:components';
+import Moka from '../Moka.astro';
+import Icon from '../Icon.astro';
+
+interface Paso {
+  linea: number;
+  nota: string;
+  vars?: Record<string, string>;
+  salida?: string;
+}
+interface Props {
+  codigo: string;
+  pasos: Paso[];
+  titulo?: string;
+}
+const { codigo, pasos, titulo } = Astro.props;
+---
+
+<figure class="diagram recorrido" data-steps={JSON.stringify(pasos)}>
+  <div class="rc-grid">
+    <div class="rc-code">
+      <Code code={codigo.trim()} lang="java" theme="css-variables" />
+    </div>
+    <div class="rc-side">
+      <p class="rc-label">Variables</p>
+      <dl class="rc-vars"></dl>
+      <p class="rc-label">Salida</p>
+      <pre class="rc-out"></pre>
+    </div>
+  </div>
+  <div class="moka-row rc-explain">
+    <Moka mood="normal" />
+    <div class="moka-bubble" data-mood="normal">
+      <p class="rc-note" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="rc-controls">
+    <button class="btn btn-secondary btn-small" type="button" data-rc="prev"><Icon name="arrowLeft" /> Anterior</button>
+    <span class="rc-count" aria-live="polite"></span>
+    <button class="btn btn-primary btn-small" type="button" data-rc="next">Siguiente <Icon name="arrowRight" /></button>
+  </div>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<script>
+  interface Paso {
+    linea: number;
+    nota: string;
+    vars?: Record<string, string>;
+    salida?: string;
+  }
+
+  const md = (s: string) =>
+    s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  document.querySelectorAll<HTMLElement>('.recorrido').forEach((root) => {
+    const steps = JSON.parse(root.dataset.steps || '[]') as Paso[];
+    const lines = root.querySelectorAll<HTMLElement>('.rc-code .line');
+    const vars = root.querySelector('.rc-vars')!;
+    const out = root.querySelector('.rc-out')!;
+    const note = root.querySelector('.rc-note')!;
+    const count = root.querySelector('.rc-count')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-rc="prev"]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-rc="next"]')!;
+    const moka = root.querySelector<SVGElement>('.moka');
+    let i = 0;
+
+    function show() {
+      const step = steps[i];
+      lines.forEach((l, n) => l.classList.toggle('rc-active', n + 1 === step.linea));
+      vars.innerHTML = Object.entries(step.vars ?? {})
+        .map(([k, v]) => `<div><dt>${md(k)}</dt><dd>${md(v)}</dd></div>`)
+        .join('') || '<div class="rc-none">(ninguna todavía)</div>';
+      out.textContent = steps
+        .slice(0, i + 1)
+        .map((s) => s.salida)
+        .filter((s) => s !== undefined)
+        .join('\n');
+      note.innerHTML = md(step.nota);
+      count.textContent = `Paso ${i + 1} de ${steps.length}`;
+      prev.disabled = i === 0;
+      next.disabled = i === steps.length - 1;
+      moka?.setAttribute('data-mood', i === steps.length - 1 ? 'feliz' : 'normal');
+    }
+
+    prev.addEventListener('click', () => {
+      if (i > 0) i--;
+      show();
+    });
+    next.addEventListener('click', () => {
+      if (i < steps.length - 1) i++;
+      show();
+    });
+    show();
+  });
+</script>
+
+<style>
+  .recorrido {
+    padding: 0;
+    overflow: hidden;
+  }
+  .rc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+  .rc-code :global(pre) {
+    border: 0;
+    border-radius: 0;
+    height: 100%;
+    padding: 14px 0;
+  }
+  .rc-code :global(.line) {
+    display: inline-block;
+    min-width: 100%;
+    padding: 0 16px;
+  }
+  .rc-code :global(.line.rc-active) {
+    background: color-mix(in srgb, var(--marker) 45%, transparent);
+    box-shadow: inset 3px 0 0 var(--red);
+  }
+  .rc-side {
+    padding: 12px 14px;
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+    font-size: var(--step--1);
+  }
+  .rc-label {
+    margin: 0 0 6px;
+    font-weight: 750;
+    color: var(--ink-2);
+  }
+  .rc-label + .rc-vars {
+    margin-bottom: 14px;
+  }
+  .rc-vars {
+    margin: 0 0 14px;
+    display: grid;
+    gap: 4px;
+  }
+  .rc-vars :global(div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--code-bg);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  .rc-vars :global(dt) {
+    font-weight: 700;
+  }
+  .rc-vars :global(dd) {
+    margin: 0;
+    color: var(--astro-code-token-constant);
+  }
+  .rc-vars :global(.rc-none) {
+    font-family: var(--font-sans);
+    color: var(--ink-3);
+    border-style: dashed;
+    background: none;
+  }
+  .rc-out {
+    margin: 0;
+    min-height: 3em;
+    padding: 8px 10px;
+    border-radius: 5px;
+    background: var(--console-bg);
+    color: var(--console-ink);
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+  }
+  .rc-explain {
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .rc-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .rc-count {
+    font-size: var(--step--1);
+    color: var(--ink-2);
+    font-weight: 650;
+  }
+  .recorrido figcaption {
+    margin: 0;
+    padding: 10px 14px 14px;
+    background: var(--surface);
+  }
+  @media (max-width: 720px) {
+    .rc-grid {
+      grid-template-columns: 1fr;
+    }
+    .rc-side {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

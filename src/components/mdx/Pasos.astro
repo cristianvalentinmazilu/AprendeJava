@@ -1,0 +1,64 @@
+---
+// Cómo se evalúa una expresión, paso a paso.
+interface Props {
+  pasos: string[];
+  notas?: string[];
+  titulo?: string;
+}
+const { pasos, notas = [], titulo } = Astro.props;
+---
+
+<figure class="diagram eval">
+  <ol class="eval-list">
+    {
+      pasos.map((p, i) => (
+        <li>
+          <code>{p}</code>
+          {notas[i] && <span class="hand">{notas[i]}</span>}
+        </li>
+      ))
+    }
+  </ol>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .eval-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    justify-items: start;
+    gap: 0;
+  }
+  .eval-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+  }
+  .eval-list li + li::before {
+    content: '↓';
+    display: block;
+    width: 100%;
+    padding-left: 1.2em;
+    color: var(--ink-3);
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+  .eval-list code {
+    font-size: 1.02rem;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .eval-list li:last-child code {
+    border-color: var(--green);
+    background: var(--green-soft);
+    font-weight: 700;
+  }
+  .eval-list .hand {
+    font-size: 1.25rem;
+  }
+</style>

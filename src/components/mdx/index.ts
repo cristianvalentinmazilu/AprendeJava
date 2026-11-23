@@ -1,0 +1,26 @@
+// Componentes disponibles en las lecciones MDX sin necesidad de importarlos.
+import ArrayDiagrama from './ArrayDiagrama.astro';
+import ClaseObjetos from './ClaseObjetos.astro';
+import CodigoAnotado from './CodigoAnotado.astro';
+import Cuidado from './Cuidado.astro';
+import FlujoDecision from './FlujoDecision.astro';
+import Maquina from './Maquina.astro';
+import Nota from './Nota.astro';
+import Pasos from './Pasos.astro';
+import Recorrido from './Recorrido.astro';
+import Truco from './Truco.astro';
+import Variables from './Variables.astro';
+
+export const mdxComponents = {
+  ArrayDiagrama,
+  ClaseObjetos,
+  CodigoAnotado,
+  Cuidado,
+  FlujoDecision,
+  Maquina,
+  Nota,
+  Pasos,
+  Recorrido,
+  Truco,
+  Variables,
+};

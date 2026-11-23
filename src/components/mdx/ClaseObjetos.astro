@@ -1,0 +1,157 @@
+---
+// La clase como plano y los objetos como ejemplares creados con new.
+interface Objeto {
+  nombre: string;
+  valores: string[];
+}
+interface Props {
+  clase: string;
+  campos: string[];
+  metodos?: string[];
+  objetos: Objeto[];
+  titulo?: string;
+}
+const { clase, campos, metodos = [], objetos, titulo } = Astro.props;
+const fieldName = (c: string) => c.trim().split(/\s+/).pop();
+---
+
+<figure class="diagram classobj grid-paper">
+  <div class="co-row">
+    <div class="co-class">
+      <p class="co-kicker hand">el plano (clase)</p>
+      <p class="co-name"><code>class {clase}</code></p>
+      <ul>
+        {campos.map((c) => <li><code>{c}</code></li>)}
+      </ul>
+      {
+        metodos.length > 0 && (
+          <ul class="co-methods">
+            {metodos.map((m) => (
+              <li>
+                <code>{m}</code>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    <div class="co-arrow" aria-hidden="true">
+      <span class="hand">new</span>
+      <span>→</span>
+    </div>
+    <div class="co-objects">
+      {
+        objetos.map((o) => (
+          <div class="co-object">
+            <p class="co-name">
+              <code>{o.nombre}</code>
+            </p>
+            <dl>
+              {campos.map((c, i) => (
+                <div>
+                  <dt>{fieldName(c)}</dt>
+                  <dd>{o.valores[i]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))
+      }
+      <p class="co-kicker hand">los objetos (ejemplares)</p>
+    </div>
+  </div>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .co-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 24px;
+  }
+  .co-class {
+    padding: 12px 16px 14px;
+    border: 2px dashed var(--blue);
+    border-radius: 10px;
+    background: var(--surface);
+    min-width: 200px;
+  }
+  .co-class ul {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: 0.88rem;
+    display: grid;
+    gap: 3px;
+  }
+  .co-methods {
+    border-top: 1px dashed var(--line-strong);
+    padding-top: 8px !important;
+  }
+  .co-kicker {
+    margin: 0 0 4px;
+    font-size: 1.2rem;
+    color: var(--ink-2);
+  }
+  .co-objects .co-kicker {
+    width: 100%;
+    text-align: center;
+    margin: 4px 0 0;
+  }
+  .co-name {
+    margin: 0;
+    font-weight: 700;
+  }
+  .co-arrow {
+    display: grid;
+    justify-items: center;
+    font-size: 1.6rem;
+    color: var(--ink-2);
+    line-height: 1;
+  }
+  .co-arrow .hand {
+    font-size: 1.3rem;
+  }
+  .co-objects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    max-width: 440px;
+  }
+  .co-object {
+    padding: 10px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--line-strong);
+    min-width: 150px;
+  }
+  .co-object dl {
+    margin: 8px 0 0;
+    display: grid;
+    gap: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  .co-object dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .co-object dt {
+    color: var(--ink-2);
+  }
+  .co-object dd {
+    margin: 0;
+    color: var(--astro-code-token-constant);
+    font-weight: 600;
+  }
+  @media (max-width: 600px) {
+    .co-arrow {
+      transform: rotate(90deg);
+    }
+  }
+</style>

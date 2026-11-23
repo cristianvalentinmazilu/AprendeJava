@@ -1,0 +1,86 @@
+---
+// Un método como una máquina: entran parámetros, sale el valor devuelto.
+interface Props {
+  firma: string;
+  entradas: string[];
+  salida: string;
+  titulo?: string;
+}
+const { firma, entradas, salida, titulo } = Astro.props;
+---
+
+<figure class="diagram machine grid-paper">
+  <div class="m-row">
+    <div class="m-in">
+      {entradas.map((e) => <code class="m-chip">{e}</code>)}
+      <span class="hand m-label">entran los parámetros</span>
+    </div>
+    <span class="m-arrow" aria-hidden="true">→</span>
+    <div class="m-box">
+      <code>{firma}</code>
+    </div>
+    <span class="m-arrow" aria-hidden="true">→</span>
+    <div class="m-out">
+      <code class="m-chip m-result">{salida}</code>
+      <span class="hand m-label">sale lo que devuelve</span>
+    </div>
+  </div>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .m-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 16px;
+  }
+  .m-in,
+  .m-out {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  .m-chip {
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    font-size: 0.95rem;
+    color: var(--astro-code-token-constant);
+    font-weight: 600;
+  }
+  .m-result {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .m-box {
+    padding: 18px 20px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--blue-soft);
+    box-shadow: 4px 4px 0 var(--line-strong);
+  }
+  .m-box code {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .m-arrow {
+    font-size: 1.6rem;
+    color: var(--ink-2);
+  }
+  .m-label {
+    font-size: 1.15rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 600px) {
+    .m-row {
+      flex-direction: column;
+    }
+    .m-arrow {
+      transform: rotate(90deg);
+    }
+  }
+</style>
