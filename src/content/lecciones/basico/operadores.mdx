@@ -1,0 +1,326 @@
+---
+title: Operadores
+description: Calcula con + - * / y %, compara valores, combina condiciones con && y || y evita las trampas de la división entera.
+order: 2
+minutes: 5
+exercises:
+  - id: segundos
+    title: De segundos a horas
+    prompt: |
+      La variable `totalSegundos` vale `3725`. Calcula cuántas horas, minutos y segundos son
+      usando la división entera `/` y el resto `%`, y muestra:
+
+      ```text
+      1 h 2 min 5 s
+      ```
+
+      Tu programa debe funcionar con cualquier valor de `totalSegundos`: no escribas los números a mano.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              int totalSegundos = 3725;
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              int totalSegundos = 3725;
+              int horas = totalSegundos / 3600;
+              int minutos = (totalSegundos % 3600) / 60;
+              int segundos = totalSegundos % 60;
+              System.out.println(horas + " h " + minutos + " min " + segundos + " s");
+          }
+      }
+    expectedOutput: 1 h 2 min 5 s
+    mustContain:
+      - '%'
+      - pattern: 'totalSegundos\s*/'
+        regex: true
+        message: Calcula las horas dividiendo `totalSegundos` (no escribas el resultado a mano).
+    hints:
+      - Una hora tiene 3600 segundos. `totalSegundos / 3600` da las horas completas.
+      - '`totalSegundos % 3600` son los segundos que sobran después de quitar las horas. Divide eso entre 60.'
+      - Los segundos sueltos son el resto de dividir entre 60.
+  - id: media
+    title: La media sin trampa
+    prompt: |
+      Este programa calcula la media de tres notas (7, 8 y 10), pero muestra `Media: 8.0` en lugar del valor correcto.
+      Arréglalo para que muestre:
+
+      ```text
+      Media: 8.333333333333334
+      ```
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              int nota1 = 7;
+              int nota2 = 8;
+              int nota3 = 10;
+              double media = (nota1 + nota2 + nota3) / 3;
+              System.out.println("Media: " + media);
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              int nota1 = 7;
+              int nota2 = 8;
+              int nota3 = 10;
+              double media = (nota1 + nota2 + nota3) / 3.0;
+              System.out.println("Media: " + media);
+          }
+      }
+    expectedOutput: 'Media: 8.333333333333334'
+    hints:
+      - '`25 / 3` es una división entre dos `int`: el resultado se corta a `8` antes de guardarse en el `double`.'
+      - Basta con que uno de los dos números sea `double`. ¿Cómo escribes el 3 con decimales?
+  - id: par-impar
+    title: ¿Par o impar?
+    prompt: |
+      La variable `numero` vale `17`. Usando el operador `%` y una comparación, muestra si es par:
+
+      ```text
+      ¿17 es par? false
+      ```
+
+      No escribas `false` a mano: debe salir de la comparación, para que funcione con cualquier número.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              int numero = 17;
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              int numero = 17;
+              boolean esPar = numero % 2 == 0;
+              System.out.println("¿" + numero + " es par? " + esPar);
+          }
+      }
+    expectedOutput: ¿17 es par? false
+    mustContain:
+      - '%'
+      - '=='
+    hints:
+      - Un número es par si el resto de dividirlo entre 2 es 0.
+      - '`numero % 2 == 0` da `true` o `false`. Guárdalo en un `boolean` o ponlo directamente al juntar el texto.'
+  - id: textos-iguales
+    title: Comparar textos
+    prompt: |
+      Este programa compara dos textos que son iguales, pero dice `false`.
+      Corrígelo para que muestre `true`, comparando los textos como se debe en Java.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              String a = "java";
+              String b = new String("java");
+              System.out.println(a == b);
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              String a = "java";
+              String b = new String("java");
+              System.out.println(a.equals(b));
+          }
+      }
+    expectedOutput: 'true'
+    mustContain:
+      - .equals
+    hints:
+      - Con objetos como `String`, `==` comprueba si son *la misma caja*, no si tienen el mismo contenido.
+      - Usa `a.equals(b)`.
+  - id: cine
+    title: ¿Puede entrar al cine?
+    prompt: |
+      Una persona puede entrar a una película para mayores de 16 si **tiene 16 años o más**,
+      **o** si va acompañada de un adulto. Con las variables del código inicial, calcula
+      la condición y muestra:
+
+      ```text
+      Puede entrar: true
+      ```
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              int edad = 15;
+              boolean conAdulto = true;
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              int edad = 15;
+              boolean conAdulto = true;
+              boolean puedeEntrar = edad >= 16 || conAdulto;
+              System.out.println("Puede entrar: " + puedeEntrar);
+          }
+      }
+    expectedOutput: 'Puede entrar: true'
+    mustContain:
+      - '||'
+      - '>='
+    hints:
+      - '«O» en Java se escribe `||`.'
+      - '`edad >= 16 || conAdulto` es `true` si se cumple cualquiera de las dos partes.'
+---
+
+## Operadores aritméticos
+
+Java calcula con los operadores de siempre: suma `+`, resta `-`, multiplicación `*` y división `/`. Y uno más que usarás muchísimo: el **resto** de la división, `%` (se lee «módulo»).
+
+```java run
+int a = 17;
+int b = 5;
+System.out.println(a + b);   // 22
+System.out.println(a - b);   // 12
+System.out.println(a * b);   // 85
+System.out.println(a / b);   // 3  (¡sin decimales!)
+System.out.println(a % b);   // 2  (17 = 5 * 3 + 2)
+```
+
+## La trampa de la división entera
+
+Si divides dos `int`, el resultado es otro `int`: Java **corta los decimales**. Es el error más típico al empezar:
+
+```java run
+System.out.println(7 / 2);     // 3
+System.out.println(7.0 / 2);   // 3.5
+System.out.println(7 / 2.0);   // 3.5
+
+double mal = 7 / 2;            // primero 7 / 2 = 3, luego se guarda como 3.0
+System.out.println(mal);
+```
+
+Basta con que **uno** de los dos números sea `double` para que la división tenga decimales. Si tienes variables `int`, puedes convertir una con un cast: `(double) suma / total`.
+
+## Para qué sirve el resto `%`
+
+El resto parece poca cosa, pero resuelve muchos problemas:
+
+- `n % 2 == 0` → `n` es **par**.
+- `n % 10` → la **última cifra** de `n`.
+- `minutos % 60` → los minutos que sobran tras contar las horas completas.
+
+```java run
+int n = 1234;
+System.out.println(n % 10);      // última cifra: 4
+System.out.println(n / 10);      // quita la última cifra: 123
+System.out.println(n % 2 == 0);  // ¿es par? true
+```
+
+## Orden de las operaciones
+
+Igual que en matemáticas, `*`, `/` y `%` van antes que `+` y `-`. Si dudas, usa paréntesis: hacen el código más fácil de leer.
+
+<Pasos
+  pasos={['2 + 3 * 4', '2 + 12', '14']}
+  notas={['primero la multiplicación', '', '']}
+/>
+
+<Pasos pasos={['(2 + 3) * 4', '5 * 4', '20']} notas={['los paréntesis mandan', '', '']} />
+
+## Atajos de asignación
+
+Modificar una variable a partir de su propio valor es tan común que hay atajos:
+
+| Atajo | Equivale a |
+| --- | --- |
+| `x += 5` | `x = x + 5` |
+| `x -= 2` | `x = x - 2` |
+| `x *= 3` | `x = x * 3` |
+| `x++` | `x = x + 1` |
+| `x--` | `x = x - 1` |
+
+```java run
+int vidas = 3;
+vidas--;          // pierde una vida
+int puntos = 100;
+puntos += 50;     // gana 50 puntos
+puntos *= 2;      // bonus x2
+System.out.println("Vidas: " + vidas + ", puntos: " + puntos);
+```
+
+## Comparar: el resultado es un boolean
+
+Los operadores de comparación responden a una pregunta con `true` o `false`:
+
+| Operador | Significa |
+| --- | --- |
+| `==` | igual que |
+| `!=` | distinto de |
+| `<` y `>` | menor que, mayor que |
+| `<=` y `>=` | menor o igual, mayor o igual |
+
+```java run
+int edad = 17;
+System.out.println(edad >= 18);   // false
+System.out.println(edad != 18);   // true
+boolean esAdolescente = edad >= 13 && edad <= 19;
+System.out.println(esAdolescente);
+```
+
+<Cuidado>
+`=` **asigna** un valor y `==` **compara**. Escribir `if (x = 5)` en lugar de `if (x == 5)` es un error clásico; por suerte, Java no lo deja compilar.
+</Cuidado>
+
+## Combinar condiciones: &&, || y !
+
+| Operador | Se lee | Es `true` cuando… |
+| --- | --- | --- |
+| `&&` | «y» | se cumplen **las dos** partes |
+| `\|\|` | «o» | se cumple **al menos una** |
+| `!` | «no» | la condición es falsa |
+
+```java run
+int edad = 20;
+boolean tieneCarnet = false;
+
+System.out.println(edad >= 18 && tieneCarnet);  // puede conducir: false
+System.out.println(edad >= 18 || tieneCarnet);  // cumple algo: true
+System.out.println(!tieneCarnet);               // no tiene carnet: true
+```
+
+## El + con textos
+
+Con números, `+` suma. Si hay un texto de por medio, **junta** (concatena). Java evalúa de izquierda a derecha, y eso da sorpresas:
+
+<Pasos
+  pasos={['"Total: " + 2 + 3', '"Total: 2" + 3', '"Total: 23"']}
+  notas={['texto + número = texto', 'otra vez texto + número', '¡no suma!']}
+/>
+
+```java run
+System.out.println("Total: " + 2 + 3);     // Total: 23
+System.out.println("Total: " + (2 + 3));   // Total: 5
+System.out.println(2 + 3 + " total");      // 5 total
+```
+
+## Comparar textos: equals, no ==
+
+Para saber si dos `String` tienen el mismo contenido, usa **`equals`**. El operador `==` con objetos comprueba si son la misma caja en memoria, no si dicen lo mismo:
+
+```java run
+String a = "hola";
+String b = new String("hola");
+System.out.println(a == b);              // false: son cajas distintas
+System.out.println(a.equals(b));         // true: mismo contenido
+System.out.println("Hola".equalsIgnoreCase("HOLA"));  // true
+```
+
+## La clase Math
+
+Para cálculos más avanzados tienes `Math`, que viene incluida en Java:
+
+```java run
+System.out.println(Math.max(4, 9));       // 9
+System.out.println(Math.abs(-7));         // 7
+System.out.println(Math.pow(2, 10));      // 1024.0
+System.out.println(Math.sqrt(81));        // 9.0
+System.out.println(Math.round(4.6));      // 5
+```

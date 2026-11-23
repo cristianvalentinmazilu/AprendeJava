@@ -1,0 +1,360 @@
+---
+title: Arrays
+description: Guarda muchos valores del mismo tipo en un array, accede por posición, recórrelo con for y for-each y evita salirte de sus límites.
+order: 5
+minutes: 5
+exercises:
+  - id: suma-array
+    title: Sumar un array
+    prompt: |
+      Completa `suma` para que devuelva la suma de todos los números del array.
+      Si el array está vacío, la suma es `0`.
+    starter: |
+      public class Main {
+          static int suma(int[] numeros) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              int[] datos = {4, 8, 15, 16, 23, 42};
+              System.out.println(suma(datos));
+          }
+      }
+    solution: |
+      public class Main {
+          static int suma(int[] numeros) {
+              int total = 0;
+              for (int n : numeros) {
+                  total += n;
+              }
+              return total;
+          }
+
+          public static void main(String[] args) {
+              int[] datos = {4, 8, 15, 16, 23, 42};
+              System.out.println(suma(datos));
+          }
+      }
+    tests:
+      - { call: 'Main.suma(new int[] {4, 8, 15, 16, 23, 42})', expected: '108', label: 'suma({4, 8, 15, 16, 23, 42})' }
+      - { call: 'Main.suma(new int[] {1, 2, 3})', expected: '6', label: 'suma({1, 2, 3})' }
+      - { call: 'Main.suma(new int[] {-5, 5, 10})', expected: '10', label: 'suma({-5, 5, 10})' }
+      - { call: 'Main.suma(new int[] {})', expected: '0', label: 'suma({})' }
+    hints:
+      - Un acumulador que empieza en 0, como en la lección de bucles.
+      - 'Con un for-each es muy corto: `for (int n : numeros) { … }`.'
+  - id: maximo
+    title: El mayor de todos
+    prompt: |
+      Completa `maximo` para que devuelva el número más grande del array. El array tendrá siempre al menos un elemento,
+      y puede contener números negativos.
+    starter: |
+      public class Main {
+          static int maximo(int[] numeros) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(maximo(new int[] {3, 9, 2}));
+          }
+      }
+    solution: |
+      public class Main {
+          static int maximo(int[] numeros) {
+              int mayor = numeros[0];
+              for (int i = 1; i < numeros.length; i++) {
+                  if (numeros[i] > mayor) {
+                      mayor = numeros[i];
+                  }
+              }
+              return mayor;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(maximo(new int[] {3, 9, 2}));
+          }
+      }
+    tests:
+      - { call: 'Main.maximo(new int[] {3, 9, 2})', expected: '9', label: 'maximo({3, 9, 2})' }
+      - { call: 'Main.maximo(new int[] {12, 5, 7})', expected: '12', label: 'maximo({12, 5, 7})' }
+      - { call: 'Main.maximo(new int[] {-4, -2, -7})', expected: '-2', label: 'maximo({-4, -2, -7})' }
+      - { call: 'Main.maximo(new int[] {5})', expected: '5', label: 'maximo({5})' }
+    hints:
+      - Guarda el primer elemento como «el mayor de momento» y recorre el resto.
+      - 'Si empiezas con `int mayor = 0;`, falla cuando todos son negativos. Empieza con `numeros[0]`.'
+  - id: aprobados
+    title: Contar aprobados
+    prompt: |
+      Completa `contarAprobados`: recibe un array de notas y devuelve cuántas son **5 o más**.
+    starter: |
+      public class Main {
+          static int contarAprobados(double[] notas) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              double[] notas = {4.5, 7.0, 5.0, 3.2, 9.8};
+              System.out.println(contarAprobados(notas) + " aprobados");
+          }
+      }
+    solution: |
+      public class Main {
+          static int contarAprobados(double[] notas) {
+              int aprobados = 0;
+              for (double nota : notas) {
+                  if (nota >= 5) {
+                      aprobados++;
+                  }
+              }
+              return aprobados;
+          }
+
+          public static void main(String[] args) {
+              double[] notas = {4.5, 7.0, 5.0, 3.2, 9.8};
+              System.out.println(contarAprobados(notas) + " aprobados");
+          }
+      }
+    tests:
+      - { call: 'Main.contarAprobados(new double[] {4.5, 7.0, 5.0, 3.2, 9.8})', expected: '3', label: 'contarAprobados({4.5, 7.0, 5.0, 3.2, 9.8})' }
+      - { call: 'Main.contarAprobados(new double[] {1, 2, 3})', expected: '0', label: 'contarAprobados({1, 2, 3})' }
+      - { call: 'Main.contarAprobados(new double[] {})', expected: '0', label: 'contarAprobados({})' }
+    hints:
+      - Un contador que suma 1 cuando la nota cumple la condición.
+      - Un 5 justo también es aprobado. ¿Usas `>` o `>=`?
+  - id: invertir
+    title: Darle la vuelta
+    prompt: |
+      Completa `invertir`: debe devolver un **array nuevo** con los mismos elementos en orden inverso.
+      Por ejemplo, `{1, 2, 3}` se convierte en `{3, 2, 1}`.
+    starter: |
+      import java.util.Arrays;
+
+      public class Main {
+          static int[] invertir(int[] original) {
+              int[] resultado = new int[original.length];
+              // Rellena resultado
+
+              return resultado;
+          }
+
+          public static void main(String[] args) {
+              int[] r = invertir(new int[] {1, 2, 3, 4});
+              System.out.println(Arrays.toString(r));
+          }
+      }
+    solution: |
+      import java.util.Arrays;
+
+      public class Main {
+          static int[] invertir(int[] original) {
+              int[] resultado = new int[original.length];
+              for (int i = 0; i < original.length; i++) {
+                  resultado[i] = original[original.length - 1 - i];
+              }
+              return resultado;
+          }
+
+          public static void main(String[] args) {
+              int[] r = invertir(new int[] {1, 2, 3, 4});
+              System.out.println(Arrays.toString(r));
+          }
+      }
+    tests:
+      - { call: 'Main.invertir(new int[] {1, 2, 3})', expected: 'new int[] {3, 2, 1}', label: 'invertir({1, 2, 3})' }
+      - { call: 'Main.invertir(new int[] {7, 7, 1, 0})', expected: 'new int[] {0, 1, 7, 7}', label: 'invertir({7, 7, 1, 0})' }
+      - { call: 'Main.invertir(new int[] {5})', expected: 'new int[] {5}', label: 'invertir({5})' }
+      - { call: 'Main.invertir(new int[] {})', expected: 'new int[] {}', label: 'invertir({})' }
+    hints:
+      - 'La posición `i` del resultado se llena con el elemento que está a `i` pasos del **final** del original.'
+      - 'El último índice es `original.length - 1`. Entonces: `resultado[i] = original[original.length - 1 - i];`.'
+  - id: buscar
+    title: Buscar un nombre
+    prompt: |
+      Completa `posicion`: devuelve la posición (índice) en la que está `buscado` dentro del array `nombres`,
+      o `-1` si no está. Recuerda cómo se comparan los textos en Java.
+    starter: |
+      public class Main {
+          static int posicion(String[] nombres, String buscado) {
+
+              return -1;
+          }
+
+          public static void main(String[] args) {
+              String[] clase = {"Ana", "Bruno", "Carla", "David"};
+              System.out.println(posicion(clase, "Carla"));
+          }
+      }
+    solution: |
+      public class Main {
+          static int posicion(String[] nombres, String buscado) {
+              for (int i = 0; i < nombres.length; i++) {
+                  if (nombres[i].equals(buscado)) {
+                      return i;
+                  }
+              }
+              return -1;
+          }
+
+          public static void main(String[] args) {
+              String[] clase = {"Ana", "Bruno", "Carla", "David"};
+              System.out.println(posicion(clase, "Carla"));
+          }
+      }
+    tests:
+      - { call: 'Main.posicion(new String[] {"Ana", "Bruno", "Carla", "David"}, "Carla")', expected: '2', label: 'posicion({"Ana", "Bruno", "Carla", "David"}, "Carla")' }
+      - { call: 'Main.posicion(new String[] {"Ana", "Bruno"}, "Ana")', expected: '0', label: 'posicion({"Ana", "Bruno"}, "Ana")' }
+      - { call: 'Main.posicion(new String[] {"Ana", "Bruno"}, "Zoe")', expected: '-1', label: 'posicion({"Ana", "Bruno"}, "Zoe")' }
+      - { call: 'Main.posicion(new String[] {"Ana", "Bruno"}, new String("Bruno"))', expected: '1', label: 'posicion({"Ana", "Bruno"}, new String("Bruno"))' }
+    mustContain:
+      - equals
+    hints:
+      - Necesitas el índice, así que usa un `for` clásico (con `i`), no un for-each.
+      - 'Los textos se comparan con `equals`: `nombres[i].equals(buscado)`.'
+      - 'En cuanto lo encuentres, `return i;`. El `return -1;` va después del bucle.'
+---
+
+## Un array: muchas cajas en fila
+
+Imagina que quieres guardar las notas de 30 alumnos. Crear 30 variables (`nota1`, `nota2`…) sería una locura. Un **array** es una sola variable que guarda **varios valores del mismo tipo**, uno detrás de otro:
+
+```java
+int[] notas = {7, 9, 5, 8, 6};
+```
+
+El tipo `int[]` se lee «array de `int`». Cada valor ocupa una **posición** numerada, que se llama **índice**:
+
+<ArrayDiagrama nombre="notas" valores={['7', '9', '5', '8', '6']} resaltar={0} nota="¡la primera posición es la 0, no la 1!" />
+
+## Leer y cambiar posiciones
+
+Para usar un elemento, escribe el nombre del array y el índice entre corchetes. Con `.length` sabes cuántos elementos tiene:
+
+```java run
+int[] notas = {7, 9, 5, 8, 6};
+
+System.out.println("Primera nota: " + notas[0]);
+System.out.println("Tercera nota: " + notas[2]);
+System.out.println("Hay " + notas.length + " notas");
+
+notas[2] = 10;   // se cambia el 5 por un 10
+System.out.println("Tercera nota corregida: " + notas[2]);
+System.out.println("Última nota: " + notas[notas.length - 1]);
+```
+
+## Crear un array vacío
+
+Si aún no conoces los valores, crea el array con **`new`** indicando su tamaño. Las posiciones empiezan con un valor por defecto: `0` para números, `false` para `boolean` y `null` para `String`.
+
+```java run
+double[] temperaturas = new double[3];
+temperaturas[0] = 21.5;
+temperaturas[1] = 23.0;
+
+System.out.println(temperaturas[0]);
+System.out.println(temperaturas[2]);   // nunca se rellenó: 0.0
+```
+
+<Nota>
+El tamaño de un array **no puede cambiar** una vez creado. Si necesitas una lista que crezca, en el bloque 3 verás `ArrayList`.
+</Nota>
+
+## Recorrer un array con for
+
+Para hacer algo con cada elemento, recorre los índices del `0` a `length - 1` con un `for`:
+
+```java run
+String[] frutas = {"manzana", "pera", "kiwi"};
+
+for (int i = 0; i < frutas.length; i++) {
+    System.out.println(i + ": " + frutas[i]);
+}
+```
+
+La condición es `i < frutas.length` (menor estricto). Con `<=` intentarías leer la posición 3, que no existe, y el programa se detendría:
+
+```java run error
+int[] numeros = {10, 20, 30};
+
+for (int i = 0; i <= numeros.length; i++) {
+    System.out.println(numeros[i]);
+}
+```
+
+## for-each: recorrer sin índices
+
+Si solo necesitas **los valores** y no su posición, el **for-each** es más cómodo. Se lee «para cada `fruta` en `frutas`»:
+
+```java run
+String[] frutas = {"manzana", "pera", "kiwi"};
+
+for (String fruta : frutas) {
+    System.out.println("Me gusta la " + fruta);
+}
+```
+
+Con for-each no puedes saber la posición ni cambiar el contenido del array. Para eso, vuelve al `for` clásico.
+
+## Recetas que vas a usar mucho
+
+Sumar y calcular la media:
+
+```java run
+int[] goles = {2, 0, 3, 1, 4};
+int total = 0;
+for (int g : goles) {
+    total += g;
+}
+double media = (double) total / goles.length;
+System.out.println("Total: " + total + ", media: " + media);
+```
+
+Buscar el mayor, empezando por el primer elemento:
+
+```java run
+int[] edades = {34, 19, 52, 27};
+int mayor = edades[0];
+for (int edad : edades) {
+    if (edad > mayor) {
+        mayor = edad;
+    }
+}
+System.out.println("La persona mayor tiene " + mayor + " años");
+```
+
+## Mostrar un array entero
+
+Si haces `println` de un array, Java muestra algo como `[I@6d06d69c` (su dirección en memoria), no su contenido. Para verlo, usa **`Arrays.toString`**, importando `java.util.Arrays`:
+
+```java run
+import java.util.Arrays;
+
+int[] numeros = {5, 3, 9, 1};
+System.out.println(numeros);                  // [I@... (no sirve)
+System.out.println(Arrays.toString(numeros)); // [5, 3, 9, 1]
+
+Arrays.sort(numeros);                         // ordena de menor a mayor
+System.out.println(Arrays.toString(numeros)); // [1, 3, 5, 9]
+```
+
+## Arrays de dos dimensiones
+
+Un array puede contener otros arrays: así se representa una tabla o un tablero. El primer índice es la fila y el segundo, la columna:
+
+```java run
+int[][] tablero = {
+    {1, 2, 3},
+    {4, 5, 6}
+};
+
+System.out.println(tablero[1][2]);   // fila 1, columna 2: 6
+
+for (int fila = 0; fila < tablero.length; fila++) {
+    for (int col = 0; col < tablero[fila].length; col++) {
+        System.out.print(tablero[fila][col] + " ");
+    }
+    System.out.println();
+}
+```

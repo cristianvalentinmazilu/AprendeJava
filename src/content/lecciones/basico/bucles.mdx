@@ -1,0 +1,370 @@
+---
+title: Bucles
+description: Repite instrucciones con while, for y do-while, controla las vueltas con break y continue, y usa contadores y acumuladores.
+order: 4
+minutes: 5
+exercises:
+  - id: cuenta-atras
+    title: Cuenta atrás
+    prompt: |
+      Usa un bucle para mostrar una cuenta atrás del 10 al 1 y, al terminar, el mensaje `¡Despegue!`.
+      Cada número va en su propia línea.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              for (int i = 10; i >= 1; i--) {
+                  System.out.println(i);
+              }
+              System.out.println("¡Despegue!");
+          }
+      }
+    expectedOutput: |
+      10
+      9
+      8
+      7
+      6
+      5
+      4
+      3
+      2
+      1
+      ¡Despegue!
+    mustContain:
+      - pattern: '\b(for|while)\b'
+        regex: true
+        message: Resuélvelo con un bucle (`for` o `while`), no con diez `println`.
+    hints:
+      - 'Empieza en 10, sigue mientras `i >= 1` y resta uno en cada vuelta: `i--`.'
+      - El mensaje final va **después** del bucle, fuera de sus llaves.
+  - id: suma-hasta
+    title: Suma hasta n
+    prompt: |
+      Completa `sumaHasta` para que devuelva la suma de todos los números del 1 al `n`.
+      Por ejemplo, `sumaHasta(5)` es 1 + 2 + 3 + 4 + 5 = **15**. Si `n` es 0, la suma es 0.
+    starter: |
+      public class Main {
+          static int sumaHasta(int n) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(sumaHasta(5));
+          }
+      }
+    solution: |
+      public class Main {
+          static int sumaHasta(int n) {
+              int suma = 0;
+              for (int i = 1; i <= n; i++) {
+                  suma += i;
+              }
+              return suma;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(sumaHasta(5));
+          }
+      }
+    tests:
+      - { call: 'Main.sumaHasta(5)', expected: '15', label: 'sumaHasta(5)' }
+      - { call: 'Main.sumaHasta(1)', expected: '1', label: 'sumaHasta(1)' }
+      - { call: 'Main.sumaHasta(0)', expected: '0', label: 'sumaHasta(0)' }
+      - { call: 'Main.sumaHasta(100)', expected: '5050', label: 'sumaHasta(100)' }
+    hints:
+      - 'Necesitas un **acumulador**: una variable `suma` que empieza en 0.'
+      - 'En cada vuelta del bucle, súmale el número de esa vuelta: `suma += i;`. Al acabar, `return suma;`.'
+  - id: tabla
+    title: La tabla del 7
+    prompt: |
+      Muestra la tabla de multiplicar del 7, del 1 al 10, con este formato:
+
+      ```text
+      7 x 1 = 7
+      7 x 2 = 14
+      …
+      7 x 10 = 70
+      ```
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              int numero = 7;
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              int numero = 7;
+              for (int i = 1; i <= 10; i++) {
+                  System.out.println(numero + " x " + i + " = " + (numero * i));
+              }
+          }
+      }
+    expectedOutput: |
+      7 x 1 = 7
+      7 x 2 = 14
+      7 x 3 = 21
+      7 x 4 = 28
+      7 x 5 = 35
+      7 x 6 = 42
+      7 x 7 = 49
+      7 x 8 = 56
+      7 x 9 = 63
+      7 x 10 = 70
+    mustContain:
+      - for
+    hints:
+      - Un `for` con `i` de 1 a 10.
+      - 'Cuidado con el `+`: pon la multiplicación entre paréntesis, `(numero * i)`, para que no se junte como texto.'
+  - id: digitos
+    title: Contar cifras
+    prompt: |
+      Completa `contarCifras` para que devuelva cuántas cifras tiene un número entero positivo `n`.
+      Por ejemplo, `contarCifras(12345)` devuelve `5`. Ojo: el `0` tiene **una** cifra.
+
+      Pista general: dividir entre 10 quita la última cifra (`1234 / 10` es `123`).
+    starter: |
+      public class Main {
+          static int contarCifras(int n) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(contarCifras(12345));
+          }
+      }
+    solution: |
+      public class Main {
+          static int contarCifras(int n) {
+              int cifras = 0;
+              do {
+                  n = n / 10;
+                  cifras++;
+              } while (n > 0);
+              return cifras;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(contarCifras(12345));
+          }
+      }
+    tests:
+      - { call: 'Main.contarCifras(7)', expected: '1', label: 'contarCifras(7)' }
+      - { call: 'Main.contarCifras(42)', expected: '2', label: 'contarCifras(42)' }
+      - { call: 'Main.contarCifras(12345)', expected: '5', label: 'contarCifras(12345)' }
+      - { call: 'Main.contarCifras(1000000)', expected: '7', label: 'contarCifras(1000000)' }
+      - { call: 'Main.contarCifras(0)', expected: '1', label: 'contarCifras(0)' }
+    hints:
+      - Un **contador** que suma 1 cada vez que quitas una cifra con `n = n / 10`.
+      - Repite mientras queden cifras (`n > 0`).
+      - 'Con `while`, el 0 daría 0 cifras porque no entra al bucle. Un `do-while` se ejecuta al menos una vez.'
+  - id: fizzbuzz
+    title: FizzBuzz
+    prompt: |
+      Un clásico de las entrevistas de trabajo. Muestra los números del 1 al 15, pero:
+
+      - si el número es múltiplo de 3, muestra `Fizz` en su lugar;
+      - si es múltiplo de 5, muestra `Buzz`;
+      - si es múltiplo de 3 **y** de 5, muestra `FizzBuzz`.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              for (int i = 1; i <= 15; i++) {
+                  if (i % 15 == 0) {
+                      System.out.println("FizzBuzz");
+                  } else if (i % 3 == 0) {
+                      System.out.println("Fizz");
+                  } else if (i % 5 == 0) {
+                      System.out.println("Buzz");
+                  } else {
+                      System.out.println(i);
+                  }
+              }
+          }
+      }
+    expectedOutput: |
+      1
+      2
+      Fizz
+      4
+      Buzz
+      Fizz
+      7
+      8
+      Fizz
+      Buzz
+      11
+      Fizz
+      13
+      14
+      FizzBuzz
+    mustContain:
+      - '%'
+      - pattern: '\b(for|while)\b'
+        regex: true
+        message: Usa un bucle para recorrer los números.
+    hints:
+      - '«Múltiplo de 3» significa `i % 3 == 0`.'
+      - 'El orden de las condiciones importa: comprueba primero el caso de múltiplo de 3 **y** de 5.'
+---
+
+## while: repetir mientras se cumpla algo
+
+Un **bucle** repite un bloque de código. El más sencillo es **`while`** («mientras»): comprueba la condición y, si es `true`, ejecuta el bloque y vuelve a empezar.
+
+```java run
+int vidas = 3;
+
+while (vidas > 0) {
+    System.out.println("Te quedan " + vidas + " vidas");
+    vidas--;
+}
+System.out.println("Game over");
+```
+
+Cada repetición se llama **vuelta** o **iteración**. Fíjate en `vidas--`: si no cambiara nada dentro del bucle, la condición sería verdadera para siempre y tendrías un **bucle infinito**.
+
+<Cuidado title="Bucles infinitos">
+Si tu programa se queda pensando y Moka te dice que ha tardado demasiado, casi siempre es un bucle cuya condición nunca llega a ser falsa. Revisa que la variable de la condición cambie en cada vuelta.
+</Cuidado>
+
+## for: repetir un número de veces
+
+Cuando sabes cuántas vueltas quieres dar, **`for`** reúne en una línea las tres partes del bucle:
+
+<CodigoAnotado
+  lineas={[
+    { c: 'for (int i = 1; i <= 5; i++) {', n: '' },
+    { c: '     int i = 1', n: '1. inicio: se ejecuta una vez' },
+    { c: '                i <= 5', n: '2. condición: se mira antes de cada vuelta' },
+    { c: '                        i++', n: '3. paso: se ejecuta al final de cada vuelta' },
+    { c: '    System.out.println(i);', n: 'el cuerpo' },
+    { c: '}', n: '' },
+  ]}
+/>
+
+```java run
+for (int i = 1; i <= 5; i++) {
+    System.out.println("Vuelta número " + i);
+}
+```
+
+La variable `i` (de «índice») es la costumbre, pero puedes llamarla como quieras. También puedes contar hacia atrás o de dos en dos:
+
+```java run
+for (int i = 10; i > 0; i -= 2) {
+    System.out.print(i + " ");
+}
+```
+
+## Paso a paso: un acumulador
+
+Este programa suma los números del 1 al 4. La variable `suma` es un **acumulador**: empieza en 0 y en cada vuelta se le añade algo. Avanza paso a paso:
+
+<Recorrido
+  codigo={`int suma = 0;
+for (int i = 1; i <= 4; i++) {
+    suma += i;
+}
+System.out.println("Suma: " + suma);`}
+  pasos={[
+    { linea: 1, vars: { suma: '0' }, nota: 'Creamos el acumulador `suma` con valor 0.' },
+    { linea: 2, vars: { suma: '0', i: '1' }, nota: 'Empieza el `for`: `i` vale 1. ¿`1 <= 4`? Sí, entramos.' },
+    { linea: 3, vars: { suma: '1', i: '1' }, nota: '`suma += i`: 0 + 1 = 1.' },
+    { linea: 2, vars: { suma: '1', i: '2' }, nota: 'Fin de la vuelta: `i++` y `i` pasa a 2. ¿`2 <= 4`? Sí.' },
+    { linea: 3, vars: { suma: '3', i: '2' }, nota: '`suma += i`: 1 + 2 = 3.' },
+    { linea: 2, vars: { suma: '3', i: '3' }, nota: '`i` pasa a 3. ¿`3 <= 4`? Sí.' },
+    { linea: 3, vars: { suma: '6', i: '3' }, nota: '`suma += i`: 3 + 3 = 6.' },
+    { linea: 2, vars: { suma: '6', i: '4' }, nota: '`i` pasa a 4. ¿`4 <= 4`? Sí, última vuelta.' },
+    { linea: 3, vars: { suma: '10', i: '4' }, nota: '`suma += i`: 6 + 4 = 10.' },
+    { linea: 2, vars: { suma: '10', i: '5' }, nota: '`i` pasa a 5. ¿`5 <= 4`? No: el bucle termina.' },
+    { linea: 5, vars: { suma: '10' }, salida: 'Suma: 10', nota: 'Seguimos después del bucle. `i` ya no existe: solo vivía dentro del `for`. ¡Suma: 10!' },
+  ]}
+/>
+
+Un **contador** es parecido, pero suma 1 cada vez que pasa algo. Por ejemplo, contar los múltiplos de 3 entre 1 y 20:
+
+```java run
+int contador = 0;
+for (int i = 1; i <= 20; i++) {
+    if (i % 3 == 0) {
+        contador++;
+    }
+}
+System.out.println("Hay " + contador + " múltiplos de 3");
+```
+
+## do-while: al menos una vez
+
+**`do-while`** comprueba la condición **al final**, así que el bloque se ejecuta siempre una vez como mínimo. Es útil, por ejemplo, para pedir un dato hasta que sea válido:
+
+```java run stdin="-5\n0\n8"
+import java.util.Scanner;
+
+Scanner sc = new Scanner(System.in);
+int numero;
+do {
+    System.out.println("Escribe un número positivo:");
+    numero = sc.nextInt();
+} while (numero <= 0);
+System.out.println("Gracias, has escrito " + numero);
+```
+
+## break y continue
+
+- **`break`** sale del bucle inmediatamente.
+- **`continue`** salta el resto de esta vuelta y pasa a la siguiente.
+
+```java run
+// Busca el primer múltiplo de 7 mayor que 50
+for (int i = 51; i < 100; i++) {
+    if (i % 7 == 0) {
+        System.out.println("Encontrado: " + i);
+        break;
+    }
+}
+
+// Muestra del 1 al 10 saltándose los múltiplos de 3
+for (int i = 1; i <= 10; i++) {
+    if (i % 3 == 0) {
+        continue;
+    }
+    System.out.print(i + " ");
+}
+```
+
+## Bucles anidados
+
+Un bucle puede ir dentro de otro. Por cada vuelta del bucle de fuera, el de dentro da **todas** sus vueltas:
+
+```java run
+for (int fila = 1; fila <= 3; fila++) {
+    for (int col = 1; col <= 4; col++) {
+        System.out.print("(" + fila + "," + col + ") ");
+    }
+    System.out.println();
+}
+```
+
+## ¿Cuál elijo?
+
+| Bucle | Úsalo cuando… |
+| --- | --- |
+| `for` | sabes cuántas vueltas dar (contar, recorrer posiciones) |
+| `while` | repites mientras pase algo y no sabes cuántas veces será |
+| `do-while` | el bloque debe ejecutarse al menos una vez |

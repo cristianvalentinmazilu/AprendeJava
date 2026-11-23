@@ -1,0 +1,401 @@
+---
+title: Condicionales
+description: Haz que tu programa decida con if, else if, else y switch, y lee datos del usuario con Scanner.
+order: 3
+minutes: 5
+exercises:
+  - id: votar
+    title: ¿Puede votar?
+    prompt: |
+      El programa lee una edad con `Scanner`. Si es **18 o más**, muestra `Puedes votar`;
+      si no, muestra `Todavía no puedes votar`.
+
+      La entrada de prueba es `15`. Cuando funcione, cambia la entrada a `30` y vuelve a ejecutar para ver el otro caso.
+    starter: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int edad = sc.nextInt();
+              // Decide qué mostrar
+
+          }
+      }
+    solution: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int edad = sc.nextInt();
+              if (edad >= 18) {
+                  System.out.println("Puedes votar");
+              } else {
+                  System.out.println("Todavía no puedes votar");
+              }
+          }
+      }
+    stdin: '15'
+    expectedOutput: Todavía no puedes votar
+    mustContain:
+      - if
+      - else
+    hints:
+      - 'La estructura es `if (condición) { … } else { … }`.'
+      - La condición es `edad >= 18`.
+  - id: clasificar
+    title: Positivo, negativo o cero
+    prompt: |
+      Completa el método `clasificar`: recibe un número `n` y debe **devolver** (con `return`) el texto
+      `"positivo"`, `"negativo"` o `"cero"`.
+
+      Unos tests llamarán a tu método con varios números para comprobar los tres casos.
+    starter: |
+      public class Main {
+          static String clasificar(int n) {
+              // Usa if / else if / else y devuelve el texto con return
+              return "";
+          }
+
+          public static void main(String[] args) {
+              System.out.println(clasificar(5));
+              System.out.println(clasificar(-3));
+              System.out.println(clasificar(0));
+          }
+      }
+    solution: |
+      public class Main {
+          static String clasificar(int n) {
+              if (n > 0) {
+                  return "positivo";
+              } else if (n < 0) {
+                  return "negativo";
+              } else {
+                  return "cero";
+              }
+          }
+
+          public static void main(String[] args) {
+              System.out.println(clasificar(5));
+              System.out.println(clasificar(-3));
+              System.out.println(clasificar(0));
+          }
+      }
+    tests:
+      - { call: 'Main.clasificar(5)', expected: '"positivo"', label: 'clasificar(5)' }
+      - { call: 'Main.clasificar(-3)', expected: '"negativo"', label: 'clasificar(-3)' }
+      - { call: 'Main.clasificar(0)', expected: '"cero"', label: 'clasificar(0)' }
+      - { call: 'Main.clasificar(2000000)', expected: '"positivo"', label: 'clasificar(2000000)' }
+    hints:
+      - 'Tres casos, tres ramas: `if (n > 0) { … } else if (n < 0) { … } else { … }`.'
+      - Dentro de cada rama, `return "positivo";` (o el texto que toque) termina el método con ese resultado.
+  - id: calificacion
+    title: De número a calificación
+    prompt: |
+      Completa `calificacion` para que convierta una nota numérica en texto:
+
+      | Nota | Calificación |
+      | --- | --- |
+      | menos de 5 | `"Suspenso"` |
+      | de 5 a menos de 7 | `"Aprobado"` |
+      | de 7 a menos de 9 | `"Notable"` |
+      | 9 o más | `"Sobresaliente"` |
+    starter: |
+      public class Main {
+          static String calificacion(double nota) {
+
+              return "";
+          }
+
+          public static void main(String[] args) {
+              System.out.println(calificacion(6.5));
+          }
+      }
+    solution: |
+      public class Main {
+          static String calificacion(double nota) {
+              if (nota < 5) {
+                  return "Suspenso";
+              } else if (nota < 7) {
+                  return "Aprobado";
+              } else if (nota < 9) {
+                  return "Notable";
+              } else {
+                  return "Sobresaliente";
+              }
+          }
+
+          public static void main(String[] args) {
+              System.out.println(calificacion(6.5));
+          }
+      }
+    tests:
+      - { call: 'Main.calificacion(4.9)', expected: '"Suspenso"', label: 'calificacion(4.9)' }
+      - { call: 'Main.calificacion(5)', expected: '"Aprobado"', label: 'calificacion(5)' }
+      - { call: 'Main.calificacion(6.99)', expected: '"Aprobado"', label: 'calificacion(6.99)' }
+      - { call: 'Main.calificacion(7)', expected: '"Notable"', label: 'calificacion(7)' }
+      - { call: 'Main.calificacion(9)', expected: '"Sobresaliente"', label: 'calificacion(9)' }
+      - { call: 'Main.calificacion(10)', expected: '"Sobresaliente"', label: 'calificacion(10)' }
+    mustContain:
+      - else if
+    hints:
+      - Ordena las condiciones de menor a mayor. Si la nota no es `< 5`, en la siguiente rama ya sabes que es al menos 5.
+      - 'Fíjate en los bordes: un 7 exacto es Notable, no Aprobado.'
+  - id: dia-semana
+    title: El día de la semana
+    prompt: |
+      Completa `nombreDia` usando un `switch`: para `1` devuelve `"lunes"`, para `2` `"martes"`… hasta `7`, `"domingo"`.
+      Para cualquier otro número, devuelve `"no válido"`.
+    starter: |
+      public class Main {
+          static String nombreDia(int dia) {
+
+              return "";
+          }
+
+          public static void main(String[] args) {
+              System.out.println(nombreDia(3));
+          }
+      }
+    solution: |
+      public class Main {
+          static String nombreDia(int dia) {
+              switch (dia) {
+                  case 1: return "lunes";
+                  case 2: return "martes";
+                  case 3: return "miércoles";
+                  case 4: return "jueves";
+                  case 5: return "viernes";
+                  case 6: return "sábado";
+                  case 7: return "domingo";
+                  default: return "no válido";
+              }
+          }
+
+          public static void main(String[] args) {
+              System.out.println(nombreDia(3));
+          }
+      }
+    tests:
+      - { call: 'Main.nombreDia(1)', expected: '"lunes"', label: 'nombreDia(1)' }
+      - { call: 'Main.nombreDia(3)', expected: '"miércoles"', label: 'nombreDia(3)' }
+      - { call: 'Main.nombreDia(6)', expected: '"sábado"', label: 'nombreDia(6)' }
+      - { call: 'Main.nombreDia(7)', expected: '"domingo"', label: 'nombreDia(7)' }
+      - { call: 'Main.nombreDia(0)', expected: '"no válido"', label: 'nombreDia(0)' }
+      - { call: 'Main.nombreDia(8)', expected: '"no válido"', label: 'nombreDia(8)' }
+    mustContain:
+      - switch
+    hints:
+      - 'Cada caso puede devolver directamente: `case 1: return "lunes";`. Con `return` no hace falta `break`.'
+      - El caso `default` recoge todos los valores que no tienen su propio `case`.
+      - 'Escribe los días con su tilde: «miércoles», «sábado».'
+  - id: bisiesto
+    title: Años bisiestos
+    prompt: |
+      Un año es **bisiesto** si es divisible entre 4, **excepto** los divisibles entre 100,
+      que solo son bisiestos si también son divisibles entre 400.
+      Por eso 2024 y 2000 son bisiestos, pero 2023 y 1900 no.
+
+      Completa `esBisiesto` para que devuelva `true` o `false`.
+    starter: |
+      public class Main {
+          static boolean esBisiesto(int anio) {
+
+              return false;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(esBisiesto(2024));
+          }
+      }
+    solution: |
+      public class Main {
+          static boolean esBisiesto(int anio) {
+              return (anio % 4 == 0 && anio % 100 != 0) || anio % 400 == 0;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(esBisiesto(2024));
+          }
+      }
+    tests:
+      - { call: 'Main.esBisiesto(2024)', expected: 'true', label: 'esBisiesto(2024)' }
+      - { call: 'Main.esBisiesto(2023)', expected: 'false', label: 'esBisiesto(2023)' }
+      - { call: 'Main.esBisiesto(1900)', expected: 'false', label: 'esBisiesto(1900)' }
+      - { call: 'Main.esBisiesto(2000)', expected: 'true', label: 'esBisiesto(2000)' }
+      - { call: 'Main.esBisiesto(2100)', expected: 'false', label: 'esBisiesto(2100)' }
+    hints:
+      - '«Divisible entre 4» se escribe `anio % 4 == 0`.'
+      - Puedes hacerlo con varios `if` o con una sola expresión que combine `&&`, `||` y `!=`.
+      - 'Una forma: es bisiesto si (es divisible entre 4 y no entre 100) o es divisible entre 400.'
+---
+
+## if: hacer algo solo si se cumple una condición
+
+Hasta ahora tus programas ejecutaban todas las líneas, una detrás de otra. Con **`if`** decides si un bloque se ejecuta o no:
+
+```java run
+int temperatura = 32;
+
+if (temperatura > 30) {
+    System.out.println("¡Qué calor! Bebe agua.");
+}
+System.out.println("Fin del programa");
+```
+
+La condición va entre paréntesis y tiene que dar un `boolean`. Si es `true`, se ejecuta lo que hay entre las llaves; si es `false`, se salta. Cambia la temperatura a `20` y vuelve a ejecutar.
+
+## if y else: dos caminos
+
+Con **`else`** indicas qué hacer cuando la condición es falsa. Siempre se ejecuta **uno** de los dos bloques, nunca los dos:
+
+<FlujoDecision condicion="edad >= 18" si={'println("Mayor de edad")'} no={'println("Menor de edad")'} />
+
+```java run
+int edad = 15;
+
+if (edad >= 18) {
+    System.out.println("Mayor de edad");
+} else {
+    System.out.println("Menor de edad");
+}
+```
+
+## else if: más de dos caminos
+
+Cuando hay varias opciones, encadena condiciones con **`else if`**. Java las prueba **en orden** y ejecuta solo la primera que se cumpla:
+
+```java run
+double nota = 7.5;
+
+if (nota >= 9) {
+    System.out.println("Sobresaliente");
+} else if (nota >= 7) {
+    System.out.println("Notable");
+} else if (nota >= 5) {
+    System.out.println("Aprobado");
+} else {
+    System.out.println("Suspenso");
+}
+```
+
+Con un 7.5, la primera condición es falsa y la segunda es verdadera: se muestra «Notable» y **ya no se mira nada más**. Por eso el orden importa: si pusieras primero `nota >= 5`, todo el que aprobara saldría como «Aprobado».
+
+## Condiciones compuestas
+
+Dentro del `if` puedes combinar condiciones con `&&` (y), `||` (o) y `!` (no), como viste en la lección anterior:
+
+```java run
+int hora = 14;
+boolean esFinDeSemana = false;
+
+if (hora >= 9 && hora < 18 && !esFinDeSemana) {
+    System.out.println("La tienda está abierta");
+} else {
+    System.out.println("La tienda está cerrada");
+}
+```
+
+<Cuidado title="El punto y coma traicionero">
+Nunca pongas `;` justo después del `if (…)`: el `if` se queda vacío y el bloque de llaves se ejecuta **siempre**. Y usa siempre llaves, aunque solo haya una línea: te ahorrarás errores al añadir líneas después.
+</Cuidado>
+
+## switch: elegir según un valor
+
+Cuando comparas **una misma variable** con muchos valores concretos, `switch` queda más claro que una cadena de `else if`:
+
+```java run
+int mes = 4;
+String estacion;
+
+switch (mes) {
+    case 12, 1, 2 -> estacion = "invierno";
+    case 3, 4, 5 -> estacion = "primavera";
+    case 6, 7, 8 -> estacion = "verano";
+    case 9, 10, 11 -> estacion = "otoño";
+    default -> estacion = "mes no válido";
+}
+System.out.println("El mes " + mes + " es " + estacion);
+```
+
+Esta forma con flecha `->` existe desde Java 14. También verás mucho la forma clásica, con dos puntos y `break` al final de cada caso:
+
+```java run
+String color = "verde";
+
+switch (color) {
+    case "rojo":
+        System.out.println("Para");
+        break;
+    case "verde":
+        System.out.println("Pasa");
+        break;
+    default:
+        System.out.println("Precaución");
+}
+```
+
+<Cuidado>
+En la forma clásica, si olvidas el `break`, Java sigue ejecutando el caso siguiente aunque no coincida. La forma con `->` no tiene ese problema.
+</Cuidado>
+
+## El operador ternario
+
+Para elegir entre **dos valores** en una sola línea existe el operador `condición ? siEsTrue : siEsFalse`:
+
+```java run
+int puntos = 120;
+String nivel = puntos >= 100 ? "experto" : "principiante";
+System.out.println("Nivel: " + nivel);
+```
+
+Úsalo solo para casos sencillos. Si la decisión es larga, un `if` se lee mejor.
+
+## Leer datos con Scanner
+
+Las decisiones tienen más gracia cuando los datos los escribe el usuario. Para leer del teclado se usa **`Scanner`**, que hay que importar al principio del fichero:
+
+```java run stdin="Lucía\n17"
+import java.util.Scanner;
+
+Scanner sc = new Scanner(System.in);
+String nombre = sc.nextLine();   // lee una línea de texto
+int edad = sc.nextInt();         // lee un número entero
+
+if (edad >= 18) {
+    System.out.println(nombre + ", puedes votar.");
+} else {
+    System.out.println(nombre + ", te faltan " + (18 - edad) + " años para votar.");
+}
+```
+
+Aquí no hay teclado, así que el ejemplo lee una entrada preparada: `Lucía` y `17`. En los retos que usan `Scanner` verás una caja **Entrada** donde puedes cambiar esos datos.
+
+## Cómo funcionan los retos con tests
+
+En algunos retos verás que el código inicial trae un **método** ya preparado, como `static String clasificar(int n)`. No te preocupes por los detalles: los métodos se explican en el bloque 2. Lo único que necesitas saber ahora:
+
+- Escribes tu código **dentro** del método.
+- Con `return valor;` el método **devuelve** su resultado y termina.
+- Al pulsar *Ejecutar y comprobar*, unos tests llaman a tu método con distintos datos y comprueban qué devuelve.
+
+```java run
+public class Main {
+    static String clasificarTemperatura(int grados) {
+        if (grados >= 30) {
+            return "calor";
+        } else if (grados >= 15) {
+            return "templado";
+        } else {
+            return "frío";
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(clasificarTemperatura(35));
+        System.out.println(clasificarTemperatura(20));
+        System.out.println(clasificarTemperatura(3));
+    }
+}
+```

@@ -1,0 +1,285 @@
+---
+title: Variables y tipos
+description: Tu primer programa en Java y cómo guardar datos en variables de tipo int, double, boolean, char y String.
+order: 1
+minutes: 5
+exercises:
+  - id: hola-java
+    title: Tu primer programa
+    prompt: |
+      Escribe un programa que muestre estas dos líneas, exactamente así:
+
+      ```text
+      ¡Hola, Java!
+      Estoy aprendiendo a programar
+      ```
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              // Escribe aquí tus instrucciones
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              System.out.println("¡Hola, Java!");
+              System.out.println("Estoy aprendiendo a programar");
+          }
+      }
+    expectedOutput: |
+      ¡Hola, Java!
+      Estoy aprendiendo a programar
+    hints:
+      - Cada línea es un `System.out.println("…");` distinto.
+      - El texto va entre comillas dobles y la instrucción termina en `;`.
+  - id: ficha
+    title: Una ficha con variables
+    prompt: |
+      Crea tres variables con estos datos y úsalas para mostrar la frase de la salida esperada:
+
+      - `nombre`, de tipo `String`, con el valor `"Ada"`.
+      - `edad`, de tipo `int`, con el valor `36`.
+      - `altura`, de tipo `double`, con el valor `1.65`.
+
+      No escribas los datos dentro del `println`: júntalos con `+`.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              // 1. Declara las variables nombre, edad y altura
+
+              // 2. Muéstralas en una sola línea
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              String nombre = "Ada";
+              int edad = 36;
+              double altura = 1.65;
+              System.out.println(nombre + " tiene " + edad + " años y mide " + altura + " m");
+          }
+      }
+    expectedOutput: Ada tiene 36 años y mide 1.65 m
+    mustContain:
+      - pattern: 'String\s+nombre'
+        regex: true
+        message: Declara la variable `nombre` de tipo `String`.
+      - pattern: 'int\s+edad'
+        regex: true
+        message: Declara la variable `edad` de tipo `int`.
+      - pattern: 'double\s+altura'
+        regex: true
+        message: Declara la variable `altura` de tipo `double`.
+    hints:
+      - 'Una variable se declara así: `tipo nombre = valor;`. Por ejemplo: `int edad = 36;`.'
+      - 'Para juntar textos y variables usa `+`: `nombre + " tiene "`. Ojo con los espacios dentro de las comillas.'
+  - id: arregla-tipos
+    title: Arregla los tipos
+    prompt: |
+      Este programa no compila: hay **dos errores** en las declaraciones de las variables.
+      Pulsa *Ejecutar y comprobar* para ver qué dice el compilador (y lo que te explica Moka) y corrígelos.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              int precio = 9.99;
+              String producto = Café;
+              System.out.println(producto + ": " + precio + " euros");
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              double precio = 9.99;
+              String producto = "Café";
+              System.out.println(producto + ": " + precio + " euros");
+          }
+      }
+    expectedOutput: 'Café: 9.99 euros'
+    hints:
+      - Un número con decimales no cabe en un `int`. ¿Qué tipo guarda decimales?
+      - Los textos van siempre entre comillas dobles.
+  - id: constante
+    title: Una constante
+    prompt: |
+      Declara una **constante** `MINUTOS_POR_HORA` con el valor `60` y una variable `horas` con el valor `3`.
+      Calcula los minutos multiplicando (`*`) y muestra:
+
+      ```text
+      3 horas son 180 minutos
+      ```
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              final int MINUTOS_POR_HORA = 60;
+              int horas = 3;
+              int minutos = horas * MINUTOS_POR_HORA;
+              System.out.println(horas + " horas son " + minutos + " minutos");
+          }
+      }
+    expectedOutput: 3 horas son 180 minutos
+    mustContain:
+      - final
+      - MINUTOS_POR_HORA
+    hints:
+      - Una constante lleva `final` delante del tipo y, por costumbre, su nombre va en MAYÚSCULAS.
+      - '`horas * MINUTOS_POR_HORA` da los minutos. Guárdalo en otra variable o ponlo directamente en el `println`.'
+---
+
+## Tu primer programa
+
+Todo programa en Java vive dentro de una **clase**, y empieza a ejecutarse en un método especial llamado **`main`**. Este es el programa más pequeño que muestra algo por pantalla:
+
+```java run title="Main.java"
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("¡Hola, Java!");
+    }
+}
+```
+
+Pulsa **Ejecutar**: el código se compila y se ejecuta de verdad. Ahora fíjate en sus partes:
+
+<CodigoAnotado
+  lineas={[
+    { c: 'public class Main {', n: 'la clase: el contenedor del programa' },
+    { c: '    public static void main(String[] args) {', n: 'main: aquí empieza la ejecución' },
+    { c: '        System.out.println("¡Hola, Java!");', n: 'una instrucción: acaba en ;' },
+    { c: '    }', n: 'cierra main' },
+    { c: '}', n: 'cierra la clase' },
+  ]}
+/>
+
+De momento no hace falta entender `public static void`: lo verás en el bloque 2. Quédate con tres ideas:
+
+- Las **llaves** `{ }` marcan dónde empieza y acaba cada bloque. Cada `{` tiene su `}`.
+- Cada **instrucción** termina en punto y coma `;`.
+- `System.out.println(…)` muestra lo que pongas entre paréntesis y salta de línea. Su hermano `System.out.print(…)` no salta.
+
+```java run
+System.out.print("Hola, ");
+System.out.print("mundo");
+System.out.println("!");
+System.out.println("Esta va en otra línea");
+```
+
+<Nota>
+Para no repetir siempre lo mismo, muchos ejemplos muestran solo las líneas de dentro de `main`. El botón **Ejecutar** las mete por ti dentro de una clase.
+</Nota>
+
+## Variables: cajas con nombre
+
+Una **variable** es una caja con nombre donde guardas un dato para usarlo después. En Java, cada caja tiene un **tipo** que dice qué se puede guardar en ella:
+
+```java
+int edad = 25;
+```
+
+Se lee: «crea una caja de tipo `int` (número entero) llamada `edad` y mete dentro un `25`».
+
+<Variables
+  vars={[
+    { tipo: 'int', nombre: 'edad', valor: '25' },
+    { tipo: 'double', nombre: 'precio', valor: '4.5' },
+    { tipo: 'String', nombre: 'nombre', valor: '"Lucía"' },
+  ]}
+  titulo="Tres variables: cada una tiene tipo, nombre y valor."
+/>
+
+Una vez creada, usas la variable por su nombre. Con `+` puedes juntar textos y variables:
+
+```java run
+int edad = 25;
+String nombre = "Lucía";
+System.out.println(nombre + " tiene " + edad + " años");
+```
+
+## Los tipos que más vas a usar
+
+| Tipo | Guarda | Ejemplos |
+| --- | --- | --- |
+| `int` | números enteros | `0`, `42`, `-7` |
+| `double` | números con decimales | `3.14`, `-0.5`, `2.0` |
+| `boolean` | verdadero o falso | `true`, `false` |
+| `char` | un solo carácter | `'a'`, `'Z'`, `'7'` |
+| `String` | texto | `"Hola"`, `""`, `"42"` |
+
+Los decimales se escriben con **punto**, no con coma. Los `char` van entre comillas simples y los `String` entre comillas dobles.
+
+```java run
+int alumnos = 28;
+double notaMedia = 7.25;
+boolean aprobado = true;
+char grupo = 'B';
+String asignatura = "Programación";
+
+System.out.println(asignatura + ", grupo " + grupo);
+System.out.println(alumnos + " alumnos, media " + notaMedia);
+System.out.println("¿Aprobado? " + aprobado);
+```
+
+<Truco>
+`String` empieza por mayúscula porque no es un tipo básico sino una **clase**. Los demás (`int`, `double`, `boolean`, `char`) son **tipos primitivos** y van en minúscula.
+</Truco>
+
+## Cambiar el valor y las constantes
+
+Para cambiar el valor de una variable que ya existe, **no repitas el tipo**: escribe solo el nombre.
+
+```java run
+int puntos = 10;
+System.out.println(puntos);
+puntos = 25;
+System.out.println(puntos);
+puntos = puntos + 5;
+System.out.println(puntos);
+```
+
+Si un valor no debe cambiar nunca, decláralo con `final`: es una **constante**. Por costumbre, su nombre va en mayúsculas. Si intentas cambiarla, el programa no compila. Pruébalo:
+
+```java run error
+final double IVA = 0.21;
+IVA = 0.10;
+System.out.println(IVA);
+```
+
+## Java comprueba los tipos
+
+Java es un lenguaje de **tipado estático**: comprueba los tipos al compilar, antes de ejecutar nada. Si intentas guardar un texto en una caja de números, te avisa:
+
+```java run error
+int edad = "veinte";
+System.out.println(edad);
+```
+
+Algunas conversiones sí son automáticas, porque no se pierde nada: un `int` cabe en un `double`. Al revés hay que pedirlo con un **cast**, poniendo el tipo entre paréntesis, y se pierden los decimales (no redondea, los corta):
+
+```java run
+int entero = 7;
+double conDecimales = entero;       // automático: 7.0
+double precio = 9.99;
+int sinDecimales = (int) precio;    // cast: 9, se pierde el .99
+
+System.out.println(conDecimales);
+System.out.println(sinDecimales);
+```
+
+Desde Java 10 también puedes escribir `var` y dejar que Java deduzca el tipo por el valor: `var ciudad = "Sevilla";` crea un `String`. Úsalo cuando el tipo sea obvio.
+
+## Nombres de variables
+
+- Pueden llevar letras, números, `_` y `$`, pero **no empezar por número** ni llevar espacios.
+- Java distingue mayúsculas y minúsculas: `edad` y `Edad` son variables distintas.
+- La costumbre es **camelCase**: primera palabra en minúscula y las siguientes con mayúscula inicial: `notaMedia`, `numeroDeAlumnos`.
+- Elige nombres que expliquen qué guardan: `precioFinal` mejor que `p`.
+
+<Cuidado>
+Aunque Java acepta tildes y eñes en los nombres (`año`), es mejor evitarlas: pueden dar problemas en otros ordenadores. Escribe `anio` o `anyo`.
+</Cuidado>
