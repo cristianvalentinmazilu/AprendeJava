@@ -1,0 +1,34 @@
+---
+title: Encapsulación
+description: Protege los datos de tus objetos con private, getters y setters, y decide qué parte de una clase es pública.
+order: 5
+minutes: 5
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Por qué no conviene que cualquiera cambie los atributos de un objeto.
+- Los modificadores de acceso: `public`, `private`, `protected` y el acceso por defecto.
+- Getters y setters, y cómo validar datos en un setter.
+- Objetos inmutables con atributos `final`.
+- Paquetes (`package`) e `import` de tus propias clases.
+- Atributos y métodos `static` compartidos por todos los objetos.
+
+## Un adelanto
+
+```java
+class CuentaBancaria {
+    private double saldo;
+
+    public double getSaldo() {
+        return saldo;
+    }
+
+    public void ingresar(double cantidad) {
+        if (cantidad > 0) {
+            saldo += cantidad;
+        }
+    }
+}
+```

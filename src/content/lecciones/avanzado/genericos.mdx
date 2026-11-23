@@ -1,0 +1,32 @@
+---
+title: Genéricos
+description: Escribe clases y métodos que funcionan con cualquier tipo sin perder la comprobación de tipos.
+order: 3
+minutes: 5
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Qué significa `<T>` en `ArrayList<String>` o `Map<String, Integer>`.
+- Crear una clase genérica, por ejemplo una `Caja<T>`.
+- Métodos genéricos.
+- Restringir tipos con `<T extends Comparable<T>>`.
+- Comodines: `<?>`, `<? extends T>` y `<? super T>`.
+- Por qué no se puede usar `int` como tipo genérico y qué son `Integer` y el *autoboxing*.
+
+## Un adelanto
+
+```java
+class Caja<T> {
+    private T contenido;
+
+    void guardar(T cosa) {
+        contenido = cosa;
+    }
+
+    T sacar() {
+        return contenido;
+    }
+}
+```

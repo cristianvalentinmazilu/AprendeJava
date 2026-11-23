@@ -1,0 +1,29 @@
+---
+title: Lambdas y streams
+description: Pasa comportamiento como si fuera un dato con lambdas y procesa colecciones con filter, map y reduce.
+order: 4
+minutes: 6
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Qué es una lambda (`x -> x * 2`) y qué es una interfaz funcional.
+- Interfaces funcionales de Java: `Predicate`, `Function`, `Consumer` y `Supplier`.
+- Referencias a métodos: `System.out::println`.
+- Streams: `filter`, `map`, `sorted`, `limit` y `forEach`.
+- Operaciones finales: `count`, `sum`, `collect`, `reduce`.
+- Agrupar con `Collectors.groupingBy`.
+- `Optional` para valores que pueden no existir.
+
+## Un adelanto
+
+```java
+import java.util.List;
+
+List<Integer> numeros = List.of(5, 12, 8, 3, 20);
+numeros.stream()
+       .filter(n -> n > 6)
+       .map(n -> n * 10)
+       .forEach(System.out::println);
+```

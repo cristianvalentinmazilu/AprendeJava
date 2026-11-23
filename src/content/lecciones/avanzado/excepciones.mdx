@@ -1,0 +1,27 @@
+---
+title: Excepciones
+description: Controla los errores en tiempo de ejecución con try, catch y finally, y lanza tus propias excepciones.
+order: 2
+minutes: 5
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Qué es una excepción y cómo leer una traza de error (*stack trace*).
+- Capturar errores con `try` y `catch`, y limpiar con `finally`.
+- Excepciones comprobadas y no comprobadas: por qué Java te obliga a gestionar algunas.
+- Declarar con `throws` y lanzar con `throw`.
+- Crear tus propias excepciones.
+- `try` con recursos para cerrar ficheros automáticamente.
+
+## Un adelanto
+
+```java
+try {
+    int numero = Integer.parseInt("doce");
+    System.out.println(numero);
+} catch (NumberFormatException e) {
+    System.out.println("Eso no es un número");
+}
+```

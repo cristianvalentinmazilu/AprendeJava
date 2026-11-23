@@ -1,0 +1,134 @@
+block: basico
+title: Examen del bloque Básico
+description: Variables, tipos, operadores, condicionales, bucles y arrays. Diez preguntas; apruebas con siete aciertos.
+passScore: 0.7
+questions:
+  - id: tipo-precio
+    question: ¿Qué tipo usarías para guardar el precio de un producto, como 19.95?
+    options:
+      - int
+      - char
+      - double
+      - boolean
+    answer: 2
+    explanation: '`double` guarda números con decimales. Un `int` solo guarda enteros: perdería el .95.'
+
+  - id: division-entera
+    question: ¿Qué muestra este código?
+    code: |
+      System.out.println(7 / 2);
+    options:
+      - '3'
+      - '3.5'
+      - '4'
+      - '3.0'
+    answer: 0
+    explanation: 'Al dividir dos `int`, Java corta los decimales: el resultado es el entero `3`. Con `7.0 / 2` saldría `3.5`.'
+
+  - id: concatenar
+    question: ¿Qué muestra este código?
+    code: |
+      System.out.println("Total: " + 2 + 3);
+    options:
+      - 'Total: 5'
+      - 'Total: 2 3'
+      - No compila
+      - 'Total: 23'
+    answer: 3
+    explanation: 'Se evalúa de izquierda a derecha: `"Total: " + 2` ya es un texto, y al añadir `3` se junta, no se suma. Para sumar, usa paréntesis: `(2 + 3)`.'
+
+  - id: comparar-textos
+    question: ¿Cuál es la forma correcta de comprobar si dos `String`, `a` y `b`, tienen el mismo contenido?
+    options:
+      - a == b
+      - a.equals(b)
+      - a = b
+      - a.equals == b
+    answer: 1
+    explanation: '`equals` compara el contenido. `==` compara si son el mismo objeto en memoria, y `=` asigna.'
+
+  - id: else-if
+    question: ¿Qué muestra este código?
+    code: |
+      int x = 10;
+      if (x > 5) {
+          System.out.println("A");
+      } else if (x > 8) {
+          System.out.println("B");
+      } else {
+          System.out.println("C");
+      }
+    options:
+      - A
+      - B
+      - A y después B
+      - C
+    answer: 0
+    explanation: 'Las condiciones se prueban en orden y solo se ejecuta la primera que se cumple. `x > 5` ya es verdadera, así que `x > 8` ni se mira.'
+
+  - id: vueltas-for
+    question: ¿Cuántas veces se ejecuta el cuerpo de este bucle?
+    code: |
+      for (int i = 0; i < 5; i++) {
+          System.out.println(i);
+      }
+    options:
+      - '4'
+      - '6'
+      - '5'
+      - Infinitas
+    answer: 2
+    explanation: '`i` toma los valores 0, 1, 2, 3 y 4: cinco vueltas. Cuando vale 5, `i < 5` es falso y el bucle termina.'
+
+  - id: acumulador
+    question: ¿Qué muestra este código?
+    code: |
+      int suma = 0;
+      for (int i = 1; i <= 3; i++) {
+          suma += i * 2;
+      }
+      System.out.println(suma);
+    options:
+      - '6'
+      - '8'
+      - '14'
+      - '12'
+    answer: 3
+    explanation: 'En cada vuelta se suma el doble de `i`: 2 + 4 + 6 = 12.'
+
+  - id: ultimo-elemento
+    question: ¿Qué vale `datos[datos.length - 1]`?
+    code: |
+      int[] datos = {4, 8, 15, 16};
+    options:
+      - '16'
+      - '15'
+      - '4'
+      - Da error
+    answer: 0
+    explanation: '`datos.length` es 4, así que `datos[3]` es la última posición: 16. Los índices van de 0 a `length - 1`.'
+
+  - id: fuera-de-rango
+    question: ¿Qué ocurre al ejecutar este código?
+    code: |
+      int[] a = new int[3];
+      System.out.println(a[3]);
+    options:
+      - Muestra 0
+      - Muestra null
+      - No compila
+      - Se detiene con ArrayIndexOutOfBoundsException
+    answer: 3
+    explanation: 'Un array de 3 elementos tiene las posiciones 0, 1 y 2. Compila, pero al ejecutar la posición 3 no existe y Java lanza `ArrayIndexOutOfBoundsException`.'
+
+  - id: logica
+    question: ¿Qué valor tiene `r`?
+    code: |
+      boolean r = !(5 > 3) || 2 == 2;
+    options:
+      - 'false'
+      - 'true'
+      - No compila
+      - Depende del ordenador
+    answer: 1
+    explanation: '`5 > 3` es `true`, así que `!(5 > 3)` es `false`. Pero `2 == 2` es `true`, y con `||` basta con que una parte sea verdadera.'

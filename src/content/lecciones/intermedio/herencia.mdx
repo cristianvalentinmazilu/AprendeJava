@@ -1,0 +1,36 @@
+---
+title: Herencia
+description: Reutiliza y especializa clases con extends, super y la sobrescritura de métodos.
+order: 3
+minutes: 5
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Qué es la herencia y cuándo usarla: la relación «es un» (un `Gato` **es un** `Animal`).
+- Crear una subclase con `extends` y heredar atributos y métodos.
+- Llamar al constructor de la clase padre con `super(…)`.
+- Sobrescribir métodos con `@Override` y reutilizar el original con `super.metodo()`.
+- Polimorfismo: una variable `Animal` que guarda un `Perro` o un `Gato`.
+- La clase `Object`, madre de todas, y por qué todas tienen `toString` y `equals`.
+- Clases y métodos `abstract`, y cuándo no usar herencia.
+
+## Un adelanto
+
+```java
+class Animal {
+    String nombre;
+
+    void hablar() {
+        System.out.println("...");
+    }
+}
+
+class Gato extends Animal {
+    @Override
+    void hablar() {
+        System.out.println(nombre + " dice: miau");
+    }
+}
+```

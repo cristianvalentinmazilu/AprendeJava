@@ -1,0 +1,28 @@
+---
+title: Ficheros
+description: Lee y escribe ficheros de texto con java.nio.file, gestionando los errores de entrada y salida.
+order: 5
+minutes: 5
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Rutas con `Path` y `Path.of(…)`.
+- Escribir texto con `Files.writeString` y `Files.write`.
+- Leer un fichero entero con `Files.readString` o línea a línea con `Files.readAllLines`.
+- Ficheros grandes con `BufferedReader` y `BufferedWriter`.
+- Comprobar si existe un fichero, crearlo y borrarlo.
+- Gestionar `IOException` con `try` y `catch`.
+- Un mini proyecto: guardar y cargar una lista de tareas en CSV.
+
+## Un adelanto
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+Path ruta = Path.of("notas.txt");
+Files.writeString(ruta, "Java mola\n");
+System.out.println(Files.readString(ruta));
+```

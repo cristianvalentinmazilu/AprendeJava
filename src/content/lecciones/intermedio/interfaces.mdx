@@ -1,0 +1,37 @@
+---
+title: Interfaces
+description: Define contratos que varias clases pueden cumplir y programa contra lo que hacen, no contra lo que son.
+order: 4
+minutes: 5
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Qué es una interfaz: un **contrato** con los métodos que una clase promete tener.
+- Declarar una interfaz e implementarla con `implements`.
+- Una clase que implementa varias interfaces a la vez.
+- Usar el tipo de la interfaz para variables y parámetros (polimorfismo).
+- Métodos `default` y `static` en interfaces.
+- Interfaces que ya conoces sin saberlo: `Comparable` y `Comparator` para ordenar.
+- Interfaz o clase abstracta: cómo elegir.
+
+## Un adelanto
+
+```java
+interface Figura {
+    double area();
+}
+
+class Circulo implements Figura {
+    double radio;
+
+    Circulo(double radio) {
+        this.radio = radio;
+    }
+
+    public double area() {
+        return Math.PI * radio * radio;
+    }
+}
+```

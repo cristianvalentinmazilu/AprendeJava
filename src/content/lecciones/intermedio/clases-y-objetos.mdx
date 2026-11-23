@@ -1,0 +1,470 @@
+---
+title: Clases y objetos
+description: Crea tus propios tipos con clases, fabrica objetos con new y dales atributos, métodos y constructores.
+order: 2
+minutes: 6
+exercises:
+  - id: perro
+    title: Tu primera clase
+    prompt: |
+      El `main` ya está escrito, pero no compila porque la clase `Perro` no existe.
+      Créala encima de `Main` con:
+
+      - dos atributos: `nombre` (`String`) y `edad` (`int`);
+      - un método `ladrar()` que muestre `<nombre> dice: ¡Guau!`.
+    starter: |
+      // Escribe aquí la clase Perro
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Perro toby = new Perro();
+              toby.nombre = "Toby";
+              toby.edad = 3;
+
+              Perro luna = new Perro();
+              luna.nombre = "Luna";
+              luna.edad = 5;
+
+              toby.ladrar();
+              luna.ladrar();
+              System.out.println(luna.nombre + " tiene " + luna.edad + " años");
+          }
+      }
+    solution: |
+      class Perro {
+          String nombre;
+          int edad;
+
+          void ladrar() {
+              System.out.println(nombre + " dice: ¡Guau!");
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Perro toby = new Perro();
+              toby.nombre = "Toby";
+              toby.edad = 3;
+
+              Perro luna = new Perro();
+              luna.nombre = "Luna";
+              luna.edad = 5;
+
+              toby.ladrar();
+              luna.ladrar();
+              System.out.println(luna.nombre + " tiene " + luna.edad + " años");
+          }
+      }
+    expectedOutput: |
+      Toby dice: ¡Guau!
+      Luna dice: ¡Guau!
+      Luna tiene 5 años
+    hints:
+      - 'Empieza con `class Perro { … }`, sin `public` (solo puede haber una clase pública por fichero).'
+      - 'Los atributos se declaran dentro de la clase, fuera de cualquier método: `String nombre;`.'
+      - 'El método no lleva `static`: `void ladrar() { … }`. Dentro puedes usar `nombre` directamente.'
+  - id: rectangulo
+    title: Un rectángulo con constructor
+    prompt: |
+      Completa la clase `Rectangulo`:
+
+      - un **constructor** que reciba `ancho` y `alto` y los guarde en los atributos;
+      - `area()`, que devuelve ancho por alto;
+      - `perimetro()`, que devuelve la suma de los cuatro lados;
+      - `esCuadrado()`, que devuelve `true` si ancho y alto son iguales.
+    starter: |
+      class Rectangulo {
+          double ancho;
+          double alto;
+
+          // Constructor
+
+          // Métodos area, perimetro y esCuadrado
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Rectangulo r = new Rectangulo(3, 4);
+              System.out.println("Área: " + r.area());
+              System.out.println("Perímetro: " + r.perimetro());
+          }
+      }
+    solution: |
+      class Rectangulo {
+          double ancho;
+          double alto;
+
+          Rectangulo(double ancho, double alto) {
+              this.ancho = ancho;
+              this.alto = alto;
+          }
+
+          double area() {
+              return ancho * alto;
+          }
+
+          double perimetro() {
+              return 2 * (ancho + alto);
+          }
+
+          boolean esCuadrado() {
+              return ancho == alto;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Rectangulo r = new Rectangulo(3, 4);
+              System.out.println("Área: " + r.area());
+              System.out.println("Perímetro: " + r.perimetro());
+          }
+      }
+    tests:
+      - { call: 'new Rectangulo(3, 4).area()', expected: '12.0' }
+      - { call: 'new Rectangulo(3, 4).perimetro()', expected: '14.0' }
+      - { call: 'new Rectangulo(2.5, 2).area()', expected: '5.0' }
+      - { call: 'new Rectangulo(5, 5).esCuadrado()', expected: 'true' }
+      - { call: 'new Rectangulo(2, 3).esCuadrado()', expected: 'false' }
+    hints:
+      - 'El constructor se llama igual que la clase y no tiene tipo de retorno: `Rectangulo(double ancho, double alto) { … }`.'
+      - 'Como los parámetros se llaman igual que los atributos, usa `this`: `this.ancho = ancho;`.'
+      - 'Los métodos no llevan `static`: `double area() { return ancho * alto; }`.'
+  - id: cuenta
+    title: Una cuenta bancaria
+    prompt: |
+      Completa la clase `CuentaBancaria`:
+
+      - el constructor recibe el titular; el saldo empieza en 0;
+      - `ingresar(double cantidad)` suma la cantidad al saldo;
+      - `retirar(double cantidad)` resta la cantidad **solo si hay saldo suficiente**, y devuelve `true` si ha podido retirarla
+        o `false` si no.
+    starter: |
+      class CuentaBancaria {
+          String titular;
+          double saldo;
+
+          CuentaBancaria(String titular) {
+              this.titular = titular;
+          }
+
+          void ingresar(double cantidad) {
+
+          }
+
+          boolean retirar(double cantidad) {
+
+              return false;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              CuentaBancaria c = new CuentaBancaria("Nerea");
+              c.ingresar(100);
+              c.ingresar(50);
+              System.out.println(c.retirar(30));
+              System.out.println(c.retirar(500));
+              System.out.println(c.titular + ": " + c.saldo + " euros");
+          }
+      }
+    solution: |
+      class CuentaBancaria {
+          String titular;
+          double saldo;
+
+          CuentaBancaria(String titular) {
+              this.titular = titular;
+          }
+
+          void ingresar(double cantidad) {
+              saldo += cantidad;
+          }
+
+          boolean retirar(double cantidad) {
+              if (cantidad > saldo) {
+                  return false;
+              }
+              saldo -= cantidad;
+              return true;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              CuentaBancaria c = new CuentaBancaria("Nerea");
+              c.ingresar(100);
+              c.ingresar(50);
+              System.out.println(c.retirar(30));
+              System.out.println(c.retirar(500));
+              System.out.println(c.titular + ": " + c.saldo + " euros");
+          }
+      }
+    expectedOutput: |
+      true
+      false
+      Nerea: 120.0 euros
+    hints:
+      - 'Los atributos `double` empiezan valiendo 0 automáticamente: no hace falta inicializar `saldo`.'
+      - 'En `retirar`, comprueba primero si `cantidad > saldo`. Si es así, `return false;` sin tocar nada.'
+  - id: punto
+    title: Un punto que se sabe mostrar
+    prompt: |
+      Completa la clase `Punto`:
+
+      - el constructor guarda `x` e `y`;
+      - `toString()` devuelve el punto con el formato `(x, y)`, por ejemplo `"(3, 4)"`;
+      - `distanciaAlOrigen()` devuelve la distancia al punto (0, 0): la raíz cuadrada de `x² + y²`.
+    starter: |
+      class Punto {
+          int x;
+          int y;
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Punto p = new Punto(3, 4);
+              System.out.println(p);
+              System.out.println(p.distanciaAlOrigen());
+          }
+      }
+    solution: |
+      class Punto {
+          int x;
+          int y;
+
+          Punto(int x, int y) {
+              this.x = x;
+              this.y = y;
+          }
+
+          @Override
+          public String toString() {
+              return "(" + x + ", " + y + ")";
+          }
+
+          double distanciaAlOrigen() {
+              return Math.sqrt(x * x + y * y);
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Punto p = new Punto(3, 4);
+              System.out.println(p);
+              System.out.println(p.distanciaAlOrigen());
+          }
+      }
+    tests:
+      - { call: 'new Punto(3, 4).toString()', expected: '"(3, 4)"' }
+      - { call: 'new Punto(-1, 0).toString()', expected: '"(-1, 0)"' }
+      - { call: '"Estoy en " + new Punto(1, 2)', expected: '"Estoy en (1, 2)"' }
+      - { call: 'new Punto(3, 4).distanciaAlOrigen()', expected: '5.0' }
+      - { call: 'new Punto(0, 0).distanciaAlOrigen()', expected: '0.0' }
+    hints:
+      - 'La cabecera de `toString` tiene que ser exactamente `public String toString()`.'
+      - 'Construye el texto con `+`: `"(" + x + ", " + y + ")"`.'
+      - 'La raíz cuadrada es `Math.sqrt(…)`.'
+---
+
+## Clases y objetos
+
+Hasta ahora has usado tipos que ya traía Java: `int`, `double`, `String`… Con una **clase** creas **tus propios tipos**. Una clase es como el **plano** de algo: describe qué datos tiene y qué sabe hacer. Con ese plano puedes fabricar tantos **objetos** como quieras, y cada uno tiene sus propios datos.
+
+<ClaseObjetos
+  clase="Perro"
+  campos={['String nombre', 'int edad']}
+  metodos={['void ladrar()']}
+  objetos={[
+    { nombre: 'toby', valores: ['"Toby"', '3'] },
+    { nombre: 'luna', valores: ['"Luna"', '5'] },
+  ]}
+  titulo="Una clase, dos objetos: misma estructura, datos distintos."
+/>
+
+## Tu primera clase
+
+Una clase tiene **atributos** (los datos de cada objeto) y **métodos** (lo que sabe hacer). Para crear un objeto se usa **`new`**, y para acceder a sus atributos y métodos, un **punto**:
+
+```java run
+class Perro {
+    String nombre;
+    int edad;
+
+    void ladrar() {
+        System.out.println(nombre + " dice: ¡Guau!");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Perro toby = new Perro();
+        toby.nombre = "Toby";
+        toby.edad = 3;
+
+        Perro luna = new Perro();
+        luna.nombre = "Luna";
+        luna.edad = 5;
+
+        toby.ladrar();
+        luna.ladrar();
+        System.out.println("Edad media: " + (toby.edad + luna.edad) / 2.0);
+    }
+}
+```
+
+Fíjate en tres cosas:
+
+- La clase `Perro` va **fuera** de `Main`, en el mismo fichero y sin `public`: solo puede haber una clase pública por fichero.
+- `ladrar()` **no** lleva `static`. Es un método **de instancia**: pertenece a cada objeto y usa *sus* datos. Cuando llamas a `toby.ladrar()`, `nombre` es el de Toby.
+- Los nombres de clase empiezan por **mayúscula** (`Perro`) y los de objetos, por minúscula (`toby`).
+
+## Constructores
+
+Rellenar los atributos uno a uno es pesado y es fácil olvidarse alguno. Un **constructor** es un método especial que se ejecuta al hacer `new` y deja el objeto listo. Se llama **igual que la clase** y no tiene tipo de retorno:
+
+```java run
+class Libro {
+    String titulo;
+    String autora;
+    int paginas;
+
+    Libro(String titulo, String autora, int paginas) {
+        this.titulo = titulo;
+        this.autora = autora;
+        this.paginas = paginas;
+    }
+
+    boolean esLargo() {
+        return paginas > 400;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Libro a = new Libro("Nada", "Carmen Laforet", 304);
+        Libro b = new Libro("Fortunata y Jacinta", "Benito Pérez Galdós", 1104);
+
+        System.out.println(a.titulo + ": ¿largo? " + a.esLargo());
+        System.out.println(b.titulo + ": ¿largo? " + b.esLargo());
+    }
+}
+```
+
+**`this`** significa «este objeto». Hace falta cuando un parámetro se llama igual que un atributo: `this.titulo` es el atributo y `titulo` a secas, el parámetro.
+
+<Nota>
+Si no escribes ningún constructor, Java crea uno vacío por ti (por eso funcionaba `new Perro()`). En cuanto escribes uno con parámetros, ese constructor vacío deja de existir.
+</Nota>
+
+## Métodos que cambian el objeto
+
+Los métodos de instancia pueden leer **y modificar** los atributos. Así el objeto guarda su estado entre una llamada y otra:
+
+```java run
+class Contador {
+    int valor;
+
+    void incrementar() {
+        valor++;
+    }
+
+    void reiniciar() {
+        valor = 0;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Contador visitas = new Contador();
+        Contador clics = new Contador();
+
+        visitas.incrementar();
+        visitas.incrementar();
+        clics.incrementar();
+
+        System.out.println("Visitas: " + visitas.valor);
+        System.out.println("Clics: " + clics.valor);
+    }
+}
+```
+
+Cada objeto tiene su propio `valor`: incrementar `visitas` no afecta a `clics`.
+
+## toString: cómo se muestra un objeto
+
+Si haces `println` de un objeto, Java muestra algo como `Punto@1b6d3586`. Para elegir qué se muestra, escribe un método **`toString`** que devuelva un texto. Java lo usa automáticamente al imprimir o al juntar el objeto con un `String`:
+
+```java run
+class Punto {
+    int x;
+    int y;
+
+    Punto(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ")";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Punto p = new Punto(3, 4);
+        System.out.println(p);
+        System.out.println("El punto está en " + p);
+    }
+}
+```
+
+`@Override` avisa a Java de que estás redefiniendo un método que ya existía. Lo entenderás del todo en la lección de herencia.
+
+## Las variables guardan referencias
+
+Una variable de tipo objeto no guarda el objeto en sí, sino una **referencia**: una flecha que apunta a él. Si copias la variable, copias la flecha, y las dos apuntan **al mismo objeto**:
+
+```java run
+class Caja {
+    int contenido;
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Caja a = new Caja();
+        a.contenido = 10;
+
+        Caja b = a;          // b apunta al MISMO objeto que a
+        b.contenido = 99;
+
+        System.out.println(a.contenido);   // 99
+    }
+}
+```
+
+Por eso `==` con objetos compara si son **el mismo objeto**, no si tienen los mismos datos. Es lo que pasaba con los `String` en la lección de operadores.
+
+## null: una referencia que no apunta a nada
+
+Una variable de objeto puede valer **`null`**: no apunta a ningún objeto. Si intentas usarla, el programa se detiene con una `NullPointerException`, uno de los errores más famosos de Java:
+
+```java run error
+class Perro {
+    String nombre;
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Perro mascota = null;
+        System.out.println(mascota.nombre);
+    }
+}
+```
+
+## ¿Y qué era static?
+
+Ahora ya puedes entenderlo: un método **`static`** pertenece a la **clase**, no a un objeto concreto, así que se llama sin hacer `new` (como `Math.sqrt(…)` o los métodos de los retos). Un método **sin** `static` pertenece a cada objeto y trabaja con sus datos. `main` es `static` porque Java lo llama al arrancar, cuando todavía no existe ningún objeto.

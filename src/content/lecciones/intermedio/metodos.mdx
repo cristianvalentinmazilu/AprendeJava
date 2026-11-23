@@ -1,0 +1,393 @@
+---
+title: Métodos
+description: Divide tu programa en piezas reutilizables con nombre, pásales datos con parámetros y recoge su resultado con return.
+order: 1
+minutes: 5
+exercises:
+  - id: area
+    title: Área de un rectángulo
+    prompt: |
+      Escribe un método `area` que reciba el ancho y el alto de un rectángulo (ambos `double`)
+      y **devuelva** su área (ancho por alto).
+
+      Esta vez el método no está preparado: escribe tú la cabecera completa, dentro de la clase `Main` y fuera de `main`.
+    starter: |
+      public class Main {
+          // Escribe aquí el método area
+
+
+          public static void main(String[] args) {
+              System.out.println(area(3, 4.5));
+          }
+      }
+    solution: |
+      public class Main {
+          static double area(double ancho, double alto) {
+              return ancho * alto;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(area(3, 4.5));
+          }
+      }
+    tests:
+      - { call: 'Main.area(3, 4.5)', expected: '13.5', label: 'area(3, 4.5)' }
+      - { call: 'Main.area(2, 2)', expected: '4.0', label: 'area(2, 2)' }
+      - { call: 'Main.area(0, 10)', expected: '0.0', label: 'area(0, 10)' }
+    hints:
+      - 'La cabecera tiene esta forma: `static tipoQueDevuelve nombre(tipo parametro1, tipo parametro2)`.'
+      - '`static double area(double ancho, double alto) { … }` y dentro, un `return`.'
+  - id: saludo
+    title: Un saludo según la hora
+    prompt: |
+      Completa `saludo`: recibe un nombre y una hora (de 0 a 23) y devuelve:
+
+      - `"Buenos días, <nombre>"` si la hora es menor que 12;
+      - `"Buenas tardes, <nombre>"` si es menor que 20;
+      - `"Buenas noches, <nombre>"` en otro caso.
+    starter: |
+      public class Main {
+          static String saludo(String nombre, int hora) {
+
+              return "";
+          }
+
+          public static void main(String[] args) {
+              System.out.println(saludo("Marta", 9));
+          }
+      }
+    solution: |
+      public class Main {
+          static String saludo(String nombre, int hora) {
+              if (hora < 12) {
+                  return "Buenos días, " + nombre;
+              } else if (hora < 20) {
+                  return "Buenas tardes, " + nombre;
+              }
+              return "Buenas noches, " + nombre;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(saludo("Marta", 9));
+          }
+      }
+    tests:
+      - { call: 'Main.saludo("Marta", 9)', expected: '"Buenos días, Marta"', label: 'saludo("Marta", 9)' }
+      - { call: 'Main.saludo("Leo", 12)', expected: '"Buenas tardes, Leo"', label: 'saludo("Leo", 12)' }
+      - { call: 'Main.saludo("Leo", 19)', expected: '"Buenas tardes, Leo"', label: 'saludo("Leo", 19)' }
+      - { call: 'Main.saludo("Iris", 23)', expected: '"Buenas noches, Iris"', label: 'saludo("Iris", 23)' }
+    hints:
+      - Igual que en la lección de condicionales, pero ahora usando los dos parámetros.
+      - 'Junta el texto y el nombre con `+`: `"Buenos días, " + nombre`.'
+  - id: es-primo
+    title: ¿Es primo?
+    prompt: |
+      Completa `esPrimo`: devuelve `true` si `n` es un número primo (mayor que 1 y solo divisible entre 1 y él mismo)
+      y `false` en caso contrario.
+    starter: |
+      public class Main {
+          static boolean esPrimo(int n) {
+
+              return false;
+          }
+
+          public static void main(String[] args) {
+              for (int i = 1; i <= 20; i++) {
+                  if (esPrimo(i)) {
+                      System.out.print(i + " ");
+                  }
+              }
+          }
+      }
+    solution: |
+      public class Main {
+          static boolean esPrimo(int n) {
+              if (n < 2) {
+                  return false;
+              }
+              for (int d = 2; d * d <= n; d++) {
+                  if (n % d == 0) {
+                      return false;
+                  }
+              }
+              return true;
+          }
+
+          public static void main(String[] args) {
+              for (int i = 1; i <= 20; i++) {
+                  if (esPrimo(i)) {
+                      System.out.print(i + " ");
+                  }
+              }
+          }
+      }
+    tests:
+      - { call: 'Main.esPrimo(2)', expected: 'true', label: 'esPrimo(2)' }
+      - { call: 'Main.esPrimo(17)', expected: 'true', label: 'esPrimo(17)' }
+      - { call: 'Main.esPrimo(21)', expected: 'false', label: 'esPrimo(21)' }
+      - { call: 'Main.esPrimo(1)', expected: 'false', label: 'esPrimo(1)' }
+      - { call: 'Main.esPrimo(0)', expected: 'false', label: 'esPrimo(0)' }
+      - { call: 'Main.esPrimo(97)', expected: 'true', label: 'esPrimo(97)' }
+    hints:
+      - Los números menores que 2 no son primos. Compruébalo al principio y devuelve `false`.
+      - 'Prueba a dividir entre 2, 3, 4… Si alguna división da resto 0, no es primo: `return false;` sin esperar más.'
+      - Si el bucle termina sin encontrar divisores, es primo.
+  - id: factorial
+    title: Factorial
+    prompt: |
+      El factorial de `n` (se escribe `n!`) es el producto de todos los números del 1 al `n`: `5! = 5 · 4 · 3 · 2 · 1 = 120`.
+      Por definición, `0! = 1`.
+
+      Completa `factorial`. Devuelve un `long`, porque los factoriales crecen muy deprisa: `20!` ya no cabe en un `int`.
+    starter: |
+      public class Main {
+          static long factorial(int n) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(factorial(5));
+          }
+      }
+    solution: |
+      public class Main {
+          static long factorial(int n) {
+              long resultado = 1;
+              for (int i = 2; i <= n; i++) {
+                  resultado *= i;
+              }
+              return resultado;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(factorial(5));
+          }
+      }
+    tests:
+      - { call: 'Main.factorial(0)', expected: '1L', label: 'factorial(0)' }
+      - { call: 'Main.factorial(1)', expected: '1L', label: 'factorial(1)' }
+      - { call: 'Main.factorial(5)', expected: '120L', label: 'factorial(5)' }
+      - { call: 'Main.factorial(20)', expected: '2432902008176640000L', label: 'factorial(20)' }
+    hints:
+      - Es un acumulador, pero de multiplicaciones. ¿Con qué valor debe empezar?
+      - 'Si empieza en 0, todo da 0. Empieza en 1 y multiplica por 2, 3, … hasta `n`.'
+  - id: mayor-sobrecarga
+    title: El mayor de dos o de tres
+    prompt: |
+      Escribe **dos** métodos con el mismo nombre, `mayor` (sobrecarga):
+
+      - `mayor(int a, int b)` devuelve el mayor de dos números;
+      - `mayor(int a, int b, int c)` devuelve el mayor de tres, **reutilizando** el primero.
+
+      No uses `Math.max`.
+    starter: |
+      public class Main {
+
+          public static void main(String[] args) {
+              System.out.println(mayor(4, 9));
+              System.out.println(mayor(4, 9, 2));
+          }
+      }
+    solution: |
+      public class Main {
+          static int mayor(int a, int b) {
+              if (a > b) {
+                  return a;
+              }
+              return b;
+          }
+
+          static int mayor(int a, int b, int c) {
+              return mayor(mayor(a, b), c);
+          }
+
+          public static void main(String[] args) {
+              System.out.println(mayor(4, 9));
+              System.out.println(mayor(4, 9, 2));
+          }
+      }
+    tests:
+      - { call: 'Main.mayor(4, 9)', expected: '9', label: 'mayor(4, 9)' }
+      - { call: 'Main.mayor(-1, -8)', expected: '-1', label: 'mayor(-1, -8)' }
+      - { call: 'Main.mayor(4, 9, 2)', expected: '9', label: 'mayor(4, 9, 2)' }
+      - { call: 'Main.mayor(10, 3, 7)', expected: '10', label: 'mayor(10, 3, 7)' }
+      - { call: 'Main.mayor(1, 2, 3)', expected: '3', label: 'mayor(1, 2, 3)' }
+    mustNotContain:
+      - Math.max
+    hints:
+      - Dos métodos pueden llamarse igual si sus parámetros son distintos.
+      - 'El de tres puede hacer: el mayor entre (el mayor de `a` y `b`) y `c`. Es decir, `mayor(mayor(a, b), c)`.'
+---
+
+## Por qué necesitas métodos
+
+Ya llevas usando un método desde la primera lección: `main`. Un **método** es un bloque de código con nombre que puedes ejecutar cuando quieras, las veces que quieras. Sirven para:
+
+- **No repetirte**: escribes algo una vez y lo usas en muchos sitios.
+- **Ordenar**: un programa de 300 líneas en `main` es imposible de leer; diez métodos con buenos nombres, no.
+- **Probar por partes**: cada método hace una cosa y puedes comprobarla por separado (como hacen los tests de los retos).
+
+## Declarar y llamar a un método
+
+Un método se declara **dentro de la clase** y **fuera de `main`**. Para usarlo, se **llama** escribiendo su nombre y paréntesis:
+
+```java run
+public class Main {
+    static void saludar() {
+        System.out.println("¡Hola!");
+        System.out.println("Bienvenido al bloque 2");
+    }
+
+    public static void main(String[] args) {
+        saludar();
+        saludar();
+    }
+}
+```
+
+Por partes: `static` permite llamarlo desde `main` sin crear objetos (lo entenderás en la próxima lección), `void` significa que **no devuelve nada** y `saludar` es su nombre, que por costumbre empieza por un verbo y va en camelCase.
+
+## Parámetros: los datos que recibe
+
+Entre los paréntesis declaras los **parámetros**: variables que el método recibe cuando lo llaman. Cada uno con su tipo, separados por comas:
+
+```java run
+public class Main {
+    static void presentar(String nombre, int edad) {
+        System.out.println("Me llamo " + nombre + " y tengo " + edad + " años");
+    }
+
+    public static void main(String[] args) {
+        presentar("Lucía", 21);
+        presentar("Omar", 34);
+    }
+}
+```
+
+Al llamar a `presentar("Lucía", 21)`, el valor `"Lucía"` se copia en `nombre` y el `21` en `edad`. Los valores que pasas se llaman **argumentos**, y deben coincidir en número, orden y tipo con los parámetros.
+
+## return: el resultado del método
+
+Un método puede calcular algo y **devolverlo** con `return`. En lugar de `void`, la cabecera indica el **tipo del resultado**:
+
+<Maquina firma="static int doble(int n)" entradas={['21']} salida="42" titulo="Un método es como una máquina: entran datos y sale un resultado." />
+
+```java run
+public class Main {
+    static int doble(int n) {
+        return n * 2;
+    }
+
+    static double precioConIva(double precio) {
+        return precio * 1.21;
+    }
+
+    public static void main(String[] args) {
+        int resultado = doble(21);
+        System.out.println(resultado);
+        System.out.println(doble(5) + doble(10));
+        System.out.println("Con IVA: " + precioConIva(100));
+    }
+}
+```
+
+El valor devuelto puede guardarse en una variable, usarse en una operación o pasarse a otro método. `return` además **termina** el método en ese momento: lo que haya después no se ejecuta.
+
+<Cuidado>
+Si el método promete devolver algo, **todos** los caminos deben llegar a un `return`. Este no compila, porque cuando `n` es negativo no devuelve nada:
+</Cuidado>
+
+```java run error
+public class Main {
+    static String signo(int n) {
+        if (n >= 0) {
+            return "positivo";
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(signo(-3));
+    }
+}
+```
+
+## Las variables de un método son suyas
+
+Las variables declaradas dentro de un método (y sus parámetros) solo existen **dentro de ese método**. Es su **ámbito**. Dos métodos pueden tener variables con el mismo nombre sin que se pisen:
+
+```java run
+public class Main {
+    static void incrementar(int x) {
+        x = x + 1;
+        System.out.println("Dentro: " + x);
+    }
+
+    public static void main(String[] args) {
+        int x = 5;
+        incrementar(x);
+        System.out.println("Fuera: " + x);
+    }
+}
+```
+
+¿Por qué fuera sigue valiendo 5? Porque al llamar al método se pasa una **copia** del valor. El método cambia su copia, no la variable de `main`. Si quieres el valor nuevo, devuélvelo con `return` y guárdalo.
+
+## Sobrecarga: mismo nombre, distintos parámetros
+
+Puedes tener varios métodos con el **mismo nombre** si sus parámetros son diferentes. Java elige cuál usar según los argumentos. Se llama **sobrecarga**:
+
+```java run
+public class Main {
+    static int sumar(int a, int b) {
+        return a + b;
+    }
+
+    static int sumar(int a, int b, int c) {
+        return a + b + c;
+    }
+
+    static double sumar(double a, double b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(sumar(2, 3));
+        System.out.println(sumar(2, 3, 4));
+        System.out.println(sumar(1.5, 2.25));
+    }
+}
+```
+
+`System.out.println` es justo eso: un método sobrecargado que acepta `int`, `double`, `String`…
+
+## Métodos que llaman a métodos
+
+Un método puede usar otros. Así construyes soluciones grandes a partir de piezas pequeñas y fáciles de entender:
+
+```java run
+public class Main {
+    static boolean esPar(int n) {
+        return n % 2 == 0;
+    }
+
+    static int contarPares(int[] numeros) {
+        int pares = 0;
+        for (int n : numeros) {
+            if (esPar(n)) {
+                pares++;
+            }
+        }
+        return pares;
+    }
+
+    public static void main(String[] args) {
+        int[] datos = {3, 8, 12, 5, 6};
+        System.out.println(contarPares(datos) + " números pares");
+    }
+}
+```
+
+<Truco>
+Un buen método hace **una sola cosa** y su nombre lo dice: `calcularMedia`, `esPrimo`, `mostrarMenu`. Si te cuesta ponerle nombre, probablemente hace demasiadas cosas.
+</Truco>

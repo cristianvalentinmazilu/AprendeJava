@@ -1,0 +1,29 @@
+---
+title: Colecciones
+description: Listas que crecen, conjuntos sin repetidos y mapas clave-valor con ArrayList, HashSet y HashMap.
+order: 1
+minutes: 6
+status: borrador
+---
+
+## Lo que aprenderás
+
+- Las limitaciones de los arrays y por qué existen las colecciones.
+- `ArrayList`: añadir, quitar, buscar y recorrer elementos.
+- `HashSet`: guardar elementos sin repetidos.
+- `HashMap`: asociar claves con valores (un diccionario).
+- Recorrer colecciones con for-each e `Iterator`.
+- Ordenar con `Collections.sort` y `List.sort`.
+- Las interfaces `List`, `Set` y `Map`, y por qué se declaran así: `List<String> nombres = new ArrayList<>();`.
+
+## Un adelanto
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+List<String> compra = new ArrayList<>();
+compra.add("pan");
+compra.add("leche");
+System.out.println(compra.size() + " cosas: " + compra);
+```
