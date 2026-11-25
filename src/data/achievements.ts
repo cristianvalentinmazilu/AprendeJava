@@ -2,6 +2,9 @@
 import type { ClientCourse } from '../lib/course';
 import { blockStats, courseStats, type Progress } from '../lib/progress';
 
+// Los logros de examen usan números romanos para no confundirse con los de retos.
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+
 export interface Achievement {
   id: string;
   label: string;
@@ -32,7 +35,7 @@ export function achievementsFor(course: ClientCourse): Achievement[] {
     if (total > 0) {
       list.push({
         id: `retos-${b.id}`,
-        label: `${i + 1}`,
+        label: `${total}`,
         title: `Retos ${b.title}`,
         text: `Resuelve todos los retos del bloque ${b.title} (${total}).`,
         unlocked: (p) => {
@@ -43,7 +46,7 @@ export function achievementsFor(course: ClientCourse): Achievement[] {
     }
     list.push({
       id: `examen-${b.id}`,
-      label: `${i + 1}`,
+      label: ROMAN[i] ?? `${i + 1}`,
       title: b.achievement.title,
       text: b.examReady ? `Aprueba el examen del bloque ${b.title}.` : `Aprueba el examen del bloque ${b.title} (en preparación).`,
       unlocked: (p) => Boolean(p.exams[b.id]?.passed),

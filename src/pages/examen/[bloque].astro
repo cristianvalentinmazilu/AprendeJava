@@ -5,6 +5,7 @@ import { marked } from 'marked';
 import Moka from '../../components/Moka.astro';
 import { blockById, BLOCKS } from '../../data/blocks';
 import Base from '../../layouts/Base.astro';
+import { ROMAN } from '../../data/achievements';
 import { badgeSvg } from '../../lib/badge-svg';
 import { getCourse, neighbours, url } from '../../lib/course';
 
@@ -69,7 +70,7 @@ const inline = (s: string) => marked.parseInline(s) as string;
             data-needed={needed}
             data-answers={JSON.stringify(questions.map((q) => q.answer))}
             data-achievement={JSON.stringify(block.achievement)}
-            data-badge={badgeSvg(String(block.number), block.achievement.title, true, 120)}
+            data-badge={badgeSvg(ROMAN[block.number - 1] ?? String(block.number), block.achievement.title, true, 120)}
             data-next-url={next?.href}
             data-next-title={next?.title}
             novalidate

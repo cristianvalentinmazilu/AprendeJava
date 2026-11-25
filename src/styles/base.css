@@ -285,6 +285,7 @@ kbd {
   font-weight: 800;
   font-size: 1.15rem;
   letter-spacing: -0.015em;
+  white-space: nowrap;
 }
 
 .brand:hover {

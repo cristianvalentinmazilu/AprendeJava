@@ -13,10 +13,10 @@ const heroLines = [
   { c: 'public class Main {', n: 'la clase' },
   { c: '    public static void main(String[] args) {', n: 'aquí empieza todo' },
   { c: '        String nombre = "tú";', n: 'una variable' },
-  { c: `        int lecciones = ${ready.length};`, n: 'otra, con un número' },
+  { c: `        int total = ${ready.length};`, n: 'otra, con un número' },
   { c: '', n: '' },
   { c: '        System.out.println("Hola, " + nombre);', n: 'muestra un texto' },
-  { c: '        System.out.println(lecciones + " lecciones para ti");', n: '' },
+  { c: '        System.out.println(total + " lecciones");', n: '' },
   { c: '    }', n: '' },
   { c: '}', n: '' },
 ];
@@ -285,12 +285,20 @@ const faqs = [
     const pending = course
       .flatMap((b) => b.lessons)
       .find((l) => !lessonStats(p, l.slug, l.exercises).complete);
-    if (pending) {
-      document.querySelectorAll<HTMLAnchorElement>('[data-continue]').forEach((a) => {
-        a.href = a.href.replace(/[^/]+\/$/, `${pending.slug}/`);
+    // Si no quedan lecciones, el primer examen disponible sin aprobar; si tampoco, repasar.
+    const exam = pending ? undefined : course.find((b) => b.examReady && !p.exams[b.id]?.passed);
+    document.querySelectorAll<HTMLAnchorElement>('[data-continue]').forEach((a) => {
+      const base = a.href.replace(/[^/]+\/$/, '');
+      if (pending) {
+        a.href = `${base}${pending.slug}/`;
         a.textContent = `Continuar: ${pending.title}`;
-      });
-    }
+      } else if (exam) {
+        a.href = `${base}examen/${exam.id}/`;
+        a.textContent = `Siguiente: examen de ${exam.title}`;
+      } else {
+        a.textContent = 'Repasar desde la primera lección';
+      }
+    });
   }
 </script>
 
@@ -416,7 +424,22 @@ const faqs = [
       display: none;
     }
     .hero {
-      padding-top: 36px;
+      padding: 36px 14px 48px;
+    }
+    .hl {
+      grid-template-columns: 10px max-content 1fr;
+      font-size: 0.68rem;
+    }
+    .hl-n {
+      visibility: hidden;
+    }
+    .hero::before {
+      left: 6px;
+    }
+  }
+  @media (max-width: 380px) {
+    .hl {
+      font-size: 0.6rem;
     }
   }
 
