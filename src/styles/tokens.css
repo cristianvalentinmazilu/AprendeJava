@@ -1,6 +1,6 @@
 /* Tokens de diseño.
-   Modo claro = cuaderno de cuadros con boli azul y corrección en rojo.
-   Modo oscuro = pizarra con tizas de colores. */
+   Paleta de Java: azul de la taza (#5382A1) y naranja del vapor (#E76F00), en tonos con contraste suficiente.
+   Modo claro = cuaderno de cuadros; modo oscuro = azul marino. El verde solo indica «correcto». */
 
 :root {
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -28,105 +28,105 @@
   color-scheme: light;
   --paper: #fbfcfe;
   --surface: #ffffff;
-  --surface-2: #f2f5fa;
-  --grid: #e1e8f3;
-  --ink: #18213a;
-  --ink-2: #4b5673;
-  --ink-3: #5a6480;
-  --line: #d8dfeb;
-  --line-strong: #b9c4d8;
-  --blue: #2446c4;
-  --blue-hover: #1b379f;
-  --blue-soft: #e6ecfd;
+  --surface-2: #f2f6f9;
+  --grid: #e0e9f0;
+  --ink: #152430;
+  --ink-2: #44576a;
+  --ink-3: #566a7d;
+  --line: #d6e0e8;
+  --line-strong: #b4c4d1;
+  --blue: #0b6a8f;
+  --blue-hover: #085573;
+  --blue-soft: #e2f0f6;
   --on-blue: #ffffff;
-  --red: #c42f2a;
-  --red-soft: #fce9e7;
+  --red: #b04a00;
+  --red-soft: #fdeee3;
   --green: #137a45;
   --green-soft: #e1f3e8;
-  --marker: #ffe766;
-  --marker-ink: #18213a;
+  --marker: #ffc58a;
+  --marker-ink: #152430;
 
-  --code-bg: #f4f6fb;
+  --code-bg: #f3f6f9;
   --code-gutter: #7b849b;
-  --code-active-line: #e9eef8;
-  --code-selection: #cfdaf7;
-  --code-bracket: #dfe6f6;
-  --console-bg: #1d2333;
+  --code-active-line: #e7eff5;
+  --code-selection: #c9e1ee;
+  --code-bracket: #dbe8f0;
+  --console-bg: #13222d;
   --console-ink: #e8ebf3;
   --console-dim: #9aa3b8;
   --console-red: #ff9b92;
   --console-green: #8fe0ad;
 
-  --astro-code-foreground: #1f2740;
+  --astro-code-foreground: #1b2b38;
   --astro-code-background: var(--code-bg);
-  --astro-code-token-keyword: #2446c4;
-  --astro-code-token-string: #137a45;
-  --astro-code-token-constant: #a6461a;
+  --astro-code-token-keyword: #0b6a8f;
+  --astro-code-token-string: #a14500;
+  --astro-code-token-constant: #7a3fb0;
   --astro-code-token-comment: #5f6984;
-  --astro-code-token-function: #7c2fa8;
-  --astro-code-token-parameter: #0f6c7d;
-  --astro-code-token-punctuation: #4b5673;
-  --astro-code-token-string-expression: #137a45;
-  --astro-code-token-link: #2446c4;
+  --astro-code-token-function: #5382a1;
+  --astro-code-token-parameter: #2f6584;
+  --astro-code-token-punctuation: #44576a;
+  --astro-code-token-string-expression: #a14500;
+  --astro-code-token-link: #0b6a8f;
 
   --mug: #fdfdfb;
-  --mug-face: #18213a;
+  --mug-face: #152430;
   --mug-shade: #e3e7ef;
-  --mug-rim: #2446c4;
+  --mug-rim: #5382a1;
   --coffee: #6b3f24;
-  --steam: #8a94ad;
+  --steam: #e76f00;
   --cheek: #f4a9a1;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #1a2321;
-  --surface: #202b29;
-  --surface-2: #25312e;
-  --grid: #24302d;
-  --ink: #e9eee8;
-  --ink-2: #b2bfb8;
-  --ink-3: #8e9c95;
-  --line: #34433f;
-  --line-strong: #4a5c57;
-  --blue: #93b6ff;
-  --blue-hover: #b5ccff;
-  --blue-soft: #263752;
-  --on-blue: #111a2e;
-  --red: #ff9488;
-  --red-soft: #432826;
-  --green: #92dcab;
-  --green-soft: #1f3b2c;
-  --marker: #f2d46a;
-  --marker-ink: #1a2321;
+  --paper: #0f1c26;
+  --surface: #142330;
+  --surface-2: #182a38;
+  --grid: #16283a;
+  --ink: #e6edf2;
+  --ink-2: #a9bac6;
+  --ink-3: #8a9cab;
+  --line: #253a4a;
+  --line-strong: #3a5366;
+  --blue: #7cbbe0;
+  --blue-hover: #a3d1ec;
+  --blue-soft: #173a50;
+  --on-blue: #0b1620;
+  --red: #ffa463;
+  --red-soft: #3d2616;
+  --green: #86d9a3;
+  --green-soft: #173a2a;
+  --marker: #e7a45a;
+  --marker-ink: #0f1c26;
 
-  --code-bg: #151d1b;
-  --code-gutter: #7d8c86;
-  --code-active-line: #1d2725;
-  --code-selection: #2f4560;
-  --code-bracket: #2b3a37;
-  --console-bg: #101614;
-  --console-ink: #e3e9e4;
-  --console-dim: #8e9c95;
+  --code-bg: #0b1620;
+  --code-gutter: #7a8d9d;
+  --code-active-line: #12212d;
+  --code-selection: #24455c;
+  --code-bracket: #1d3344;
+  --console-bg: #08121a;
+  --console-ink: #e6edf2;
+  --console-dim: #8a9cab;
   --console-red: #ff9488;
   --console-green: #92dcab;
 
-  --astro-code-foreground: #e3e9e4;
-  --astro-code-token-keyword: #93b6ff;
-  --astro-code-token-string: #a9e2a3;
-  --astro-code-token-constant: #f3c57d;
-  --astro-code-token-comment: #82938d;
-  --astro-code-token-function: #e2b3ff;
-  --astro-code-token-parameter: #84d6e0;
-  --astro-code-token-punctuation: #b2bfb8;
-  --astro-code-token-string-expression: #a9e2a3;
-  --astro-code-token-link: #93b6ff;
+  --astro-code-foreground: #e6edf2;
+  --astro-code-token-keyword: #7cbbe0;
+  --astro-code-token-string: #ffb37a;
+  --astro-code-token-constant: #d3a6ff;
+  --astro-code-token-comment: #8495a3;
+  --astro-code-token-function: #a3d1ec;
+  --astro-code-token-parameter: #8fd0dc;
+  --astro-code-token-punctuation: #a9bac6;
+  --astro-code-token-string-expression: #ffb37a;
+  --astro-code-token-link: #7cbbe0;
 
   --mug: #eef1ea;
-  --mug-face: #1a2321;
+  --mug-face: #0f1c26;
   --mug-shade: #c9d0c8;
-  --mug-rim: #93b6ff;
+  --mug-rim: #7cbbe0;
   --coffee: #8a5634;
-  --steam: #b2bfb8;
+  --steam: #ffa463;
   --cheek: #e79a92;
 }
