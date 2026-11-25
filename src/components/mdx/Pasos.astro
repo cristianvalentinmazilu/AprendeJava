@@ -14,7 +14,7 @@ const { pasos, notas = [], titulo } = Astro.props;
       pasos.map((p, i) => (
         <li>
           <code>{p}</code>
-          {notas[i] && <span class="hand">{notas[i]}</span>}
+          {notas[i] && <span class="anno">{notas[i]}</span>}
         </li>
       ))
     }
@@ -58,7 +58,7 @@ const { pasos, notas = [], titulo } = Astro.props;
     background: var(--green-soft);
     font-weight: 700;
   }
-  .eval-list .hand {
-    font-size: 1.25rem;
+  .eval-list .anno::before {
+    content: '// ';
   }
 </style>

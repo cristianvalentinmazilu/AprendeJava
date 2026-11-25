@@ -13,7 +13,7 @@ const { firma, entradas, salida, titulo } = Astro.props;
   <div class="m-row">
     <div class="m-in">
       {entradas.map((e) => <code class="m-chip">{e}</code>)}
-      <span class="hand m-label">entran los parámetros</span>
+      <span class="anno m-label">entran los parámetros</span>
     </div>
     <span class="m-arrow" aria-hidden="true">→</span>
     <div class="m-box">
@@ -22,7 +22,7 @@ const { firma, entradas, salida, titulo } = Astro.props;
     <span class="m-arrow" aria-hidden="true">→</span>
     <div class="m-out">
       <code class="m-chip m-result">{salida}</code>
-      <span class="hand m-label">sale lo que devuelve</span>
+      <span class="anno m-label">sale lo que devuelve</span>
     </div>
   </div>
   {titulo && <figcaption>{titulo}</figcaption>}
@@ -72,8 +72,10 @@ const { firma, entradas, salida, titulo } = Astro.props;
     color: var(--ink-2);
   }
   .m-label {
-    font-size: 1.15rem;
-    color: var(--ink-2);
+    font-size: 0.78rem;
+  }
+  .m-label::before {
+    content: '// ';
   }
   @media (max-width: 600px) {
     .m-row {

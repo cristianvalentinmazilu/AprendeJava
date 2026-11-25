@@ -21,7 +21,7 @@ const { vars, titulo } = Astro.props;
           <div class="var-box">
             <code class="var-value">{v.valor}</code>
           </div>
-          <span class="var-name hand">{v.nombre}</span>
+          <span class="var-name anno">{v.nombre}</span>
         </div>
       ))
     }
@@ -68,6 +68,8 @@ const { vars, titulo } = Astro.props;
   }
   .var-name {
     color: var(--ink);
-    font-size: 1.4rem;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.95rem;
   }
 </style>

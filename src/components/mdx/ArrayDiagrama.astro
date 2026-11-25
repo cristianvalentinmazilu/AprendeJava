@@ -27,7 +27,7 @@ const { nombre, tipo = 'int', valores, resaltar, nota, titulo } = Astro.props;
   </div>
   <p class="arr-legend">
     <code>{nombre}.length</code> vale {valores.length}; los índices van de 0 a {valores.length - 1}.
-    {nota && <span class="hand arr-note">{nota}</span>}
+    {nota && <span class="anno arr-note">{nota}</span>}
   </p>
   {titulo && <figcaption>{titulo}</figcaption>}
 </figure>
@@ -90,5 +90,8 @@ const { nombre, tipo = 'int', valores, resaltar, nota, titulo } = Astro.props;
   .arr-note {
     display: block;
     margin-top: 6px;
+  }
+  .arr-note::before {
+    content: '// ';
   }
 </style>

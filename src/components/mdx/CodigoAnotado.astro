@@ -17,7 +17,7 @@ const { lineas, titulo } = Astro.props;
       lineas.map((l) => (
         <div class="ann-row" data-noted={l.n ? 'true' : undefined}>
           <code class="ann-code">{l.c || ' '}</code>
-          {l.n && <span class="ann-note hand">{l.n}</span>}
+          {l.n && <span class="ann-note anno">{l.n}</span>}
         </div>
       ))
     }
@@ -51,11 +51,10 @@ const { lineas, titulo } = Astro.props;
     background: color-mix(in srgb, var(--marker) 28%, transparent);
   }
   .ann-note {
-    font-size: 1.3rem;
     min-width: 12ch;
   }
   .ann-note::before {
-    content: '← ';
+    content: '// ';
   }
   @media (max-width: 720px) {
     .ann-row {
@@ -67,7 +66,7 @@ const { lineas, titulo } = Astro.props;
       margin-bottom: 4px;
     }
     .ann-note::before {
-      content: '↑ ';
+      content: '// ';
     }
   }
 </style>

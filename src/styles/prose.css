@@ -289,12 +289,14 @@
   text-align: center;
 }
 
-.hand {
-  font-family: var(--font-hand);
-  font-weight: 600;
+/* Anotación en rojo, con aspecto de comentario de código. */
+.anno {
+  font-family: var(--font-note);
+  font-style: italic;
+  font-weight: 500;
   color: var(--red);
-  font-size: 1.35rem;
-  line-height: 1.05;
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 /* Navegación anterior / siguiente */

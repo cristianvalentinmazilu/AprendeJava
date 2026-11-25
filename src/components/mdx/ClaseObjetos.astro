@@ -18,7 +18,7 @@ const fieldName = (c: string) => c.trim().split(/\s+/).pop();
 <figure class="diagram classobj grid-paper">
   <div class="co-row">
     <div class="co-class">
-      <p class="co-kicker hand">el plano (clase)</p>
+      <p class="co-kicker anno">el plano (clase)</p>
       <p class="co-name"><code>class {clase}</code></p>
       <ul>
         {campos.map((c) => <li><code>{c}</code></li>)}
@@ -36,7 +36,7 @@ const fieldName = (c: string) => c.trim().split(/\s+/).pop();
       }
     </div>
     <div class="co-arrow" aria-hidden="true">
-      <span class="hand">new</span>
+      <span class="anno">new</span>
       <span>→</span>
     </div>
     <div class="co-objects">
@@ -57,7 +57,7 @@ const fieldName = (c: string) => c.trim().split(/\s+/).pop();
           </div>
         ))
       }
-      <p class="co-kicker hand">los objetos (ejemplares)</p>
+      <p class="co-kicker anno">los objetos (ejemplares)</p>
     </div>
   </div>
   {titulo && <figcaption>{titulo}</figcaption>}
@@ -91,9 +91,11 @@ const fieldName = (c: string) => c.trim().split(/\s+/).pop();
     padding-top: 8px !important;
   }
   .co-kicker {
-    margin: 0 0 4px;
-    font-size: 1.2rem;
-    color: var(--ink-2);
+    margin: 0 0 6px;
+    font-size: 0.78rem;
+  }
+  .co-kicker::before {
+    content: '// ';
   }
   .co-objects .co-kicker {
     width: 100%;
@@ -111,8 +113,10 @@ const fieldName = (c: string) => c.trim().split(/\s+/).pop();
     color: var(--ink-2);
     line-height: 1;
   }
-  .co-arrow .hand {
-    font-size: 1.3rem;
+  .co-arrow .anno {
+    font-size: 0.9rem;
+    font-style: normal;
+    font-weight: 700;
   }
   .co-objects {
     display: flex;

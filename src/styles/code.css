@@ -255,10 +255,10 @@ pre.astro-code code {
 }
 
 .moka-title {
-  font-family: var(--font-hand);
-  font-size: 1.45rem;
-  line-height: 1.1;
-  font-weight: 650;
+  font-family: var(--font-note);
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
   color: var(--red);
 }
 

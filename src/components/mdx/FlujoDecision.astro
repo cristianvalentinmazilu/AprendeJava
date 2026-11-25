@@ -51,7 +51,7 @@ const label = `Diagrama de flujo: si ${condicion} es true, ${si.replace(/\n/g, '
         </>
       )
     }
-    <text x="280" y="314" text-anchor="middle" class="t-hand t-next">el programa sigue</text>
+    <text x="280" y="314" text-anchor="middle" class="t-hand t-next">// el programa sigue</text>
   </svg>
   {titulo && <figcaption>{titulo}</figcaption>}
 </figure>
@@ -69,9 +69,13 @@ const label = `Diagrama de flujo: si ${condicion} es true, ${si.replace(/\n/g, '
     fill: var(--ink);
   }
   .t-hand {
-    font-family: var(--font-hand);
-    font-size: 22px;
-    font-weight: 600;
+    font-family: var(--font-note);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .t-next {
+    font-style: italic;
+    font-weight: 500;
   }
   .t-true {
     fill: var(--green);

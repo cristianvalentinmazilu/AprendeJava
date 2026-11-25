@@ -5,7 +5,8 @@
 :root {
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font-hand: 'Caveat Variable', 'Comic Sans MS', cursive;
+  /* Anotaciones en rojo: la fuente del código, como un comentario de Java. */
+  --font-note: var(--font-mono);
 
   /* Escala tipográfica (1,25) sobre 1rem = 16px; el texto de lectura va a 1.125rem. */
   --step--1: 0.875rem;
