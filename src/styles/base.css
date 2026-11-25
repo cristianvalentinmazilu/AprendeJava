@@ -382,13 +382,18 @@ kbd {
     height: 100vh;
     width: min(86vw, 320px);
     transform: translateX(-105%);
-    transition: transform 0.22s ease;
+    visibility: hidden;
+    transition:
+      transform 0.22s ease,
+      visibility 0s linear 0.22s;
     box-shadow: 8px 0 30px rgb(0 0 0 / 0.18);
     padding-top: 16px;
   }
 
   .sidebar[data-open='true'] {
     transform: none;
+    visibility: visible;
+    transition: transform 0.22s ease;
   }
 
   .sidebar-backdrop[data-open='true'] {

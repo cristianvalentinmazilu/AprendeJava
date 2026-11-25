@@ -53,9 +53,23 @@ pre.astro-code code {
   white-space: nowrap;
 }
 
+.code-title {
+  flex: none;
+}
+
 .code-note {
   color: var(--ink-3);
   font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .code-note {
+    display: none;
+  }
 }
 
 .code-actions {

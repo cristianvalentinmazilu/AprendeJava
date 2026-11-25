@@ -64,7 +64,8 @@ function requirementMet(code: string, r: string | { pattern: string; regex?: boo
   if (typeof r === 'string') {
     const before = /^\w/.test(r) ? '(^|[^\\w])' : '';
     const after = /\w$/.test(r) ? '(?![\\w])' : '';
-    return new RegExp(`${before}${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${after}`).test(masked);
+    const literal = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    return new RegExp(`${before}${literal}${after}`).test(masked);
   }
   return r.regex ? new RegExp(r.pattern).test(masked) : masked.includes(r.pattern);
 }

@@ -54,7 +54,8 @@ function requirementMet(code: string, r: Requirement): boolean {
     // Palabras completas para identificadores (`for` no debe contar dentro de `format`); literal para operadores.
     const before = /^\w/.test(r) ? '(^|[^\\w])' : '';
     const after = /\w$/.test(r) ? '(?![\\w])' : '';
-    return new RegExp(`${before}${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${after}`).test(masked);
+    const literal = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    return new RegExp(`${before}${literal}${after}`).test(masked);
   }
   return r.regex ? new RegExp(r.pattern).test(masked) : masked.includes(r.pattern);
 }

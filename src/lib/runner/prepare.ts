@@ -126,8 +126,22 @@ export function findTopLevelTypes(code: string): TopLevelType[] {
   return types;
 }
 
+/**
+ * Un fragmento es código con instrucciones sueltas (fuera de cualquier clase). Puede declarar
+ * clases o records locales, que en Java 16+ son válidos dentro de main.
+ */
 export function isFragment(code: string): boolean {
-  return findTopLevelTypes(code).length === 0;
+  const types = findTopLevelTypes(code);
+  if (types.length === 0) return true;
+  let rest = maskJava(code);
+  for (const t of [...types].reverse()) {
+    if (t.close === -1) return false;
+    // Quitamos la declaración completa, con sus modificadores y anotaciones delante.
+    const start = Math.max(rest.lastIndexOf(';', t.start), rest.lastIndexOf('}', t.start)) + 1;
+    rest = rest.slice(0, start) + rest.slice(t.close + 1);
+  }
+  rest = rest.replace(/^\s*(?:package|import)\s+[\w.*\s]+;/gm, '');
+  return rest.replace(/@\w+(?:\([^)]*\))?/g, '').trim().length > 0;
 }
 
 const javaString = (s: string) =>
@@ -186,7 +200,7 @@ export function prepareProgram(code: string, tests: TestCase[] = []): PreparedPr
   let lineOffset = 0;
   let wrapped = false;
 
-  if (types.length === 0) {
+  if (isFragment(normalized)) {
     // Fragmento: subimos los import a la primera línea y metemos el resto dentro de main.
     const imports: string[] = [];
     const body = normalized

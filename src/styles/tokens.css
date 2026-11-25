@@ -31,7 +31,7 @@
   --grid: #e1e8f3;
   --ink: #18213a;
   --ink-2: #4b5673;
-  --ink-3: #6c7690;
+  --ink-3: #5a6480;
   --line: #d8dfeb;
   --line-strong: #b9c4d8;
   --blue: #2446c4;
@@ -46,7 +46,7 @@
   --marker-ink: #18213a;
 
   --code-bg: #f4f6fb;
-  --code-gutter: #9aa3b8;
+  --code-gutter: #7b849b;
   --code-active-line: #e9eef8;
   --code-selection: #cfdaf7;
   --code-bracket: #dfe6f6;
@@ -61,7 +61,7 @@
   --astro-code-token-keyword: #2446c4;
   --astro-code-token-string: #137a45;
   --astro-code-token-constant: #a6461a;
-  --astro-code-token-comment: #6e7891;
+  --astro-code-token-comment: #5f6984;
   --astro-code-token-function: #7c2fa8;
   --astro-code-token-parameter: #0f6c7d;
   --astro-code-token-punctuation: #4b5673;
@@ -99,7 +99,7 @@
   --marker-ink: #1a2321;
 
   --code-bg: #151d1b;
-  --code-gutter: #61716c;
+  --code-gutter: #7d8c86;
   --code-active-line: #1d2725;
   --code-selection: #2f4560;
   --code-bracket: #2b3a37;
