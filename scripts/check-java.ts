@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { parse } from 'yaml';
 import { maskJava, parseTestOutput, prepareProgram } from '../src/lib/runner/prepare.ts';
+import { PLAYGROUND_EXAMPLES } from '../src/data/playground-examples.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const LESSONS = join(ROOT, 'src/content/lecciones');
@@ -151,6 +152,16 @@ for (const file of walk(LESSONS).sort()) {
     }
   }
   console.log(`  ${n} ejemplos y ${(data.exercises ?? []).length} retos revisados`);
+}
+
+if (!filter || 'playground'.includes(filter)) {
+  console.log('\nplayground');
+  for (const ex of PLAYGROUND_EXAMPLES) {
+    checks++;
+    const r = runJava(ex.code, ex.stdin ?? '');
+    if (!r.compiled || r.code !== 0) fail(`ejemplo «${ex.id}»`, r.compileOutput || r.stderr);
+  }
+  console.log(`  ${PLAYGROUND_EXAMPLES.length} ejemplos revisados`);
 }
 
 console.log(`\n${checks} comprobaciones, ${failures} fallos.`);

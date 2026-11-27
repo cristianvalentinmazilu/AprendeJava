@@ -1,31 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import { icon } from '../lib/icons';
+import { PLAYGROUND_EXAMPLES } from '../data/playground-examples';
 
-const starter = `import java.util.Scanner;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        String nombre = sc.nextLine();
-        System.out.println("¡Hola, " + nombre + "! Este es tu playground de Java.");
-
-        for (int i = 1; i <= 3; i++) {
-            System.out.println("Vuelta " + i);
-        }
-    }
-}`;
+const examples = PLAYGROUND_EXAMPLES;
+const starter = examples[0].code;
 ---
 
 <Base title="Playground de Java" description="Escribe y ejecuta código Java en el navegador, sin instalar nada." currentPath="playground">
   <div class="page">
-    <div class="pg" data-starter={starter}>
+    <div class="pg" data-examples={JSON.stringify(examples)}>
       <header class="pg-head">
         <div>
           <h1 class="lesson-title">Playground de Java</h1>
           <p class="lesson-lead">Escribe lo que quieras y ejecútalo. Tu código se guarda en este navegador.</p>
         </div>
       </header>
+
+      <div class="pg-tools">
+        <label for="pg-example">Ejemplo</label>
+        <select id="pg-example" data-pg="example">
+          <option value="">Tu código</option>
+          {examples.map((e) => <option value={e.id}>{e.title}</option>)}
+        </select>
+      </div>
 
       <div class="code-block">
         <div class="code-bar">
@@ -35,14 +33,14 @@ public class Main {
               <Fragment set:html={icon('flag')} /><span>Copiar enlace</span>
             </button>
             <button class="btn btn-ghost btn-small" type="button" data-pg="reset">
-              <Fragment set:html={icon('reset')} /><span>Restaurar ejemplo</span>
+              <Fragment set:html={icon('reset')} /><span>Empezar de cero</span>
             </button>
           </div>
         </div>
         <div class="pg-editor"><pre class="ex-editor-fallback">{starter}</pre></div>
         <div class="ex-stdin">
           <label for="pg-stdin">Entrada del programa (lo que leerá el Scanner, una línea por dato)</label>
-          <textarea id="pg-stdin" rows="2" spellcheck="false">Ada</textarea>
+          <textarea id="pg-stdin" rows="2" spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -77,7 +75,9 @@ public class Main {
 
   const KEY = 'aprende-java:codigo:playground';
   const root = document.querySelector<HTMLElement>('.pg')!;
-  const starter = root.dataset.starter!;
+  const examples = JSON.parse(root.dataset.examples!) as { id: string; title: string; code: string; stdin?: string }[];
+  const starter = examples[0].code;
+  const select = root.querySelector<HTMLSelectElement>('[data-pg="example"]')!;
   const box = root.querySelector<HTMLElement>('.pg-editor')!;
   const stdin = root.querySelector<HTMLTextAreaElement>('#pg-stdin')!;
   const out = root.querySelector<HTMLElement>('.pg-out')!;
@@ -107,13 +107,21 @@ public class Main {
 
   let timer: number | undefined;
   box.innerHTML = '';
+  const shared = fromHash();
+  const initial = shared ?? saved ?? starter;
+  if (!shared && !saved) {
+    select.value = examples[0].id;
+    stdin.value = examples[0].stdin ?? '';
+  }
   const editor = createEditor(box, {
-    doc: fromHash() ?? saved ?? starter,
+    doc: initial,
     label: 'Editor del playground',
     onRun: run,
     onChange(code) {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
+        saved = code;
+        if (!examples.some((e) => e.code === code)) select.value = '';
         try {
           localStorage.setItem(KEY, code);
         } catch {
@@ -152,9 +160,23 @@ public class Main {
   runBtn.addEventListener('click', run);
 
   root.querySelector('[data-pg="reset"]')?.addEventListener('click', () => {
-    editor.setValue(starter);
-    stdin.value = 'Ada';
-    status.textContent = 'Ejemplo restaurado.';
+    editor.setValue('public class Main {\n    public static void main(String[] args) {\n        \n    }\n}');
+    stdin.value = '';
+    select.value = '';
+    status.textContent = 'Editor vacío: escribe tu propio programa.';
+    editor.focus();
+  });
+
+  select.addEventListener('change', () => {
+    const ex = examples.find((e) => e.id === select.value);
+    if (!ex) {
+      if (saved) editor.setValue(saved);
+      return;
+    }
+    editor.setValue(ex.code);
+    stdin.value = ex.stdin ?? '';
+    out.hidden = true;
+    status.textContent = `Ejemplo cargado: ${ex.title}.`;
   });
 
   root.querySelector('[data-pg="share"]')?.addEventListener('click', async () => {
@@ -176,6 +198,25 @@ public class Main {
   .pg {
     max-width: 960px;
     margin: 0 auto;
+  }
+  .pg-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .pg-tools select {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    font-weight: 600;
+    min-width: 0;
+    max-width: 100%;
   }
   .pg-head {
     margin-bottom: 24px;
