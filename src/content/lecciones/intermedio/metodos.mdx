@@ -220,6 +220,25 @@ exercises:
       - 'El de tres puede hacer: el mayor entre (el mayor de `a` y `b`) y `c`. Es decir, `mayor(mayor(a, b), c)`.'
 ---
 
+<Explicacion
+  codigo={`public class Main {
+    static int doble(int n) {
+        return n * 2;
+    }
+
+    public static void main(String[] args) {
+        int r = doble(21);
+        System.out.println(r);
+    }
+}`}
+  pasos={[
+    { resaltar: [2], etiqueta: 'recibe un int', nota: 'Un método es un bloque de código con nombre. `doble` recibe un número en el parámetro `n`.' },
+    { resaltar: [3], etiqueta: 'devuelve el resultado', nota: '`return` devuelve el resultado a quien llamó al método.' },
+    { resaltar: [7], etiqueta: 'aquí se le llama', nota: 'Desde `main` lo llamas con un valor: el 21 entra como `n`.' },
+    { resaltar: [8], salida: '42', nota: 'El resultado se guarda en `r` y se muestra. Lo escribes una vez y lo usas cuantas veces quieras.' },
+  ]}
+/>
+
 ## Por qué necesitas métodos
 
 Ya llevas usando un método desde la primera lección: `main`. Un **método** es un bloque de código con nombre que puedes ejecutar cuando quieras, las veces que quieras. Sirven para:

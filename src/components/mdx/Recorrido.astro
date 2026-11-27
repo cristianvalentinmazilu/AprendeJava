@@ -2,6 +2,7 @@
 // Ejecución paso a paso: resalta la línea, muestra las variables y la salida, y Moka lo explica.
 import { Code } from 'astro:components';
 import Moka from '../Moka.astro';
+import { fixMdxIndent } from '../../lib/mdx-code';
 import Icon from '../Icon.astro';
 
 interface Paso {
@@ -21,7 +22,7 @@ const { codigo, pasos, titulo } = Astro.props;
 <figure class="diagram recorrido" data-steps={JSON.stringify(pasos)}>
   <div class="rc-grid">
     <div class="rc-code">
-      <Code code={codigo.trim()} lang="java" theme="css-variables" />
+      <Code code={fixMdxIndent(codigo)} lang="java" theme="css-variables" />
     </div>
     <div class="rc-side">
       <p class="rc-label">Variables</p>

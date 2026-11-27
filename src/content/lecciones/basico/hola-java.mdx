@@ -1,0 +1,232 @@
+---
+title: 'Hola, Java: tu primer programa'
+description: Qué es Java, cómo se instala, tu primer programa y cómo pasa tu código de texto a algo que el ordenador ejecuta.
+order: 0
+minutes: 4
+exercises:
+  - id: hola-mundo
+    title: Hola, mundo
+    prompt: |
+      Escribe tu primer programa: haz que muestre exactamente `¡Hola, mundo!`.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              // Escribe aquí tu instrucción
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              System.out.println("¡Hola, mundo!");
+          }
+      }
+    expectedOutput: ¡Hola, mundo!
+    hints:
+      - 'La instrucción es `System.out.println("…");`, dentro de las llaves de `main`.'
+      - Copia el texto tal cual, con los signos de exclamación y la coma.
+  - id: en-una-linea
+    title: Sin saltar de línea
+    prompt: |
+      Usa **dos** `System.out.print` y **un** `System.out.println` para que salga todo en una sola línea:
+
+      ```text
+      Java nació en 1995.
+      ```
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              System.out.print("Java ");
+              System.out.print("nació en ");
+              System.out.println("1995.");
+          }
+      }
+    expectedOutput: Java nació en 1995.
+    mustContain:
+      - pattern: 'System\.out\.print\s*\('
+        regex: true
+        message: Usa `System.out.print` (sin `ln`) para no saltar de línea.
+    hints:
+      - '`print` escribe y se queda en la misma línea; `println` escribe y salta.'
+      - Ojo con los espacios al final de cada trozo de texto.
+  - id: printf
+    title: Con formato
+    prompt: |
+      `Math.PI` vale 3.141592653589793. Muéstralo con **dos decimales** usando `System.out.printf`:
+
+      ```text
+      Pi vale 3,14
+      ```
+
+      En `printf`, `%.2f` es un número con dos decimales y `%n` es un salto de línea.
+    starter: |
+      import java.util.Locale;
+
+      public class Main {
+          public static void main(String[] args) {
+              // Usamos la configuración española para que el decimal salga con coma
+              Locale.setDefault(Locale.forLanguageTag("es-ES"));
+
+          }
+      }
+    solution: |
+      import java.util.Locale;
+
+      public class Main {
+          public static void main(String[] args) {
+              // Usamos la configuración española para que el decimal salga con coma
+              Locale.setDefault(Locale.forLanguageTag("es-ES"));
+              System.out.printf("Pi vale %.2f%n", Math.PI);
+          }
+      }
+    expectedOutput: Pi vale 3,14
+    mustContain:
+      - printf
+    hints:
+      - 'La forma es `System.out.printf("texto con huecos", valores);`.'
+      - 'El hueco para un decimal con dos cifras es `%.2f`, y `%n` salta de línea: `"Pi vale %.2f%n"`.'
+---
+
+<Explicacion
+  codigo={`public class Main {
+    public static void main(String[] args) {
+        System.out.println("¡Hola, mundo!");
+    }
+}`}
+  pasos={[
+    { resaltar: [2], etiqueta: 'aquí empieza todo', nota: 'Este es tu primer programa. Todo empieza en el método `main`, que vive dentro de la clase `Main`.' },
+    { resaltar: [3], etiqueta: 'muestra un texto', nota: '`System.out.println` escribe lo que hay entre comillas y salta de línea. Cada instrucción acaba en `;`.' },
+    { resaltar: [1, 5], comando: 'javac Main.java', salida: '(se crea el fichero Main.class)', nota: 'Java es compilado: `javac` revisa tu código y lo traduce a bytecode, que se guarda en `Main.class`.', animo: 'pensando' },
+    { comando: 'java Main', salida: '¡Hola, mundo!', nota: '`java` arranca la máquina virtual de Java, que ejecuta ese bytecode. ¡Tu programa ya saluda!' },
+  ]}
+/>
+
+**Java** es uno de los lenguajes más usados del mundo. Nació en 1995 con una promesa que lo hizo famoso: *escríbelo una vez y ejecútalo en cualquier sitio*. El mismo programa funciona en Windows, macOS o Linux sin tocar una línea.
+
+Hoy está en las aplicaciones de Android, en los servidores de bancos, tiendas online y administraciones, en el Minecraft original y en muchísimas empresas. Por eso es también el lenguaje con el que se aprende a programar en tantos institutos y ciclos formativos.
+
+## Por qué Java
+
+- **Funciona en todas partes**: no se ejecuta directamente en tu procesador, sino en la **máquina virtual de Java** (JVM), que existe para cada sistema.
+- **Es estricto, y eso ayuda**: cada variable tiene un tipo y el compilador revisa el código antes de ejecutarlo, así que muchos errores salen antes de que el programa llegue a nadie.
+- **Tiene de todo**: una biblioteca enorme incluida (textos, fechas, ficheros, listas…) y una comunidad gigantesca.
+
+<Nota title="Duke y Moka">
+La mascota oficial de Java se llama Duke. En este curso te acompaña Moka, la taza de café: Java es el nombre de una isla de Indonesia famosa por su café, y de ahí viene el logo de la taza.
+</Nota>
+
+## Instalar Java
+
+Para este curso **no necesitas instalar nada**: cada lección tiene un editor que compila y ejecuta tu código. Cuando quieras programar en tu ordenador, instala un **JDK** (el kit de desarrollo de Java) de la versión 17 o superior. Una opción gratuita y muy usada es Eclipse Temurin, en adoptium.net. Después comprueba que funciona:
+
+```bash title="Terminal"
+java -version
+javac -version
+```
+
+`javac` es el **compilador** y `java` es el que **ejecuta** tus programas. Para escribir código, IntelliJ IDEA Community y Visual Studio Code son dos editores gratuitos muy populares.
+
+## Tu primer programa
+
+Este es el clásico «Hola, mundo» en Java. Pulsa **Ejecutar** para compilarlo y ver el resultado:
+
+```java run title="Main.java"
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("¡Hola, mundo!");
+    }
+}
+```
+
+Es corto, pero ya tiene todas las piezas que verás en cualquier programa:
+
+<CodigoAnotado
+  lineas={[
+    { c: 'public class Main {', n: 'la clase: el contenedor del programa' },
+    { c: '    public static void main(String[] args) {', n: 'main: aquí empieza la ejecución' },
+    { c: '        System.out.println("¡Hola, mundo!");', n: 'una instrucción: acaba en ;' },
+    { c: '    }', n: 'cierra main' },
+    { c: '}', n: 'cierra la clase' },
+  ]}
+/>
+
+- Todo programa vive dentro de una **clase**. El fichero se llama igual que la clase pública: `Main.java`.
+- **`main`** es el método por el que empieza todo. Su cabecera siempre es la misma; de momento no hace falta entender `public static void`: lo verás en el bloque 2.
+- Las **llaves** `{ }` marcan dónde empieza y acaba cada bloque. Cada `{` tiene su `}`.
+- Cada **instrucción** termina en punto y coma `;`.
+
+<Truco title="Estilo">
+En Java se indenta con 4 espacios y las llaves se abren al final de la línea. No es obligatorio, pero es la costumbre y hace el código mucho más fácil de leer.
+</Truco>
+
+## Compilar y ejecutar
+
+Java es un lenguaje **compilado**, pero con un paso intermedio: el compilador no genera un programa para tu procesador, sino **bytecode**, que luego ejecuta la máquina virtual.
+
+<Cadena
+  etapas={[
+    { tipo: 'Código fuente', nombre: 'Main.java', detalle: 'lo que escribes', flecha: 'javac' },
+    { tipo: 'Bytecode', nombre: 'Main.class', detalle: 'igual en todos los sistemas', flecha: 'java' },
+    { tipo: 'Máquina virtual', nombre: 'JVM', detalle: 'lo ejecuta en tu ordenador', flecha: 'muestra' },
+    { tipo: 'Salida', nombre: '¡Hola, mundo!' },
+  ]}
+  titulo="Del texto que escribes a un programa que funciona."
+/>
+
+En tu ordenador lo harías así, desde la carpeta donde está `Main.java`:
+
+```bash title="Terminal"
+javac Main.java
+java Main
+```
+
+Si el código tiene un error, `javac` no genera nada y te dice en qué línea está el problema. Aquí, cuando eso pase, Moka te lo explicará en castellano.
+
+## Mostrar texto: println, print y printf
+
+`println` escribe y salta de línea; `print` escribe y **no** salta:
+
+```java run
+System.out.print("Hola, ");
+System.out.print("mundo");
+System.out.println("!");
+System.out.println("Esta va en otra línea");
+```
+
+Con `printf` puedes dar formato: cada `%` marca un hueco que se rellena con los valores que pones después. `%d` es un número entero, `%.2f` un decimal con dos cifras, `%s` un texto y `%n` un salto de línea:
+
+```java run
+String producto = "café";
+int unidades = 3;
+double precio = 1.5;
+System.out.printf("%d %s cuestan %.2f euros%n", unidades, producto, unidades * precio);
+```
+
+<Nota>
+Para no repetir siempre lo mismo, muchos ejemplos del curso muestran solo las líneas de dentro de `main`. El botón **Ejecutar** las mete por ti dentro de una clase.
+</Nota>
+
+## Comentarios
+
+El compilador ignora los **comentarios**. Úsalos para explicar el *porqué* de tu código, no lo que ya se lee en él:
+
+```java run
+// Comentario de una línea
+System.out.println("Hola"); // también al final de una línea
+
+/* Comentario
+   de varias líneas */
+System.out.println("Adiós");
+```
+
+Más adelante verás los comentarios de documentación (`/** … */`), con los que se genera la documentación de un proyecto.
+
+<Truco title="Consejo">
+Lee siempre los errores del compilador hasta el final: indican el fichero, la línea y, con el símbolo `^`, el punto exacto del problema. En los retos los verás a menudo, y son tu mejor profesor.
+</Truco>

@@ -1,0 +1,101 @@
+---
+// Proceso por etapas (p. ej. código fuente → compilador → bytecode → JVM), con flechas etiquetadas.
+interface Etapa {
+  tipo: string;
+  nombre: string;
+  detalle?: string;
+  /** Texto de la flecha que sale de esta etapa hacia la siguiente. */
+  flecha?: string;
+}
+interface Props {
+  etapas: Etapa[];
+  titulo?: string;
+}
+const { etapas, titulo } = Astro.props;
+---
+
+<figure class="diagram cadena grid-paper">
+  <ol class="cd-list">
+    {
+      etapas.map((e, i) => (
+        <>
+          <li class="cd-step">
+            <span class="cd-type">{e.tipo}</span>
+            <code class="cd-name">{e.nombre}</code>
+            {e.detalle && <span class="cd-detail">{e.detalle}</span>}
+          </li>
+          {i < etapas.length - 1 && (
+            <li class="cd-arrow" aria-hidden="true">
+              {e.flecha && <span class="anno">{e.flecha}</span>}
+              <span class="cd-glyph">→</span>
+            </li>
+          )}
+        </>
+      ))
+    }
+  </ol>
+  {titulo && <figcaption>{titulo}</figcaption>}
+</figure>
+
+<style>
+  .cd-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .cd-step {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    min-width: 120px;
+    padding: 10px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--line-strong);
+    text-align: center;
+  }
+  .cd-type {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--ink-3);
+  }
+  .cd-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .cd-detail {
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    max-width: 16ch;
+  }
+  .cd-arrow {
+    display: grid;
+    justify-items: center;
+    color: var(--ink-2);
+  }
+  .cd-arrow .anno {
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--red);
+  }
+  .cd-glyph {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  @media (max-width: 640px) {
+    .cd-list {
+      flex-direction: column;
+    }
+    .cd-glyph {
+      transform: rotate(90deg);
+    }
+  }
+</style>

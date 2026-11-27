@@ -216,6 +216,19 @@ exercises:
       - 'En cuanto lo encuentres, `return i;`. El `return -1;` va después del bucle.'
 ---
 
+<Explicacion
+  codigo={`int[] notas = {7, 9, 5};
+System.out.println(notas[0]);
+notas[2] = 10;
+System.out.println(notas.length);`}
+  pasos={[
+    { visibles: 1, resaltar: [1], etiqueta: 'tres valores, una variable', nota: 'Un array guarda varios valores del mismo tipo en una sola variable.' },
+    { visibles: 2, resaltar: [2], etiqueta: 'la posición 0 es la primera', salida: '7', nota: 'Cada valor tiene un índice, y se empieza a contar en 0.', animo: 'pensando' },
+    { visibles: 3, resaltar: [3], etiqueta: 'cambia el 5 por un 10', salida: '7', nota: 'Puedes cambiar cualquier posición asignándole un valor nuevo.' },
+    { visibles: 4, resaltar: [4], salida: '7\n3', nota: '`length` dice cuántos elementos tiene: 3. Las posiciones válidas van de 0 a 2.' },
+  ]}
+/>
+
 ## Un array: muchas cajas en fila
 
 Imagina que quieres guardar las notas de 30 alumnos. Crear 30 variables (`nota1`, `nota2`…) sería una locura. Un **array** es una sola variable que guarda **varios valores del mismo tipo**, uno detrás de otro:

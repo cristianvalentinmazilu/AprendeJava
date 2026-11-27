@@ -1,0 +1,343 @@
+---
+// Explicación animada al principio de cada lección: el código aparece por partes, se resaltan
+// líneas con una anotación, la terminal muestra la salida y Moka lo cuenta. Avanza sola
+// (salvo con «reducir movimiento»), se puede pausar y saltar a cualquier paso.
+import { Code } from 'astro:components';
+import Icon from '../Icon.astro';
+import Moka from '../Moka.astro';
+import { fixMdxIndent } from '../../lib/mdx-code';
+
+interface Paso {
+  /** Moka lo dice en este paso (admite `código`). */
+  nota: string;
+  /** Cuántas líneas del código se ven (por defecto, todas). */
+  visibles?: number;
+  /** Líneas resaltadas (empiezan en 1). */
+  resaltar?: number[];
+  /** Anotación tipo comentario junto a la primera línea resaltada. */
+  etiqueta?: string;
+  /** Texto de la terminal en este paso. */
+  salida?: string;
+  /** Comando de la terminal (por defecto, compilar y ejecutar). */
+  comando?: string;
+  animo?: 'normal' | 'feliz' | 'pensando' | 'preocupada';
+}
+interface Props {
+  codigo: string;
+  pasos: Paso[];
+  fichero?: string;
+}
+const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
+---
+
+<figure class="diagram explica" data-steps={JSON.stringify(pasos)}>
+  <div class="ex-stage">
+    <div class="ex-code">
+      <span class="ex-file">{fichero}</span>
+      <Code code={fixMdxIndent(codigo)} lang="java" theme="css-variables" />
+    </div>
+    <div class="ex-term" aria-label="Terminal">
+      <p class="ex-cmd"></p>
+      <pre class="ex-out"></pre>
+    </div>
+  </div>
+  <div class="moka-row ex-talk">
+    <Moka mood="normal" />
+    <div class="moka-bubble" data-mood="normal">
+      <p class="ex-note" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="ex-controls">
+    <button class="icon-btn" type="button" data-ex="prev" aria-label="Paso anterior"><Icon name="arrowLeft" /></button>
+    <button class="icon-btn ex-play" type="button" data-ex="play" aria-label="Pausar">
+      <span class="ex-i-pause" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"></path></svg></span>
+      <span class="ex-i-play" aria-hidden="true"><Icon name="play" /></span>
+    </button>
+    <button class="icon-btn" type="button" data-ex="next" aria-label="Paso siguiente"><Icon name="arrowRight" /></button>
+    <div class="ex-segs">
+      {pasos.map((_, i) => <button type="button" class="ex-seg" data-go={i} aria-label={`Ir al paso ${i + 1} de ${pasos.length}`}><span></span></button>)}
+    </div>
+    <span class="ex-count" aria-live="polite"></span>
+  </div>
+</figure>
+
+<script>
+  interface Paso {
+    nota: string;
+    visibles?: number;
+    resaltar?: number[];
+    etiqueta?: string;
+    salida?: string;
+    comando?: string;
+    animo?: string;
+  }
+  const STEP_MS = 5200;
+  const md = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.explica').forEach((root) => {
+    const steps = JSON.parse(root.dataset.steps || '[]') as Paso[];
+    const lines = [...root.querySelectorAll<HTMLElement>('.ex-code .line')];
+    const note = root.querySelector<HTMLElement>('.ex-note')!;
+    const cmd = root.querySelector<HTMLElement>('.ex-cmd')!;
+    const out = root.querySelector<HTMLElement>('.ex-out')!;
+    const count = root.querySelector<HTMLElement>('.ex-count')!;
+    const segs = [...root.querySelectorAll<HTMLButtonElement>('.ex-seg')];
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-ex="play"]')!;
+    const moka = root.querySelector<SVGElement>('.moka');
+    const bubble = root.querySelector<HTMLElement>('.moka-bubble');
+    let i = 0;
+    let playing = !reduce;
+    let visible = false;
+    let timer: number | undefined;
+
+    function render() {
+      const s = steps[i];
+      const shown = s.visibles ?? lines.length;
+      root.querySelectorAll('.ex-anno').forEach((a) => a.remove());
+      lines.forEach((l, n) => {
+        l.classList.toggle('ex-hidden', n >= shown);
+        l.classList.toggle('ex-hl', Boolean(s.resaltar?.includes(n + 1)));
+      });
+      if (s.etiqueta && s.resaltar?.length) {
+        const a = document.createElement('span');
+        a.className = 'ex-anno anno';
+        a.textContent = `// ${s.etiqueta}`;
+        lines[s.resaltar[0] - 1]?.appendChild(a);
+      }
+      cmd.textContent = s.salida !== undefined || s.comando ? `$ ${s.comando ?? 'javac Main.java && java Main'}` : '$ _';
+      out.textContent = s.salida ?? '';
+      note.innerHTML = md(s.nota);
+      const mood = s.animo ?? (i === steps.length - 1 ? 'feliz' : 'normal');
+      moka?.setAttribute('data-mood', mood);
+      bubble?.setAttribute('data-mood', mood);
+      count.textContent = `${i + 1}/${steps.length}`;
+      segs.forEach((g, n) => {
+        g.dataset.state = n < i ? 'done' : n === i ? 'current' : '';
+        g.setAttribute('aria-current', n === i ? 'step' : 'false');
+      });
+      root.dataset.playing = String(playing && visible);
+      schedule();
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      root.style.setProperty('--ex-ms', `${STEP_MS}ms`);
+      if (!playing || !visible) return;
+      timer = window.setTimeout(() => {
+        if (i < steps.length - 1) {
+          i++;
+          render();
+        } else {
+          playing = false;
+          syncPlay();
+        }
+      }, STEP_MS);
+    }
+
+    function syncPlay() {
+      playBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
+      root.dataset.playing = String(playing && visible);
+      schedule();
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (!playing && i === steps.length - 1) i = 0;
+      playing = !playing;
+      render();
+      syncPlay();
+    });
+    root.querySelector('[data-ex="prev"]')?.addEventListener('click', () => {
+      i = Math.max(0, i - 1);
+      playing = false;
+      render();
+      syncPlay();
+    });
+    root.querySelector('[data-ex="next"]')?.addEventListener('click', () => {
+      i = Math.min(steps.length - 1, i + 1);
+      playing = false;
+      render();
+      syncPlay();
+    });
+    segs.forEach((g) =>
+      g.addEventListener('click', () => {
+        i = Number(g.dataset.go);
+        playing = false;
+        render();
+        syncPlay();
+      }),
+    );
+
+    // Solo avanza mientras se ve en pantalla.
+    new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        syncPlay();
+      },
+      { threshold: 0.4 },
+    ).observe(root);
+
+    render();
+    syncPlay();
+  });
+</script>
+
+<style>
+  .explica {
+    padding: 0;
+    overflow: hidden;
+    margin-top: 0;
+  }
+  .ex-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    background: var(--code-bg);
+  }
+  .ex-code {
+    position: relative;
+    padding-top: 28px;
+  }
+  .ex-file {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+  .ex-code :global(pre) {
+    border: 0;
+    border-radius: 0;
+    padding: 6px 0 14px;
+    background: transparent !important;
+  }
+  .ex-code :global(.line) {
+    display: inline-block;
+    min-width: 100%;
+    padding: 0 16px;
+    transition:
+      opacity 0.35s ease,
+      background-color 0.25s ease;
+  }
+  .ex-code :global(.line.ex-hidden) {
+    opacity: 0;
+  }
+  .ex-code :global(.line.ex-hl) {
+    background: color-mix(in srgb, var(--marker) 35%, transparent);
+    box-shadow: inset 3px 0 0 var(--red);
+  }
+  .ex-code :global(.ex-anno) {
+    display: block;
+    font-size: 0.8em;
+    white-space: normal;
+  }
+  .ex-term {
+    margin: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-m);
+    background: var(--console-bg);
+    color: var(--console-ink);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    min-height: 90px;
+  }
+  .ex-cmd {
+    margin: 0 0 6px;
+    color: var(--console-dim);
+  }
+  .ex-out {
+    margin: 0;
+    white-space: pre-wrap;
+    font-family: inherit;
+  }
+  .ex-talk {
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    min-height: 92px;
+  }
+  .ex-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .ex-play .ex-i-play,
+  .explica[data-playing='true'] .ex-play .ex-i-pause {
+    display: inline-flex;
+  }
+  .ex-play .ex-i-pause,
+  .explica[data-playing='true'] .ex-play .ex-i-play {
+    display: none;
+  }
+  .ex-play {
+    background: var(--red);
+    color: var(--surface);
+  }
+  .ex-play:hover {
+    background: var(--red);
+    color: var(--surface);
+    opacity: 0.9;
+  }
+  .ex-segs {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+    margin: 0 8px;
+  }
+  .ex-seg {
+    flex: 1;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    align-items: center;
+  }
+  .ex-seg span {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+    position: relative;
+  }
+  .ex-seg[data-state='done'] span {
+    background: var(--red);
+  }
+  .ex-seg[data-state='current'] span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    transform-origin: left;
+    transform: scaleX(1);
+  }
+  .explica[data-playing='true'] .ex-seg[data-state='current'] span::after {
+    animation: ex-fill var(--ex-ms, 5s) linear both;
+  }
+  @keyframes ex-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .ex-count {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-2);
+    min-width: 2.6em;
+    text-align: right;
+  }
+  @media (max-width: 720px) {
+    .ex-stage {
+      grid-template-columns: 1fr;
+    }
+    .ex-term {
+      margin-top: 0;
+      min-height: 64px;
+    }
+  }
+</style>

@@ -1,38 +1,9 @@
 ---
 title: Variables y tipos
-description: Tu primer programa en Java y cómo guardar datos en variables de tipo int, double, boolean, char y String.
+description: Guarda datos en variables de tipo int, double, boolean, char y String, cambia su valor y conviértelos entre tipos.
 order: 1
 minutes: 5
 exercises:
-  - id: hola-java
-    title: Tu primer programa
-    prompt: |
-      Escribe un programa que muestre estas dos líneas, exactamente así:
-
-      ```text
-      ¡Hola, Java!
-      Estoy aprendiendo a programar
-      ```
-    starter: |
-      public class Main {
-          public static void main(String[] args) {
-              // Escribe aquí tus instrucciones
-
-          }
-      }
-    solution: |
-      public class Main {
-          public static void main(String[] args) {
-              System.out.println("¡Hola, Java!");
-              System.out.println("Estoy aprendiendo a programar");
-          }
-      }
-    expectedOutput: |
-      ¡Hola, Java!
-      Estoy aprendiendo a programar
-    hints:
-      - Cada línea es un `System.out.println("…");` distinto.
-      - El texto va entre comillas dobles y la instrucción termina en `;`.
   - id: ficha
     title: Una ficha con variables
     prompt: |
@@ -133,46 +104,19 @@ exercises:
       - '`horas * MINUTOS_POR_HORA` da los minutos. Guárdalo en otra variable o ponlo directamente en el `println`.'
 ---
 
-## Tu primer programa
-
-Todo programa en Java vive dentro de una **clase**, y empieza a ejecutarse en un método especial llamado **`main`**. Este es el programa más pequeño que muestra algo por pantalla:
-
-```java run title="Main.java"
-public class Main {
-    public static void main(String[] args) {
-        System.out.println("¡Hola, Java!");
-    }
-}
-```
-
-Pulsa **Ejecutar**: el código se compila y se ejecuta de verdad. Ahora fíjate en sus partes:
-
-<CodigoAnotado
-  lineas={[
-    { c: 'public class Main {', n: 'la clase: el contenedor del programa' },
-    { c: '    public static void main(String[] args) {', n: 'main: aquí empieza la ejecución' },
-    { c: '        System.out.println("¡Hola, Java!");', n: 'una instrucción: acaba en ;' },
-    { c: '    }', n: 'cierra main' },
-    { c: '}', n: 'cierra la clase' },
+<Explicacion
+  codigo={`int edad = 25;
+double precio = 4.5;
+String nombre = "Lucía";
+edad = 26;
+System.out.println(nombre + " tiene " + edad);`}
+  pasos={[
+    { visibles: 1, resaltar: [1], etiqueta: 'tipo, nombre y valor', nota: 'Una variable es una caja con nombre. `int` dice qué cabe dentro: números enteros.' },
+    { visibles: 3, resaltar: [2, 3], etiqueta: 'cada una con su tipo', nota: '`double` guarda decimales y `String` guarda texto, siempre entre comillas dobles.' },
+    { visibles: 4, resaltar: [4], etiqueta: 'sin repetir el tipo', nota: 'Para cambiar el valor se escribe solo el nombre. Ahora `edad` vale 26.' },
+    { visibles: 5, resaltar: [5], salida: 'Lucía tiene 26', nota: 'Con `+` juntas texto y variables. ¡Ya sabes guardar datos y usarlos!' },
   ]}
 />
-
-De momento no hace falta entender `public static void`: lo verás en el bloque 2. Quédate con tres ideas:
-
-- Las **llaves** `{ }` marcan dónde empieza y acaba cada bloque. Cada `{` tiene su `}`.
-- Cada **instrucción** termina en punto y coma `;`.
-- `System.out.println(…)` muestra lo que pongas entre paréntesis y salta de línea. Su hermano `System.out.print(…)` no salta.
-
-```java run
-System.out.print("Hola, ");
-System.out.print("mundo");
-System.out.println("!");
-System.out.println("Esta va en otra línea");
-```
-
-<Nota>
-Para no repetir siempre lo mismo, muchos ejemplos muestran solo las líneas de dentro de `main`. El botón **Ejecutar** las mete por ti dentro de una clase.
-</Nota>
 
 ## Variables: cajas con nombre
 

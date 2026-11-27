@@ -170,6 +170,20 @@ exercises:
       - '`edad >= 16 || conAdulto` es `true` si se cumple cualquiera de las dos partes.'
 ---
 
+<Explicacion
+  codigo={`int total = 17;
+int cajas = total / 5;
+int sobran = total % 5;
+boolean par = total % 2 == 0;
+System.out.println(cajas + " cajas, sobran " + sobran);`}
+  pasos={[
+    { visibles: 2, resaltar: [2], etiqueta: 'entre enteros, sin decimales', nota: '17 / 5 da 3, no 3.4: al dividir dos `int`, Java corta los decimales.', animo: 'pensando' },
+    { visibles: 3, resaltar: [3], etiqueta: 'el resto de la división', nota: '`%` da el resto: 17 = 5 × 3 + 2, así que sobran 2.' },
+    { visibles: 4, resaltar: [4], etiqueta: 'compara: true o false', nota: '`==` compara y da un `boolean`. 17 % 2 es 1, así que `par` vale `false`.' },
+    { visibles: 5, resaltar: [5], salida: '3 cajas, sobran 2', nota: 'Con cuatro operadores ya has repartido 17 cosas en cajas de 5.' },
+  ]}
+/>
+
 ## Operadores aritméticos
 
 Java calcula con los operadores de siempre: suma `+`, resta `-`, multiplicación `*` y división `/`. Y uno más que usarás muchísimo: el **resto** de la división, `%` (se lee «módulo»).

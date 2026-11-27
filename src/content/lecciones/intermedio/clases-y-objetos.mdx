@@ -269,6 +269,26 @@ exercises:
       - 'La raíz cuadrada es `Math.sqrt(…)`.'
 ---
 
+<Explicacion
+  codigo={`class Perro {
+    String nombre;
+    void ladrar() {
+        System.out.println(nombre + ": ¡Guau!");
+    }
+}
+
+// dentro de main:
+Perro toby = new Perro();
+toby.nombre = "Toby";
+toby.ladrar();`}
+  pasos={[
+    { visibles: 6, resaltar: [1, 2], etiqueta: 'el plano', nota: 'Una clase es un plano: dice qué datos tiene cada objeto, como su `nombre`.' },
+    { visibles: 6, resaltar: [3], etiqueta: 'lo que sabe hacer', nota: '`ladrar` es un método del objeto: usa su propio `nombre`.' },
+    { visibles: 9, resaltar: [9], etiqueta: 'new fabrica un objeto', nota: 'Con `new` fabricas un objeto a partir del plano. Puedes hacer tantos como quieras.' },
+    { resaltar: [10, 11], salida: 'Toby: ¡Guau!', nota: 'Con el punto usas sus datos y sus métodos.' },
+  ]}
+/>
+
 ## Clases y objetos
 
 Hasta ahora has usado tipos que ya traía Java: `int`, `double`, `String`… Con una **clase** creas **tus propios tipos**. Una clase es como el **plano** de algo: describe qué datos tiene y qué sabe hacer. Con ese plano puedes fabricar tantos **objetos** como quieras, y cada uno tiene sus propios datos.

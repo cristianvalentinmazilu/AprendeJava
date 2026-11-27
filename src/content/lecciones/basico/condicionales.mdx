@@ -231,6 +231,23 @@ exercises:
       - 'Una forma: es bisiesto si (es divisible entre 4 y no entre 100) o es divisible entre 400.'
 ---
 
+<Explicacion
+  codigo={`int nota = 7;
+if (nota >= 9) {
+    System.out.println("Sobresaliente");
+} else if (nota >= 5) {
+    System.out.println("Aprobado");
+} else {
+    System.out.println("Suspenso");
+}`}
+  pasos={[
+    { resaltar: [2], etiqueta: '¿7 >= 9? no', nota: 'Java mira la condición entre paréntesis. 7 no es mayor o igual que 9, así que se salta ese bloque.', animo: 'pensando' },
+    { resaltar: [4], etiqueta: '¿7 >= 5? sí', nota: 'Pasa a la siguiente condición, y esta sí se cumple.' },
+    { resaltar: [5], etiqueta: 'solo se ejecuta esto', salida: 'Aprobado', nota: 'Se ejecuta el bloque de la primera condición verdadera y nada más.' },
+    { resaltar: [6, 7], etiqueta: 'ni se mira', salida: 'Aprobado', nota: '`else` es para cuando no se cumple ninguna. Como ya entramos en una, se salta: siempre se elige un único camino.' },
+  ]}
+/>
+
 ## if: hacer algo solo si se cumple una condición
 
 Hasta ahora tus programas ejecutaban todas las líneas, una detrás de otra. Con **`if`** decides si un bloque se ejecuta o no:
