@@ -78,6 +78,7 @@ const glossary = defineCollection({
   loader: file('./src/content/glosario.yaml'),
   schema: z.object({
     term: z.string(),
+    category: z.string(),
     definition: z.string(),
     example: z.string().optional(),
     lesson: z.string().optional(),

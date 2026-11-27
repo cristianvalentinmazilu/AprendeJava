@@ -9,27 +9,49 @@ const { lessons } = await getCourse();
 const terms = (await getCollection('glossary')).sort((a, b) =>
   a.data.term.localeCompare(b.data.term, 'es', { sensitivity: 'base' }),
 );
-const letterOf = (t: string) =>
-  t
+const letterOf = (t: string) => {
+  const c = t
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/^[^A-Za-z0-9]+/, '')
     .charAt(0)
     .toUpperCase();
+  return /[A-Z]/.test(c) ? c : '#';
+};
 const groups = new Map<string, typeof terms>();
 for (const t of terms) {
   const l = letterOf(t.data.term);
   groups.set(l, [...(groups.get(l) ?? []), t]);
 }
-const letters = [...groups.keys()];
+const ALPHABET = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const letters = ALPHABET.filter((l) => groups.has(l));
+const categories = [...new Set(terms.map((t) => t.data.category))]
+  .map((c) => ({ name: c, count: terms.filter((t) => t.data.category === c).length }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
 const lessonOf = (slug?: string) => lessons.find((l) => l.slug === slug);
+const linkedLessons = new Set(terms.map((t) => t.data.lesson).filter((s) => s && lessonOf(s)));
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-');
 ---
 
-<Base title="Glosario de Java" description="Los términos de Java explicados en castellano sencillo, con ejemplos." currentPath="glosario">
+<Base title="Glosario de Java" description="Los términos de Java explicados en castellano sencillo, con ejemplos y la lección donde se ven." currentPath="glosario">
   <div class="page">
     <div class="glossary">
       <header class="lesson-head">
         <h1 class="lesson-title">Glosario de Java</h1>
-        <p class="lesson-lead">{terms.length} términos explicados en pocas palabras, con un ejemplo y la lección donde se ven a fondo.</p>
+        <p class="lesson-lead">
+          ¿Te has cruzado con una palabra rara? Aquí tienes los términos de Java explicados en una frase, de la A a la Z,
+          con un ejemplo y un enlace a la lección donde se ven a fondo.
+        </p>
+        <dl class="g-stats">
+          <div><dt>términos</dt><dd>{terms.length}</dd></div>
+          <div><dt>categorías</dt><dd>{categories.length}</dd></div>
+          <div><dt>lecciones enlazadas</dt><dd>{linkedLessons.size}</dd></div>
+        </dl>
       </header>
 
       <div class="g-tools">
@@ -37,32 +59,58 @@ const lessonOf = (slug?: string) => lessons.find((l) => l.slug === slug);
           <span class="visually-hidden">Filtrar términos</span>
           <input type="search" placeholder="Filtrar: constructor, bucle, null…" data-g-filter autocomplete="off" />
         </label>
+        <div class="g-cats" role="group" aria-label="Filtrar por categoría">
+          <button type="button" class="g-cat" aria-pressed="true" data-cat="">Todas <span>{terms.length}</span></button>
+          {
+            categories.map((c) => (
+              <button type="button" class="g-cat" aria-pressed="false" data-cat={c.name}>
+                {c.name} <span>{c.count}</span>
+              </button>
+            ))
+          }
+        </div>
         <nav class="az" aria-label="Índice alfabético">
-          {letters.map((l) => <a href={`#letra-${l}`}>{l}</a>)}
+          {
+            ALPHABET.map((l) =>
+              groups.has(l) ? (
+                <a href={`#letra-${l === '#' ? 'simbolos' : l}`}>{l}</a>
+              ) : (
+                <span aria-hidden="true">{l}</span>
+              ),
+            )
+          }
         </nav>
+        <p class="g-count" aria-live="polite"><span data-g-count>{terms.length}</span> términos</p>
       </div>
-      <p class="g-empty" data-g-empty hidden>No hay ningún término con ese texto.</p>
+      <p class="g-empty" data-g-empty hidden>No hay ningún término con ese filtro.</p>
 
       {
         letters.map((l) => (
-          <section class="g-letter" id={`letra-${l}`} aria-labelledby={`h-${l}`}>
-            <h2 id={`h-${l}`}>{l}</h2>
+          <section class="g-letter" id={`letra-${l === '#' ? 'simbolos' : l}`} aria-labelledby={`h-${l === '#' ? 'simbolos' : l}`}>
+            <h2 id={`h-${l === '#' ? 'simbolos' : l}`}>{l}</h2>
             <dl>
               {groups.get(l)!.map((t) => {
                 const lesson = lessonOf(t.data.lesson);
                 return (
-                  <div class="g-term" id={t.id} data-text={`${t.data.term} ${t.data.aka.join(' ')} ${t.data.definition}`.toLowerCase()}>
+                  <div
+                    class="g-term"
+                    id={t.id}
+                    data-cat={t.data.category}
+                    data-text={`${t.data.term} ${t.data.aka.join(' ')} ${t.data.definition} ${t.data.category}`.toLowerCase()}
+                  >
                     <dt>
                       <a href={`#${t.id}`}>{t.data.term}</a>
+                      <span class={`g-tag cat-${slugify(t.data.category)}`}>{t.data.category}</span>
                     </dt>
                     <dd>
                       <p set:html={marked.parseInline(t.data.definition)} />
                       {t.data.example && <Code code={t.data.example.replace(/\n$/, '')} lang="java" theme="css-variables" />}
                       {lesson && (
-                        <p class="g-lesson">
-                          Lo ves en <a href={url(`/${lesson.slug}/`)}>{lesson.title}</a>
-                          {!lesson.ready && ' (en preparación)'}
-                        </p>
+                        <a class="g-lesson" href={url(`/${lesson.slug}/`)}>
+                          <span class="g-lnum">L{String(lesson.index).padStart(2, '0')}</span>
+                          {lesson.title}
+                          {!lesson.ready && <span class="g-soon">en preparación</span>}
+                        </a>
                       )}
                     </dd>
                   </div>
@@ -77,28 +125,73 @@ const lessonOf = (slug?: string) => lessons.find((l) => l.slug === slug);
 </Base>
 
 <script>
-  const input = document.querySelector<HTMLInputElement>('[data-g-filter]');
-  const empty = document.querySelector<HTMLElement>('[data-g-empty]');
+  const input = document.querySelector<HTMLInputElement>('[data-g-filter]')!;
+  const empty = document.querySelector<HTMLElement>('[data-g-empty]')!;
+  const count = document.querySelector<HTMLElement>('[data-g-count]')!;
+  const cats = [...document.querySelectorAll<HTMLButtonElement>('.g-cat')];
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  input?.addEventListener('input', () => {
+  let cat = '';
+
+  function apply() {
     const q = norm(input.value.trim());
     let visible = 0;
     document.querySelectorAll<HTMLElement>('.g-term').forEach((el) => {
-      const show = !q || norm(el.dataset.text ?? '').includes(q);
+      const show = (!q || norm(el.dataset.text ?? '').includes(q)) && (!cat || el.dataset.cat === cat);
       el.hidden = !show;
       if (show) visible++;
     });
     document.querySelectorAll<HTMLElement>('.g-letter').forEach((sec) => {
       sec.hidden = !sec.querySelector('.g-term:not([hidden])');
     });
-    if (empty) empty.hidden = visible > 0;
-  });
+    empty.hidden = visible > 0;
+    count.textContent = String(visible);
+  }
+
+  input.addEventListener('input', apply);
+  cats.forEach((b) =>
+    b.addEventListener('click', () => {
+      cat = b.dataset.cat ?? '';
+      cats.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }),
+  );
+  // «/» enfoca el filtro, como en el buscador.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== input && !(e.target as HTMLElement).closest('input, textarea')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      input.focus();
+    }
+  }, true);
 </script>
 
 <style>
   .glossary {
     max-width: var(--measure);
     margin: 0 auto;
+  }
+  .g-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin: 18px 0 0;
+  }
+  .g-stats div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .g-stats dd {
+    order: -1;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step-2);
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .g-stats dt {
+    color: var(--ink-2);
+    font-size: var(--step--1);
   }
   .g-tools {
     position: sticky;
@@ -119,24 +212,69 @@ const lessonOf = (slug?: string) => lessons.find((l) => l.slug === slug);
     background: var(--surface);
     font-size: var(--step-0);
   }
+  .g-cats {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  .g-cat {
+    flex: none;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .g-cat span {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    margin-left: 2px;
+  }
+  .g-cat[aria-pressed='true'] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--on-blue);
+  }
+  .g-cat[aria-pressed='true'] span {
+    color: inherit;
+  }
   .az {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 2px;
   }
-  .az a {
+  .az a,
+  .az span {
     display: grid;
     place-items: center;
-    min-width: 32px;
-    height: 32px;
+    min-width: 26px;
+    height: 28px;
     border-radius: 6px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .az a {
     text-decoration: none;
-    font-weight: 750;
-    color: var(--ink-2);
+    color: var(--ink);
   }
   .az a:hover {
     background: var(--blue-soft);
     color: var(--blue);
+  }
+  .az span {
+    color: var(--line-strong);
+  }
+  .g-count {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--ink-3);
   }
   .g-empty {
     color: var(--ink-2);
@@ -156,18 +294,31 @@ const lessonOf = (slug?: string) => lessons.find((l) => l.slug === slug);
   .g-term {
     padding: 16px 0;
     border-bottom: 1px dashed var(--line);
-    scroll-margin-top: calc(var(--header-h) + 130px);
+    scroll-margin-top: calc(var(--header-h) + 190px);
   }
   .g-term:target {
     background: linear-gradient(90deg, color-mix(in srgb, var(--marker) 30%, transparent), transparent 70%);
   }
   .g-term dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
     font-size: var(--step-1);
     font-weight: 800;
   }
   .g-term dt a {
     color: var(--ink);
     text-decoration: none;
+    font-family: var(--font-mono);
+  }
+  .g-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
   }
   .g-term dd {
     margin: 6px 0 0;
@@ -187,8 +338,32 @@ const lessonOf = (slug?: string) => lessons.find((l) => l.slug === slug);
     border: 1px solid var(--line);
   }
   .g-lesson {
-    margin-top: 8px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 3px 10px 3px 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
     font-size: var(--step--1);
-    color: var(--ink-2) !important;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .g-lesson:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .g-lnum {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--red);
+  }
+  .g-soon {
+    color: var(--ink-3);
+    font-size: 0.78rem;
   }
 </style>

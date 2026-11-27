@@ -2,6 +2,7 @@
 # example (opcional, código Java), lesson (slug de la lección relacionada, opcional) y aka (sinónimos para el buscador).
 
 - id: ambito
+  category: Métodos
   term: Ámbito
   aka: [scope, alcance]
   definition: Zona del código donde existe una variable. Una variable declarada dentro de unas llaves solo existe dentro de ellas.
@@ -13,6 +14,7 @@
   lesson: metodos
 
 - id: argumento
+  category: Métodos
   term: Argumento
   definition: Valor concreto que pasas a un método al llamarlo. Se copia en el parámetro correspondiente.
   example: |
@@ -20,6 +22,7 @@
   lesson: metodos
 
 - id: array
+  category: Arrays
   term: Array
   aka: [arreglo, vector, matriz]
   definition: Estructura de tamaño fijo que guarda varios valores del mismo tipo, cada uno en una posición numerada desde 0.
@@ -29,6 +32,7 @@
   lesson: arrays
 
 - id: atributo
+  category: Objetos
   term: Atributo
   aka: [campo, propiedad, field]
   definition: Variable que pertenece a un objeto y forma parte de su estado. Se declara dentro de la clase, fuera de los métodos.
@@ -39,6 +43,7 @@
   lesson: clases-y-objetos
 
 - id: boolean
+  category: Tipos
   term: boolean
   aka: [booleano, 'true', 'false']
   definition: Tipo primitivo que solo puede valer `true` (verdadero) o `false` (falso). Es el resultado de cualquier comparación.
@@ -47,6 +52,7 @@
   lesson: variables-y-tipos
 
 - id: bucle
+  category: Control de flujo
   term: Bucle
   aka: [loop, iteración, while, for]
   definition: Estructura que repite un bloque de código mientras se cumple una condición. En Java hay `while`, `do-while`, `for` y for-each.
@@ -57,10 +63,12 @@
   lesson: bucles
 
 - id: bytecode
+  category: Herramientas
   term: Bytecode
   definition: Código intermedio que genera el compilador de Java en los ficheros `.class`. No lo ejecuta tu procesador directamente, sino la máquina virtual de Java (JVM), y por eso el mismo programa funciona en Windows, macOS o Linux.
 
 - id: camelcase
+  category: Básicos
   term: camelCase
   definition: Forma de escribir nombres de varias palabras sin espacios, con la primera en minúscula y las demás con mayúscula inicial. Es la costumbre en Java para variables y métodos.
   example: |
@@ -69,6 +77,7 @@
   lesson: variables-y-tipos
 
 - id: cast
+  category: Tipos
   term: Cast
   aka: [conversión de tipos, casting]
   definition: Conversión explícita de un valor a otro tipo, escribiendo el tipo entre paréntesis. Al pasar de `double` a `int` se pierden los decimales.
@@ -78,6 +87,7 @@
   lesson: variables-y-tipos
 
 - id: char
+  category: Tipos
   term: char
   aka: [carácter]
   definition: Tipo primitivo que guarda un único carácter. Se escribe entre comillas simples.
@@ -86,6 +96,7 @@
   lesson: variables-y-tipos
 
 - id: clase
+  category: Objetos
   term: Clase
   aka: [class]
   definition: Plano o plantilla que define los atributos y los métodos que tendrán sus objetos. Todo código Java vive dentro de una clase.
@@ -97,11 +108,13 @@
   lesson: clases-y-objetos
 
 - id: compilador
+  category: Herramientas
   term: Compilador
   aka: [compilar, javac]
   definition: Programa (`javac`) que comprueba tu código y lo traduce a bytecode. Si encuentra un error de sintaxis o de tipos, no genera nada y te dice en qué línea está el problema.
 
 - id: concatenar
+  category: Operadores
   term: Concatenar
   aka: [juntar textos]
   definition: Unir textos (y otros valores) para formar uno solo. En Java se hace con el operador `+` cuando uno de los lados es un `String`.
@@ -110,6 +123,7 @@
   lesson: operadores
 
 - id: constante
+  category: Básicos
   term: Constante
   aka: [final]
   definition: Variable cuyo valor no puede cambiar después de asignarlo. Se declara con `final` y, por costumbre, su nombre va en mayúsculas.
@@ -118,6 +132,7 @@
   lesson: variables-y-tipos
 
 - id: constructor
+  category: Objetos
   term: Constructor
   definition: Método especial que se ejecuta al crear un objeto con `new` y se encarga de dejarlo listo. Se llama igual que la clase y no tiene tipo de retorno.
   example: |
@@ -131,6 +146,7 @@
   lesson: clases-y-objetos
 
 - id: double
+  category: Tipos
   term: double
   aka: [decimal, coma flotante]
   definition: Tipo primitivo para números con decimales. Los decimales se escriben con punto.
@@ -139,12 +155,14 @@
   lesson: variables-y-tipos
 
 - id: encapsulacion
+  category: Objetos
   term: Encapsulación
   aka: [private, getter, setter]
   definition: Principio que consiste en ocultar los datos internos de un objeto (con `private`) y permitir usarlos solo a través de métodos controlados.
   lesson: encapsulacion
 
 - id: excepcion
+  category: Errores
   term: Excepción
   aka: [exception, error en tiempo de ejecución]
   definition: Objeto que representa un error ocurrido mientras el programa se ejecuta. Si nadie la captura con `try`/`catch`, el programa se detiene.
@@ -153,6 +171,7 @@
   lesson: excepciones
 
 - id: for-each
+  category: Arrays
   term: for-each
   aka: [for mejorado]
   definition: Variante del `for` que recorre todos los elementos de un array o colección sin usar índices.
@@ -163,6 +182,7 @@
   lesson: arrays
 
 - id: herencia
+  category: Objetos
   term: Herencia
   aka: [extends, subclase]
   definition: Mecanismo por el que una clase (hija) reutiliza los atributos y métodos de otra (padre) y puede añadir o cambiar comportamiento.
@@ -171,12 +191,14 @@
   lesson: herencia
 
 - id: indice
+  category: Arrays
   term: Índice
   aka: [posición]
   definition: Número que indica la posición de un elemento en un array, un texto o una lista. En Java siempre empieza en 0.
   lesson: arrays
 
 - id: int
+  category: Tipos
   term: int
   aka: [entero]
   definition: Tipo primitivo para números enteros, desde −2.147.483.648 hasta 2.147.483.647. Para números más grandes se usa `long`.
@@ -185,22 +207,26 @@
   lesson: variables-y-tipos
 
 - id: interfaz
+  category: Objetos
   term: Interfaz
   aka: [interface, implements]
   definition: Contrato que enumera métodos que una clase se compromete a tener. Una clase la cumple con `implements`.
   lesson: interfaces
 
 - id: jdk
+  category: Herramientas
   term: JDK
   aka: [Java Development Kit]
   definition: Kit de desarrollo de Java. Incluye el compilador (`javac`), la máquina virtual (JVM) y la biblioteca estándar. Es lo que instalas para programar en Java en tu ordenador.
 
 - id: jvm
+  category: Herramientas
   term: JVM
   aka: [máquina virtual de Java, Java Virtual Machine]
   definition: Programa que ejecuta el bytecode de Java. Existe una JVM para cada sistema operativo, y gracias a ella el mismo programa funciona en todos.
 
 - id: lambda
+  category: Funcional
   term: Lambda
   aka: [función anónima, flecha]
   definition: Forma corta de escribir un trozo de comportamiento que se puede pasar como dato, con la sintaxis `parámetros -> resultado`.
@@ -209,6 +235,7 @@
   lesson: lambdas-y-streams
 
 - id: main
+  category: Básicos
   term: main
   definition: Método por el que empieza a ejecutarse un programa Java. Su cabecera es siempre `public static void main(String[] args)`.
   example: |
@@ -218,6 +245,7 @@
   lesson: variables-y-tipos
 
 - id: metodo
+  category: Métodos
   term: Método
   aka: [función, procedimiento]
   definition: Bloque de código con nombre que realiza una tarea. Puede recibir parámetros y devolver un resultado con `return`.
@@ -228,6 +256,7 @@
   lesson: metodos
 
 - id: new
+  category: Objetos
   term: new
   definition: Palabra clave que crea un objeto nuevo (o un array) reservando memoria para él y llamando a su constructor.
   example: |
@@ -236,6 +265,7 @@
   lesson: clases-y-objetos
 
 - id: 'null'
+  category: Objetos
   term: 'null'
   definition: Valor especial que indica que una variable de tipo objeto no apunta a ningún objeto.
   example: |
@@ -243,6 +273,7 @@
   lesson: clases-y-objetos
 
 - id: nullpointerexception
+  category: Errores
   term: NullPointerException
   aka: [NPE]
   definition: Excepción que se produce al usar un atributo o método de una variable que vale `null`.
@@ -252,6 +283,7 @@
   lesson: clases-y-objetos
 
 - id: objeto
+  category: Objetos
   term: Objeto
   aka: [instancia, ejemplar]
   definition: Ejemplar concreto de una clase, con sus propios valores en los atributos. Se crea con `new`.
@@ -260,11 +292,13 @@
   lesson: clases-y-objetos
 
 - id: operador
+  category: Operadores
   term: Operador
   definition: Símbolo que realiza una operación con uno o varios valores. Aritméticos (`+ - * / %`), de comparación (`== != < >`), lógicos (`&& || !`) y de asignación (`= += ++`).
   lesson: operadores
 
 - id: modulo
+  category: Operadores
   term: Operador módulo
   aka: ['%', resto]
   definition: El operador `%` devuelve el resto de una división entera. Sirve para saber si un número es par, obtener la última cifra o repartir en grupos.
@@ -273,6 +307,7 @@
   lesson: operadores
 
 - id: parametro
+  category: Métodos
   term: Parámetro
   definition: Variable declarada en la cabecera de un método que recibe el valor (argumento) que se le pasa al llamarlo.
   example: |
@@ -282,17 +317,20 @@
   lesson: metodos
 
 - id: primitivo
+  category: Tipos
   term: Tipo primitivo
   aka: [tipo básico]
   definition: 'Tipos básicos de Java que guardan directamente un valor simple: `int`, `long`, `double`, `float`, `boolean`, `char`, `byte` y `short`. Se escriben en minúscula y no tienen métodos.'
   lesson: variables-y-tipos
 
 - id: referencia
+  category: Objetos
   term: Referencia
   definition: 'Lo que realmente guarda una variable de tipo objeto: una «flecha» al objeto. Si copias la variable, las dos apuntan al mismo objeto.'
   lesson: clases-y-objetos
 
 - id: return
+  category: Métodos
   term: return
   definition: Instrucción que termina un método y, si no es `void`, devuelve un valor a quien lo llamó.
   example: |
@@ -302,6 +340,7 @@
   lesson: metodos
 
 - id: scanner
+  category: Básicos
   term: Scanner
   aka: [leer teclado, entrada]
   definition: Clase de `java.util` que lee datos de la entrada estándar (el teclado) u otras fuentes.
@@ -311,6 +350,7 @@
   lesson: condicionales
 
 - id: sobrecarga
+  category: Métodos
   term: Sobrecarga
   aka: [overloading]
   definition: Tener varios métodos con el mismo nombre pero distintos parámetros. Java elige cuál ejecutar según los argumentos.
@@ -320,17 +360,20 @@
   lesson: metodos
 
 - id: static
+  category: Objetos
   term: static
   definition: Modificador que hace que un método o atributo pertenezca a la clase y no a cada objeto. Se usa sin crear objetos, como `Math.sqrt(9)`.
   lesson: clases-y-objetos
 
 - id: stream
+  category: Funcional
   term: Stream
   aka: [flujo, filter, map]
   definition: Secuencia de elementos que se procesa encadenando operaciones como `filter`, `map` o `sorted`, normalmente a partir de una colección.
   lesson: lambdas-y-streams
 
 - id: string
+  category: Tipos
   term: String
   aka: [cadena, texto]
   definition: Clase que representa un texto. Sus valores se escriben entre comillas dobles y se comparan con `equals`, no con `==`.
@@ -340,6 +383,7 @@
   lesson: variables-y-tipos
 
 - id: switch
+  category: Control de flujo
   term: switch
   definition: Estructura que elige qué código ejecutar según el valor de una variable, comparándolo con varios casos.
   example: |
@@ -350,6 +394,7 @@
   lesson: condicionales
 
 - id: this
+  category: Objetos
   term: this
   definition: Referencia al objeto actual dentro de sus propios métodos. Se usa sobre todo para distinguir un atributo de un parámetro con el mismo nombre.
   example: |
@@ -359,6 +404,7 @@
   lesson: clases-y-objetos
 
 - id: variable
+  category: Básicos
   term: Variable
   definition: Espacio con nombre donde se guarda un dato. En Java cada variable tiene un tipo fijo.
   example: |
@@ -367,6 +413,7 @@
   lesson: variables-y-tipos
 
 - id: void
+  category: Métodos
   term: void
   definition: Tipo de retorno de un método que no devuelve ningún valor.
   example: |
@@ -374,3 +421,289 @@
         System.out.println("¡Hola!");
     }
   lesson: metodos
+
+- id: abstract
+  term: abstract
+  category: Objetos
+  definition: Modificador para clases que no se pueden instanciar con new y para métodos sin cuerpo que las subclases deben implementar.
+  example: |
+    abstract class Figura {
+        abstract double area();
+    }
+  lesson: herencia
+
+- id: arraylist
+  term: ArrayList
+  category: Colecciones
+  aka: [lista, List]
+  definition: Lista que crece y encoge sola. Se añaden elementos con add, se leen con get y su tamaño se consulta con size().
+  example: |
+    List<String> nombres = new ArrayList<>();
+    nombres.add("Ana");
+  lesson: colecciones
+
+- id: autoboxing
+  term: Autoboxing
+  category: Tipos
+  aka: [Integer, envoltorio, wrapper]
+  definition: Conversión automática entre un primitivo y su clase envoltorio (int ↔ Integer, double ↔ Double). Permite guardar números en colecciones.
+  lesson: genericos
+
+- id: break
+  term: break
+  category: Control de flujo
+  definition: Sale inmediatamente del bucle o del switch en el que está.
+  lesson: bucles
+
+- id: catch
+  term: try / catch
+  category: Errores
+  aka: [capturar, finally]
+  definition: Estructura para capturar excepciones. El código que puede fallar va en try; lo que hacer si falla, en catch; y lo que debe ejecutarse siempre, en finally.
+  example: |
+    try {
+        int n = Integer.parseInt("doce");
+    } catch (NumberFormatException e) {
+        System.out.println("No es un número");
+    }
+  lesson: excepciones
+
+- id: comentario
+  term: Comentario
+  category: Básicos
+  aka: ['//', '/* */', javadoc]
+  definition: Texto que el compilador ignora. Una línea con //, varias líneas con /* … */ y documentación con /** … */.
+  lesson: hola-java
+
+- id: comparable
+  term: Comparable
+  category: Objetos
+  aka: [compareTo, Comparator, ordenar]
+  definition: Interfaz que define el orden natural de una clase con el método compareTo. Comparator permite definir otros órdenes.
+  lesson: interfaces
+
+- id: continue
+  term: continue
+  category: Control de flujo
+  definition: Salta el resto de la vuelta actual del bucle y pasa a la siguiente.
+  lesson: bucles
+
+- id: do-while
+  term: do-while
+  category: Control de flujo
+  definition: Bucle que comprueba la condición al final, así que su cuerpo se ejecuta al menos una vez.
+  lesson: bucles
+
+- id: else
+  term: if / else
+  category: Control de flujo
+  aka: [condicional, else if]
+  definition: Ejecuta un bloque si la condición es true y, opcionalmente, otro bloque (else) si es false. Con else if se encadenan varias condiciones.
+  lesson: condicionales
+
+- id: equals
+  term: equals
+  category: Objetos
+  aka: [comparar textos, '==']
+  definition: Método que compara si dos objetos tienen el mismo contenido. Con objetos, == solo compara si son el mismo objeto en memoria.
+  example: |
+    "hola".equals(texto)
+  lesson: operadores
+
+- id: extends
+  term: extends
+  category: Objetos
+  aka: [subclase, superclase]
+  definition: Palabra clave con la que una clase hereda de otra.
+  example: |
+    class Gato extends Animal { … }
+  lesson: herencia
+
+- id: fichero
+  term: Files / Path
+  category: Ficheros
+  aka: [fichero, archivo, leer, escribir]
+  definition: Clases de java.nio.file para trabajar con ficheros. Path representa una ruta y Files tiene métodos para leer, escribir, copiar o borrar.
+  lesson: ficheros
+
+- id: final
+  term: final
+  category: Básicos
+  definition: Modificador que impide cambiar algo. Una variable final no puede cambiar de valor, un método final no se puede sobrescribir y una clase final no se puede heredar.
+  lesson: variables-y-tipos
+
+- id: generico
+  term: Genérico
+  category: Genéricos
+  aka: ['<T>', tipo genérico]
+  definition: Clase o método que funciona con cualquier tipo, indicado entre ángulos. Así ArrayList<String> solo admite textos y el compilador lo comprueba.
+  example: |
+    class Caja<T> {
+        T contenido;
+    }
+  lesson: genericos
+
+- id: getter
+  term: Getter y setter
+  category: Objetos
+  aka: [get, set]
+  definition: Métodos públicos para leer (getX) y cambiar (setX) un atributo privado. El setter puede validar el valor antes de guardarlo.
+  lesson: encapsulacion
+
+- id: hashmap
+  term: HashMap
+  category: Colecciones
+  aka: [Map, diccionario, clave, valor]
+  definition: Colección que asocia claves con valores, como un diccionario. Se guarda con put(clave, valor) y se consulta con get(clave).
+  example: |
+    Map<String, Integer> edades = new HashMap<>();
+    edades.put("Ana", 30);
+  lesson: colecciones
+
+- id: hashset
+  term: HashSet
+  category: Colecciones
+  aka: [Set, conjunto]
+  definition: Colección que no admite elementos repetidos ni guarda un orden concreto.
+  lesson: colecciones
+
+- id: ide
+  term: IDE
+  category: Herramientas
+  aka: [IntelliJ, VS Code, Eclipse, editor]
+  definition: Entorno de desarrollo integrado. Editor con resaltado, autocompletado, ejecución y depurador en un solo programa, como IntelliJ IDEA o VS Code.
+  lesson: hola-java
+
+- id: implements
+  term: implements
+  category: Objetos
+  definition: Palabra clave con la que una clase se compromete a cumplir una interfaz.
+  example: |
+    class Circulo implements Figura { … }
+  lesson: interfaces
+
+- id: import
+  term: import
+  category: Básicos
+  aka: [paquete, package]
+  definition: Instrucción que permite usar clases de otros paquetes por su nombre corto, como Scanner o ArrayList.
+  example: |
+    import java.util.Scanner;
+  lesson: condicionales
+
+- id: instancia
+  term: instanceof
+  category: Objetos
+  definition: Operador que comprueba si un objeto es de una clase (o la implementa). Desde Java 16 puede declarar una variable a la vez.
+  example: |
+    if (animal instanceof Gato g) { g.maullar(); }
+  lesson: herencia
+
+- id: iterator
+  term: Iterator
+  category: Colecciones
+  definition: Objeto que recorre una colección elemento a elemento y permite borrar mientras se recorre con remove().
+  lesson: colecciones
+
+- id: long
+  term: long
+  category: Tipos
+  definition: Tipo primitivo para enteros muy grandes, hasta unos 9 trillones. Los literales llevan una L al final, como 5000000000L.
+  lesson: variables-y-tipos
+
+- id: math
+  term: Math
+  category: Operadores
+  aka: [sqrt, pow, max, random]
+  definition: Clase con operaciones matemáticas listas para usar, como Math.sqrt, Math.pow, Math.max o Math.random.
+  lesson: operadores
+
+- id: optional
+  term: Optional
+  category: Funcional
+  definition: Contenedor que puede tener un valor o estar vacío. Obliga a pensar en el caso «no hay resultado» en lugar de devolver null.
+  lesson: lambdas-y-streams
+
+- id: override
+  term: '@Override'
+  category: Objetos
+  aka: [sobrescribir]
+  definition: Anotación que indica que un método redefine otro heredado. Si te equivocas en el nombre o los parámetros, el compilador te avisa.
+  lesson: clases-y-objetos
+
+- id: polimorfismo
+  term: Polimorfismo
+  category: Objetos
+  definition: Capacidad de usar objetos de distintas clases a través de un mismo tipo (una superclase o interfaz) y que cada uno responda a su manera.
+  lesson: herencia
+
+- id: printf
+  term: printf
+  category: Básicos
+  aka: [formato, '%d', '%s']
+  definition: Muestra texto con formato. Cada % marca un hueco que se rellena con los valores que van después, como %d para enteros o %.2f para decimales.
+  example: |
+    System.out.printf("%.2f euros%n", precio);
+  lesson: hola-java
+
+- id: private
+  term: private
+  category: Objetos
+  aka: [public, protected, modificador de acceso]
+  definition: Modificador de acceso que hace que un atributo o método solo se pueda usar dentro de su propia clase. public lo deja visible para todos.
+  lesson: encapsulacion
+
+- id: record
+  term: record
+  category: Objetos
+  definition: Clase compacta para guardar datos inmutables. Java genera solo el constructor, los getters, equals, hashCode y toString.
+  example: |
+    record Punto(int x, int y) {}
+  lesson: clases-y-objetos
+
+- id: recursividad
+  term: Recursividad
+  category: Métodos
+  aka: [recursión, caso base]
+  definition: Técnica en la que un método se llama a sí mismo. Necesita un caso base que detenga las llamadas, o acaba en StackOverflowError.
+  lesson: metodos
+
+- id: stack-trace
+  term: Stack trace
+  category: Errores
+  aka: [traza, pila de llamadas]
+  definition: Lista que muestra Java cuando una excepción no se captura, con el tipo de error y las líneas por las que pasó el programa.
+  lesson: excepciones
+
+- id: super
+  term: super
+  category: Objetos
+  definition: Referencia a la clase padre. super(…) llama a su constructor y super.metodo() a su versión de un método.
+  lesson: herencia
+
+- id: ternario
+  term: Operador ternario
+  category: Operadores
+  aka: ['? :']
+  definition: Forma corta de elegir entre dos valores según una condición.
+  example: |
+    String nivel = puntos >= 100 ? "experto" : "novato";
+  lesson: condicionales
+
+- id: throw
+  term: throw / throws
+  category: Errores
+  definition: throw lanza una excepción; throws, en la cabecera de un método, avisa de que puede lanzarla.
+  lesson: excepciones
+
+- id: tostring
+  term: toString
+  category: Objetos
+  definition: Método que devuelve el texto con el que se muestra un objeto. Java lo usa al imprimirlo o al juntarlo con un String.
+  lesson: clases-y-objetos
+
+- id: while
+  term: while
+  category: Control de flujo
+  definition: Bucle que repite su bloque mientras la condición sea verdadera. Si la condición nunca se vuelve falsa, es un bucle infinito.
+  lesson: bucles
