@@ -1,0 +1,51 @@
+---
+import Certificate from '../../components/Certificate.astro';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/course';
+---
+
+<Base title="Certificado de Aprende Java" description="Certificado de finalización del curso Aprende Java.">
+  <div class="page">
+    <div class="cv">
+      <p class="cv-msg" data-cv-msg>Cargando el certificado…</p>
+      <div class="cv-cert" hidden>
+        <Certificate />
+      </div>
+      <p class="cv-foot">
+        Este certificado se generó en el navegador de quien lo consiguió al completar{' '}
+        <a href={url('/')}>Aprende Java</a>, un curso gratuito de Java en castellano.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { decodeCert, fillCertificate } from '../../lib/certificate';
+
+  const root = document.querySelector<HTMLElement>('.cv')!;
+  const msg = root.querySelector<HTMLElement>('[data-cv-msg]')!;
+  const data = decodeCert(location.hash.slice(1));
+  if (data) {
+    fillCertificate(root, data);
+    root.querySelector<HTMLElement>('.cv-cert')!.hidden = false;
+    msg.hidden = true;
+    document.title = `Certificado de ${data.n} | Aprende Java`;
+  } else {
+    msg.textContent = 'Este enlace no contiene un certificado válido. Pide a quien te lo pasó que lo copie de nuevo.';
+  }
+</script>
+
+<style>
+  .cv {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .cv-msg {
+    color: var(--ink-2);
+  }
+  .cv-foot {
+    margin-top: 16px;
+    color: var(--ink-2);
+    font-size: var(--step--1);
+  }
+</style>

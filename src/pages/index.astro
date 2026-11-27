@@ -1,8 +1,9 @@
 ---
 import Icon from '../components/Icon.astro';
+import Certificate from '../components/Certificate.astro';
 import Moka from '../components/Moka.astro';
 import Base from '../layouts/Base.astro';
-import { examUrl, getCourse, lessonUrl } from '../lib/course';
+import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
 
 const { blocks, lessons } = await getCourse();
 const ready = lessons.filter((l) => l.ready);
@@ -163,6 +164,18 @@ const faqs = [
           </section>
         ))
       }
+    </section>
+
+    <section class="reward" aria-labelledby="reward-title">
+      <div class="reward-copy">
+        <h2 id="reward-title">Un certificado con tu nombre</h2>
+        <p>
+          Completa todos los retos y aprueba los exámenes y llévate un certificado en PDF, con un enlace público para
+          enseñarlo y un botón para añadirlo a tu perfil de LinkedIn. Gratis, como todo el curso.
+        </p>
+        <a class="btn btn-secondary" href={url('/certificado/')}>Ver cómo conseguirlo</a>
+      </div>
+      <div class="reward-cert"><Certificate preview /></div>
     </section>
 
     <section class="meet" aria-labelledby="meet-title">
@@ -576,6 +589,22 @@ const faqs = [
     }
   }
 
+  .reward {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 32px 48px;
+    align-items: center;
+  }
+  .reward-copy p {
+    margin: 14px 0 20px;
+    color: var(--ink-2);
+    font-size: var(--step-1);
+  }
+  @media (max-width: 800px) {
+    .reward {
+      grid-template-columns: 1fr;
+    }
+  }
   .meet {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);

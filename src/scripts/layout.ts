@@ -95,15 +95,15 @@ function renderProgress() {
   const summary = document.querySelector('[data-course-summary]');
   const bar = document.querySelector<HTMLElement>('[data-course-bar]');
   if (summary) {
-    summary.innerHTML =
-      total.exercisesSolved === 0 && total.examsPassed === 0
-        ? 'Tu progreso se guarda en este navegador.'
-        : `<strong>${total.exercisesSolved}/${total.exercisesTotal}</strong> ejercicios, <strong>${total.examsPassed}/${total.examsTotal}</strong> exámenes`;
+    summary.textContent = `${total.exercisesSolved}/${total.exercisesTotal} retos, ${total.examsPassed}/${total.examsTotal} exámenes`;
   }
   if (bar) {
     const done = total.exercisesSolved + total.examsPassed;
     const all = total.exercisesTotal + total.examsTotal;
-    bar.style.width = all ? `${Math.round((done / all) * 100)}%` : '0';
+    const pct = all ? Math.round((done / all) * 100) : 0;
+    bar.style.width = `${pct}%`;
+    const pctEl = document.querySelector('[data-course-percent]');
+    if (pctEl) pctEl.textContent = `${pct} %`;
   }
 }
 

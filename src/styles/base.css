@@ -443,8 +443,30 @@ kbd {
   color: var(--ink-2);
 }
 
+.side-status {
+  display: block;
+  text-decoration: none;
+}
+
+.side-status:hover {
+  border-color: var(--blue);
+  color: var(--ink-2);
+}
+
+.side-status-top {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
+}
+
 .side-status strong {
   color: var(--ink);
+}
+
+.side-status [data-course-summary] {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
 }
 
 .side-status-bar {

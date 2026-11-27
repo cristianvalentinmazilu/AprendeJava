@@ -70,6 +70,7 @@ export const GET: APIRoute = async () => {
 
   entries.push(
     { kind: 'Herramienta', title: 'Playground de Java', url: url('/playground/'), text: 'Escribe y ejecuta código Java libremente en el navegador.' },
+    { kind: 'Herramienta', title: 'Certificado', url: url('/certificado/'), text: 'Consigue un certificado con tu nombre en PDF, compártelo y añádelo a LinkedIn.' },
     { kind: 'Herramienta', title: 'Tu progreso y logros', url: url('/progreso/'), text: 'Ejercicios resueltos, exámenes aprobados, logros y borrar el progreso.' },
   );
 

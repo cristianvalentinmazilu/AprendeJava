@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { examUrl, getCourse, lessonUrl } from '../lib/course';
+import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
 
 const { blocks } = await getCourse();
 ---
@@ -52,6 +52,11 @@ const { blocks } = await getCourse();
             ))
           }
         </div>
+      </section>
+
+      <section aria-labelledby="cert-titulo">
+        <h2 id="cert-titulo" class="section-title">Certificado</h2>
+        <p class="cert-link">Completa todos los retos y exámenes para conseguir tu certificado con nombre, en PDF y listo para LinkedIn. <a href={url('/certificado/')}>Ver cómo va tu certificado</a></p>
       </section>
 
       <section class="danger" aria-labelledby="borrar-titulo">

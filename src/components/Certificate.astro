@@ -1,0 +1,177 @@
+---
+// Certificado de finalización. El nombre, la fecha y el código los rellena el navegador.
+import { BLOCKS } from '../data/blocks';
+import { SITE } from '../data/site';
+import Moka from './Moka.astro';
+
+interface Props {
+  preview?: boolean;
+}
+const { preview = false } = Astro.props;
+const author = SITE.credits[0]?.name ?? '';
+---
+
+<article class="cert" data-cert data-preview={preview ? 'true' : undefined} aria-label="Certificado de Aprende Java">
+  <div class="cert-inner">
+    <header class="cert-head">
+      <Moka mood="feliz" class="cert-moka" />
+      <p class="cert-brand">Aprende <span>Java</span></p>
+    </header>
+    <p class="cert-kicker">Este certificado reconoce que</p>
+    <p class="cert-name" data-cert-name>Tu nombre aquí</p>
+    <p class="cert-text">ha completado con éxito todos los retos y exámenes del curso</p>
+    <p class="cert-course">Aprende Java, de básico a avanzado</p>
+    <ul class="cert-topics">
+      {
+        BLOCKS.map((b) => (
+          <li>
+            <strong>{b.title}</strong>
+            <span>{b.keywords.join(' · ')}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <footer class="cert-foot">
+      <div>
+        <span class="cert-label">Fecha</span>
+        <span data-cert-date>dd/mm/aaaa</span>
+      </div>
+      <div>
+        <span class="cert-label">Código</span>
+        <code data-cert-id>AJ-XXXX-XXXX</code>
+      </div>
+      <div class="cert-sign">
+        <span class="cert-signature">{author}</span>
+        <span class="cert-label">Autor del curso</span>
+      </div>
+    </footer>
+  </div>
+</article>
+
+<style>
+  .cert {
+    container-type: inline-size;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 10px;
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 15%, transparent);
+  }
+  .cert-inner {
+    border: 1.5px solid var(--blue);
+    border-radius: 8px;
+    padding: clamp(16px, 5cqi, 40px);
+    text-align: center;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .cert-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .cert-head :global(.cert-moka) {
+    width: clamp(34px, 8cqi, 56px);
+    height: clamp(34px, 8cqi, 56px);
+  }
+  .cert-brand {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(1.1rem, 4cqi, 1.8rem);
+  }
+  .cert-brand span {
+    color: var(--blue);
+  }
+  .cert-kicker,
+  .cert-text {
+    margin: clamp(10px, 3cqi, 20px) 0 0;
+    color: var(--ink-2);
+    font-size: clamp(0.8rem, 2.4cqi, 1.05rem);
+  }
+  .cert-name {
+    margin: 6px 0 0;
+    font-size: clamp(1.5rem, 7cqi, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    border-bottom: 2px solid var(--red);
+    display: inline-block;
+    padding: 0 0.3em 4px;
+    overflow-wrap: anywhere;
+  }
+  .cert[data-preview] .cert-name {
+    color: var(--ink-3);
+  }
+  .cert-course {
+    margin: 4px 0 0;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--blue);
+    font-size: clamp(0.9rem, 3cqi, 1.3rem);
+  }
+  .cert-topics {
+    list-style: none;
+    margin: clamp(14px, 4cqi, 28px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cert-topics li {
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    display: grid;
+    gap: 2px;
+  }
+  .cert-topics strong {
+    font-size: clamp(0.75rem, 2.2cqi, 0.95rem);
+  }
+  .cert-topics span {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0, 'liga' 0;
+    font-size: clamp(0.62rem, 1.8cqi, 0.78rem);
+    color: var(--ink-2);
+  }
+  .cert-foot {
+    margin-top: clamp(16px, 4cqi, 30px);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: clamp(0.72rem, 2cqi, 0.9rem);
+    text-align: left;
+  }
+  .cert-foot > div {
+    display: grid;
+    gap: 2px;
+  }
+  .cert-label {
+    font-size: 0.75em;
+    color: var(--ink-3);
+    font-weight: 700;
+  }
+  .cert-sign {
+    text-align: right;
+  }
+  .cert-signature {
+    font-family: var(--font-note);
+    font-style: italic;
+    font-weight: 600;
+    color: var(--red);
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 2px;
+  }
+  @container (max-width: 520px) {
+    .cert-topics {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

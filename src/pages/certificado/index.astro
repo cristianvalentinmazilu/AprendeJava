@@ -1,0 +1,309 @@
+---
+import Certificate from '../../components/Certificate.astro';
+import Icon from '../../components/Icon.astro';
+import Moka from '../../components/Moka.astro';
+import Base from '../../layouts/Base.astro';
+import { examUrl, getCourse, lessonUrl, url } from '../../lib/course';
+
+const { blocks, lessons } = await getCourse();
+const published = lessons.filter((l) => l.ready).length;
+const courseFinished = published === lessons.length && blocks.every((b) => b.examReady);
+---
+
+<Base title="Tu certificado" description="Completa los retos y los exámenes de Aprende Java y llévate un certificado con tu nombre." currentPath="certificado">
+  <div class="page">
+    <div class="cw" data-finished={String(courseFinished)} data-view-url={url('/certificado/ver/')}>
+      <header class="lesson-head">
+        <h1 class="lesson-title">Tu certificado</h1>
+        <p class="lesson-lead">
+          Completa todos los retos y aprueba los exámenes de cada bloque para conseguir un certificado con tu nombre:
+          descargable en PDF, con un enlace para compartirlo y listo para añadir a LinkedIn. Gratis, como todo el curso.
+        </p>
+      </header>
+
+      <section class="cw-status" aria-labelledby="cw-status-title">
+        <div class="cw-meter">
+          <h2 id="cw-status-title">Llevas un <span data-cert-percent>0</span> %</h2>
+          <div class="side-status-bar" aria-hidden="true"><span data-cert-bar></span></div>
+        </div>
+        {
+          !courseFinished && (
+            <div class="moka-row cw-note">
+              <Moka mood="pensando" />
+              <div class="moka-bubble" data-mood="normal">
+                <p class="moka-title">El curso todavía se está escribiendo</p>
+                <p>
+                  Hay {published} de {lessons.length} lecciones publicadas. El certificado se activará cuando el curso esté
+                  completo; mientras tanto, todo lo que resuelvas queda guardado y contará.
+                </p>
+              </div>
+            </div>
+          )
+        }
+        <ol class="cw-blocks">
+          {
+            blocks.map((b) => (
+              <li data-block={b.id}>
+                <span class="cw-num">{b.number}</span>
+                <div>
+                  <strong>{b.title}</strong>
+                  <span class="cw-detail">
+                    <span data-block-lessons>0/{b.lessons.filter((l) => l.ready).length}</span> lecciones,{' '}
+                    {b.examReady ? (
+                      <a href={examUrl(b.id)} data-block-exam>
+                        examen sin aprobar
+                      </a>
+                    ) : (
+                      <span>examen en preparación</span>
+                    )}
+                  </span>
+                </div>
+                <span class="cw-check" data-block-check aria-hidden="true" />
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <form class="cw-form" data-cert-form hidden>
+        <label for="cert-name">¿Qué nombre quieres en el certificado?</label>
+        <div class="cw-row">
+          <input id="cert-name" name="nombre" type="text" maxlength="60" autocomplete="name" placeholder="Ada Lovelace" required />
+          <button class="btn btn-primary" type="submit">Crear mi certificado</button>
+        </div>
+        <p class="cw-error" role="alert"></p>
+      </form>
+
+      <div class="cw-actions" data-cert-actions hidden>
+        <button class="btn btn-primary" type="button" data-cert-print><Icon name="book" /> Descargar en PDF</button>
+        <a class="btn btn-secondary" data-cert-linkedin target="_blank" rel="noopener noreferrer">Añadir a LinkedIn</a>
+        <button class="btn btn-secondary" type="button" data-cert-share>Copiar enlace público</button>
+        <button class="btn btn-ghost" type="button" data-cert-rename>Cambiar el nombre</button>
+        <p class="cw-hint" role="status"></p>
+      </div>
+
+      <div class="cw-cert">
+        <Certificate preview />
+      </div>
+      <p class="cw-foot">
+        El certificado se genera en tu navegador: Aprende Java no guarda tu nombre en ningún servidor. ¿Aún no has
+        empezado? <a href={lessonUrl(lessons[0].id)}>Ve a la primera lección</a>.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import {
+    encodeCert,
+    fillCertificate,
+    linkedInUrl,
+    loadCert,
+    newCertId,
+    saveCert,
+    type CertData,
+  } from '../../lib/certificate';
+  import { blockStats, courseStats, loadProgress, readCourse } from '../../lib/progress';
+
+  const root = document.querySelector<HTMLElement>('.cw')!;
+  const finished = root.dataset.finished === 'true';
+  const p = loadProgress();
+  const course = readCourse();
+  const total = courseStats(p, course);
+  const done = total.exercisesSolved + total.examsPassed;
+  const all = total.exercisesTotal + total.examsTotal;
+  const percent = all ? Math.round((done / all) * 100) : 0;
+  root.querySelector('[data-cert-percent]')!.textContent = String(percent);
+  root.querySelector<HTMLElement>('[data-cert-bar]')!.style.width = `${percent}%`;
+
+  for (const b of course) {
+    const s = blockStats(p, b);
+    const li = root.querySelector<HTMLElement>(`[data-block="${b.id}"]`);
+    if (!li) continue;
+    li.querySelector('[data-block-lessons]')!.textContent = `${s.lessonsComplete}/${s.lessonsTotal}`;
+    const exam = li.querySelector('[data-block-exam]');
+    if (exam) exam.textContent = s.examPassed ? 'examen aprobado' : 'examen sin aprobar';
+    li.dataset.done = String(s.lessonsComplete === s.lessonsTotal && (s.examPassed || !b.examReady) && s.lessonsTotal > 0);
+  }
+
+  const eligible = finished && done === all && all > 0;
+  const form = root.querySelector<HTMLFormElement>('[data-cert-form]')!;
+  const actions = root.querySelector<HTMLElement>('[data-cert-actions]')!;
+  const hint = root.querySelector<HTMLElement>('.cw-hint')!;
+  const viewUrl = new URL(root.dataset.viewUrl!, location.origin).href;
+
+  function show(c: CertData) {
+    fillCertificate(root, c);
+    const share = `${viewUrl}#${encodeCert(c)}`;
+    root.querySelector<HTMLAnchorElement>('[data-cert-linkedin]')!.href = linkedInUrl(c, share);
+    root.dataset.share = share;
+    form.hidden = true;
+    actions.hidden = false;
+  }
+
+  if (eligible) {
+    const saved = loadCert();
+    if (saved) show(saved);
+    else form.hidden = false;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = (form.elements.namedItem('nombre') as HTMLInputElement).value.trim().replace(/\s+/g, ' ');
+    const error = form.querySelector<HTMLElement>('.cw-error')!;
+    if (name.length < 3) {
+      error.textContent = 'Escribe tu nombre (al menos 3 letras).';
+      return;
+    }
+    error.textContent = '';
+    const prev = loadCert();
+    const c: CertData = { n: name, d: prev?.d ?? new Date().toISOString().slice(0, 10), i: prev?.i ?? newCertId() };
+    saveCert(c);
+    show(c);
+  });
+
+  root.querySelector('[data-cert-print]')?.addEventListener('click', () => {
+    hint.textContent = 'En la ventana de impresión elige «Guardar como PDF».';
+    window.print();
+  });
+  root.querySelector('[data-cert-share]')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(root.dataset.share ?? '');
+      hint.textContent = 'Enlace copiado: quien lo abra verá tu certificado.';
+    } catch {
+      hint.textContent = root.dataset.share ?? '';
+    }
+  });
+  root.querySelector('[data-cert-rename]')?.addEventListener('click', () => {
+    actions.hidden = true;
+    form.hidden = false;
+    const input = form.elements.namedItem('nombre') as HTMLInputElement;
+    input.value = loadCert()?.n ?? '';
+    input.focus();
+  });
+</script>
+
+<style>
+  .cw {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .cw-status {
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .cw-meter h2 {
+    font-size: var(--step-2);
+  }
+  .cw-meter .side-status-bar {
+    height: 8px;
+  }
+  .cw-note {
+    padding: 16px 0 0;
+  }
+  .cw-blocks {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .cw-blocks li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+  .cw-num {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid var(--ink-2);
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .cw-blocks strong {
+    display: block;
+  }
+  .cw-detail {
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+  .cw-blocks li[data-done='true'] .cw-check::before {
+    content: '✓';
+    color: var(--green);
+    font-weight: 900;
+  }
+  .cw-form,
+  .cw-actions {
+    margin-top: 24px;
+  }
+  .cw-form label {
+    font-weight: 750;
+  }
+  .cw-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .cw-row input {
+    flex: 1 1 240px;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+  .cw-error {
+    color: var(--red);
+    font-weight: 650;
+    margin: 6px 0 0;
+  }
+  .cw-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .cw-hint {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+  .cw-cert {
+    margin-top: 28px;
+  }
+  .cw-foot {
+    margin-top: 16px;
+    color: var(--ink-2);
+    font-size: var(--step--1);
+  }
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    :global(body *) {
+      visibility: hidden;
+    }
+    .cw-cert,
+    .cw-cert :global(*) {
+      visibility: visible;
+    }
+    .cw-cert {
+      position: fixed;
+      inset: 0;
+      margin: 0;
+    }
+  }
+</style>

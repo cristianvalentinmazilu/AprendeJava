@@ -13,6 +13,7 @@ const tools = [
   { href: url('/playground/'), label: 'Playground de Java', key: 'playground' },
   { href: url('/glosario/'), label: 'Glosario', key: 'glosario' },
   { href: url('/progreso/'), label: 'Tu progreso y logros', key: 'progreso' },
+  { href: url('/certificado/'), label: 'Certificado', key: 'certificado' },
 ];
 ---
 
@@ -25,10 +26,11 @@ const tools = [
     Este navegador no deja guardar datos: tu progreso se perderá al cerrar la pestaña.
   </div>
 
-  <div class="side-status" data-course-status>
-    <span data-course-summary>Tu progreso se guarda en este navegador.</span>
+  <a class="side-status" href={url('/certificado/')} data-course-status>
+    <span class="side-status-top"><strong>Certificado</strong> <span data-course-percent>0 %</span></span>
     <div class="side-status-bar" aria-hidden="true"><span data-course-bar></span></div>
-  </div>
+    <span data-course-summary>Tu progreso se guarda en este navegador.</span>
+  </a>
 
   <nav aria-label="Lecciones">
     {
