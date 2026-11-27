@@ -3,14 +3,16 @@ import { Code } from 'astro:components';
 import { marked } from 'marked';
 import type { LessonEntry } from '../lib/course';
 import { icon } from '../lib/icons';
+import { SITE, issueUrl } from '../data/site';
 
 interface Props {
   lesson: string;
+  lessonTitle: string;
   exercises: LessonEntry['data']['exercises'];
   nextUrl?: string;
   nextTitle?: string;
 }
-const { lesson, exercises, nextUrl, nextTitle } = Astro.props;
+const { lesson, lessonTitle, exercises, nextUrl, nextTitle } = Astro.props;
 const n = exercises.length;
 
 const reqText = (r: (typeof exercises)[number]['mustContain'][number], must: boolean) => {
@@ -152,6 +154,15 @@ const config = (e: (typeof exercises)[number]) =>
         </div>
 
         <div class="ex-feedback" hidden />
+
+        {SITE.repoUrl && (
+          <p class="report">
+            ¿Algo no cuadra en este reto?{' '}
+            <a href={issueUrl(`Reto «${e.title}» (${lessonTitle})`, `Lección: ${lesson}, reto: ${e.id}\n\nQué pasa:\n`)} target="_blank" rel="noopener noreferrer">
+              Avísanos
+            </a>
+          </p>
+        )}
 
         <div class="solution code-block" id={`sol-${e.id}`} hidden>
           <div class="code-bar">

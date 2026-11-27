@@ -12,6 +12,7 @@ import {
   saveCode,
 } from '../lib/progress';
 import {
+  consoleIdle,
   consoleNetworkError,
   consoleResult,
   consoleRunning,
@@ -136,6 +137,8 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
   const tests = document.createElement('div');
   const moka = createMoka();
   feedback.append(con, tests, moka);
+  consoleIdle(con);
+  feedback.hidden = false;
 
   let editor: EditorHandle | null = null;
   let editorLoading: Promise<EditorHandle> | null = null;
@@ -320,7 +323,9 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
     ed.setValue(cfg.starter);
     clearCode(key);
     ed.markLine(null);
-    feedback.hidden = true;
+    tests.innerHTML = '';
+    moka.hidden = true;
+    consoleIdle(con);
     ed.focus();
   }
 

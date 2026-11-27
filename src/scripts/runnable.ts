@@ -16,10 +16,31 @@ import {
   showMoka,
 } from './run-ui';
 
+const LANG_NAMES: Record<string, string> = {
+  java: 'JAVA',
+  bash: 'TERMINAL',
+  sh: 'TERMINAL',
+  shell: 'TERMINAL',
+  text: 'TEXTO',
+  txt: 'TEXTO',
+  json: 'JSON',
+};
+
 function setupBlock(pre: HTMLPreElement) {
+  if (pre.closest('.diagram')) return;
   const runnable = pre.hasAttribute('data-run');
   const title = pre.dataset.title;
-  if (!runnable && !title) return;
+  const langName = LANG_NAMES[pre.dataset.language ?? ''] ?? (pre.dataset.language ?? '').toUpperCase();
+  if (!runnable && !title) {
+    // Bloque simple: solo una etiqueta discreta con el lenguaje.
+    if (!langName || langName === 'PLAINTEXT') return;
+    const box = document.createElement('div');
+    box.className = 'code-plain';
+    pre.replaceWith(box);
+    box.append(pre);
+    box.insertAdjacentHTML('beforeend', `<span class="code-lang">${langName}</span>`);
+    return;
+  }
 
   const original = (pre.textContent ?? '').replace(/\n$/, '');
   const wrapper = document.createElement('div');
@@ -31,7 +52,7 @@ function setupBlock(pre: HTMLPreElement) {
   const fragment = runnable && isFragment(original);
   bar.innerHTML = `<span class="code-title">${title ?? (fragment ? 'Fragmento' : 'Main.java')}</span>${
     fragment ? '<span class="code-note">se ejecuta dentro de main</span>' : ''
-  }`;
+  }${langName && langName.toLowerCase() !== (title ?? '').toLowerCase() ? `<span class="code-lang code-lang-bar">${langName}</span>` : ''}`;
   wrapper.append(bar, pre);
   if (!runnable) return;
 

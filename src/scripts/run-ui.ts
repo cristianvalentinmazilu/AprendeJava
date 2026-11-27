@@ -25,6 +25,18 @@ export function createConsole(): HTMLElement {
   return el;
 }
 
+/** Estado inicial: la consola espera a que pulses Ejecutar. */
+export function consoleIdle(con: HTMLElement, fileName = 'Main.java') {
+  con.hidden = false;
+  con.querySelector('.console-cmd')!.textContent = `$ javac ${fileName} && java ${fileName.replace('.java', '')}`;
+  const status = con.querySelector<HTMLElement>('.console-status')!;
+  status.dataset.state = 'idle';
+  status.textContent = 'Listo';
+  con.querySelector('.console-body')!.innerHTML =
+    '<span class="dim">Pulsa Ejecutar para compilar y ver aquí la salida de tu programa.</span>';
+  con.querySelector('.console-foot')!.textContent = '';
+}
+
 export function consoleRunning(con: HTMLElement, fileName = 'Main.java') {
   con.hidden = false;
   con.querySelector('.console-cmd')!.textContent = `$ javac ${fileName} && java ${fileName.replace('.java', '')}`;

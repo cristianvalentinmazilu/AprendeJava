@@ -299,6 +299,24 @@
   line-height: 1.4;
 }
 
+.lesson-num {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.report {
+  margin: 14px 0 0;
+  font-size: var(--step--1);
+  color: var(--ink-3);
+}
+
 /* Navegación anterior / siguiente: botones compactos a cada lado */
 .pager {
   display: flex;

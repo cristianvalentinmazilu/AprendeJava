@@ -5,6 +5,12 @@ export interface Credit {
   instagram: string;
 }
 
+/** Enlace para abrir una incidencia en GitHub con título y texto ya rellenos. */
+export function issueUrl(title: string, body: string): string {
+  const p = new URLSearchParams({ title, body });
+  return `${SITE.repoUrl}/issues/new?${p.toString()}`;
+}
+
 export const SITE = {
   name: 'Aprende Java',
   title: 'Aprende Java gratis, desde cero y en castellano',

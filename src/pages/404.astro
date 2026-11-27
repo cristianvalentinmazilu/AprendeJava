@@ -1,50 +1,168 @@
 ---
+import { Code } from 'astro:components';
 import Moka from '../components/Moka.astro';
 import Base from '../layouts/Base.astro';
-import { getCourse, lessonUrl, url } from '../lib/course';
+import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
 
-const { lessons } = await getCourse();
-const first = lessons.find((l) => l.ready);
+const { blocks, lessons } = await getCourse();
+const first = lessons.find((l) => l.ready) ?? lessons[0];
+const code = `Pagina pagina = paginas.get(url);
+if (pagina == null) {
+    // null: aquí no hay nada
+    throw new PaginaNoEncontradaException(url);
+}`;
+const destinations = [
+  { kind: 'Empieza el curso', title: first.title, text: 'La primera lección', href: lessonUrl(first.id) },
+  { kind: 'Tu cuenta', title: 'Progreso y certificado', text: 'Logros, exámenes y el PDF', href: url('/certificado/') },
+  { kind: 'Herramienta', title: 'Playground de Java', text: 'Ejecuta código al momento', href: url('/playground/') },
+  { kind: 'Referencia', title: 'Glosario de Java', text: 'Términos de la A a la Z', href: url('/glosario/') },
+];
 ---
 
 <Base title="Página no encontrada">
   <div class="page">
     <div class="nf">
-      <Moka mood="preocupada" class="nf-moka" />
-      <p class="nf-code">Exception in thread "main" PageNotFoundException</p>
-      <h1 class="lesson-title">Aquí no hay ninguna página</h1>
-      <p class="lesson-lead">
-        Puede que el enlace esté mal escrito o que la lección haya cambiado de sitio. Elige por dónde seguir o usa el
-        buscador de arriba.
-      </p>
-      <div class="nf-links">
-        {first && <a class="btn btn-primary" href={lessonUrl(first.id)}>Ir a la primera lección</a>}
-        <a class="btn btn-secondary" href={url('/#temario')}>Ver el temario</a>
-        <a class="btn btn-ghost" href={url('/glosario/')}>Glosario</a>
+      <div class="nf-top">
+        <Moka mood="preocupada" class="nf-moka" />
+        <div>
+          <p class="nf-code">Exception in thread "main" PaginaNoEncontradaException: 404</p>
+          <h1 class="lesson-title">Aquí no hay ninguna página</h1>
+        </div>
       </div>
+      <p class="lesson-lead">
+        No hay ninguna lección ni recurso en esta dirección. El curso sigue en su sitio: elige un destino o usa el menú de
+        la izquierda.
+      </p>
+      <div class="nf-snippet"><Code code={code} lang="java" theme="css-variables" /></div>
+
+      <h2 class="nf-h2">Sigue por aquí</h2>
+      <ul class="nf-dest">
+        {
+          destinations.map((d) => (
+            <li>
+              <a href={d.href}>
+                <span class="nf-kind">{d.kind}</span>
+                <strong>{d.title}</strong>
+                <span class="nf-text">{d.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 class="nf-h2">El curso por bloques</h2>
+      <ol class="nf-blocks">
+        {
+          blocks.map((b) => {
+            const start = b.lessons.find((l) => l.ready) ?? b.lessons[0];
+            return (
+              <li>
+                <span class="nf-num">{b.number}</span>
+                <div>
+                  <strong>{b.title}</strong>
+                  <p>{b.summary}</p>
+                  <p class="nf-links">
+                    {start && <a href={lessonUrl(start.id)}>{start.title}</a>}
+                    {b.examReady && (
+                      <>
+                        {', '}
+                        <a href={examUrl(b.id)}>Examen: {b.title}</a>
+                      </>
+                    )}
+                  </p>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ol>
+      <a class="btn btn-secondary" href={url('/')}>Volver al inicio</a>
     </div>
   </div>
 </Base>
 
 <style>
   .nf {
-    max-width: 640px;
-    margin: 24px auto 0;
+    max-width: 760px;
+    margin: 0 auto;
   }
-  .nf :global(.nf-moka) {
-    width: 110px;
-    height: 110px;
+  .nf-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .nf-top :global(.nf-moka) {
+    width: 90px;
+    height: 90px;
+    flex: none;
   }
   .nf-code {
-    margin: 18px 0 10px;
+    margin: 0 0 8px;
     font-family: var(--font-mono);
     font-size: var(--step--1);
     color: var(--red);
+    overflow-wrap: anywhere;
   }
-  .nf-links {
-    display: flex;
-    flex-wrap: wrap;
+  .nf-snippet {
+    margin-top: 20px;
+  }
+  .nf-h2 {
+    font-size: var(--step-2);
+    margin: 36px 0 14px;
+  }
+  .nf-dest {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 10px;
-    margin-top: 24px;
+  }
+  .nf-dest a {
+    display: grid;
+    gap: 2px;
+    height: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nf-dest a:hover {
+    border-color: var(--blue);
+  }
+  .nf-kind {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--red);
+  }
+  .nf-text {
+    font-size: var(--step--1);
+    color: var(--ink-2);
+  }
+  .nf-blocks {
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .nf-blocks li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+  }
+  .nf-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: var(--red);
+    line-height: 1;
+  }
+  .nf-blocks p {
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: var(--step--1);
   }
 </style>

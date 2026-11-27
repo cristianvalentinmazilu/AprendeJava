@@ -74,8 +74,15 @@ const faqs = [
           }
           <a class="btn btn-secondary btn-big" href="#temario">Ver el temario</a>
         </div>
-        <p class="hero-facts">
-          {ready.length} lecciones y {totalExercises} retos ya disponibles, y más en camino.
+        <ul class="hero-facts" aria-label="El curso en cifras">
+          <li>Curso gratuito</li>
+          <li>{ready.length} lecciones</li>
+          <li>{totalExercises} retos</li>
+          <li><a href={url('/certificado/')}>Certificado</a></li>
+        </ul>
+        <p class="hero-more">
+          <a href={url('/playground/')}>Probar el playground</a>
+          <a href={url('/glosario/')}>Ver el glosario</a>
         </p>
       </div>
 
@@ -364,8 +371,29 @@ const faqs = [
     font-size: var(--step-1);
   }
   .hero-facts {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     margin: 18px 0 0;
-    color: var(--ink-3);
+    color: var(--ink-2);
+    font-size: var(--step--1);
+    font-family: var(--font-mono);
+  }
+  .hero-facts li {
+    padding: 2px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .hero-facts a {
+    color: inherit;
+  }
+  .hero-more {
+    display: flex;
+    gap: 18px;
+    margin: 12px 0 0;
     font-size: var(--step--1);
   }
   .hero-card {

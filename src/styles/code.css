@@ -57,6 +57,38 @@ pre.astro-code code {
   flex: none;
 }
 
+.code-plain {
+  position: relative;
+}
+
+.prose .code-plain {
+  margin-top: 1.2em;
+}
+
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.code-plain > .code-lang {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  pointer-events: none;
+}
+
+.code-lang-bar {
+  margin-left: auto;
+  padding-right: 6px;
+}
+
+.code-lang-bar + .code-actions {
+  margin-left: 4px;
+}
+
 .code-note {
   color: var(--ink-3);
   font-size: 0.8rem;

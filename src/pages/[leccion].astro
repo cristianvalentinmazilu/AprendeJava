@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import Moka from '../components/Moka.astro';
 import { mdxComponents } from '../components/mdx';
 import { blockById } from '../data/blocks';
+import { SITE, issueUrl } from '../data/site';
 import Base from '../layouts/Base.astro';
 import { getCourse, lessonBlock, lessonSlug, neighbours, url, type LessonEntry } from '../lib/course';
 
@@ -20,7 +21,8 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const slug = lessonSlug(entry.id);
 const block = blockById(lessonBlock(entry.id))!;
-const { blocks } = await getCourse();
+const { blocks, lessons: allLessons } = await getCourse();
+const lessonIndex = allLessons.find((l) => l.id === entry.id)!.index;
 const blockLessons = blocks.find((b) => b.id === block.id)!.lessons;
 const position = blockLessons.findIndex((l) => l.slug === slug) + 1;
 const { prev, next } = await neighbours(slug);
@@ -36,7 +38,8 @@ const toc = headings.filter((h) => h.depth === 2);
       <article data-lesson-page={slug} data-exercises={exercises.map((e) => e.id).join(',')}>
         <header class="lesson-head">
           <p class="lesson-kicker">
-            <a href={url('/#temario')}>Bloque {block.number}: {block.title}</a>, lección {position} de {blockLessons.length}
+            <span class="lesson-num">Lección {String(lessonIndex).padStart(2, '0')} de {allLessons.length}</span>
+            <a href={url('/#temario')}>Bloque {block.number}: {block.title}</a>
           </p>
           <h1 class="lesson-title">{entry.data.title}</h1>
           <p class="lesson-lead">{entry.data.description}</p>
@@ -76,7 +79,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
         {
           ready && exercises.length > 0 && (
-            <Exercises lesson={slug} exercises={exercises} nextUrl={next?.href} nextTitle={next?.title} />
+            <Exercises lesson={slug} lessonTitle={entry.data.title} exercises={exercises} nextUrl={next?.href} nextTitle={next?.title} />
           )
         }
 
@@ -88,6 +91,17 @@ const toc = headings.filter((h) => h.depth === 2);
                 Marcar como leída
               </button>
             </div>
+          )
+        }
+
+        {
+          SITE.repoUrl && (
+            <p class="report">
+              ¿Has encontrado un error en esta lección?{' '}
+              <a href={issueUrl(`Error en la lección «${entry.data.title}»`, `Lección: ${url(`/${slug}/`)}\n\nQué he visto:\n`)} target="_blank" rel="noopener noreferrer">
+                Avísanos
+              </a>
+            </p>
           )
         }
 
