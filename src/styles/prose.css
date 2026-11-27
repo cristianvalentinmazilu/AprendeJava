@@ -299,22 +299,27 @@
   line-height: 1.4;
 }
 
-/* Navegación anterior / siguiente */
+/* Navegación anterior / siguiente: botones compactos a cada lado */
 .pager {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 48px;
 }
 
 .pager a {
-  display: block;
-  padding: 14px 16px;
+  display: inline-flex;
+  flex-direction: column;
+  max-width: min(100%, 300px);
+  padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   text-decoration: none;
   color: var(--ink);
   background: var(--surface);
+  font-size: var(--step--1);
+  line-height: 1.35;
 }
 
 .pager a:hover {
@@ -322,27 +327,43 @@
 }
 
 .pager small {
-  display: block;
   color: var(--ink-3);
-  font-size: var(--step--1);
-  margin-bottom: 2px;
+  font-size: 0.78rem;
 }
 
 .pager strong {
   font-weight: 750;
 }
 
-.pager .next {
-  text-align: right;
-  grid-column: 2;
+.pager .prev small::before {
+  content: '← ';
 }
 
-@media (max-width: 600px) {
-  .pager {
-    grid-template-columns: 1fr;
-  }
+.pager .next {
+  margin-left: auto;
+  text-align: right;
+}
 
-  .pager .next {
-    grid-column: 1;
-  }
+.pager .next small::after {
+  content: ' →';
+}
+
+/* Barra de progreso de lectura, pegada bajo la cabecera */
+.read-progress {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  z-index: 39;
+  height: 3px;
+  pointer-events: none;
+}
+
+.read-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--red);
+  transform-origin: left;
+  transform: scaleX(0);
 }

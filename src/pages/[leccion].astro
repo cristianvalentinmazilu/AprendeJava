@@ -30,6 +30,7 @@ const toc = headings.filter((h) => h.depth === 2);
 ---
 
 <Base title={entry.data.title} description={entry.data.description} currentSlug={slug}>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
   <div class="page">
     <div class="lesson-grid">
       <article data-lesson-page={slug} data-exercises={exercises.map((e) => e.id).join(',')}>

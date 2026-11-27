@@ -50,3 +50,24 @@ if (tocLinks.length) {
   );
   setActive();
 }
+
+// Barra de progreso de lectura: avanza según lo que has bajado por la lección.
+const bar = document.querySelector<HTMLElement>('.read-progress span');
+if (bar) {
+  let pending = false;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 1;
+    bar.style.transform = `scaleX(${ratio})`;
+    pending = false;
+  };
+  const onScroll = () => {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+}
