@@ -574,8 +574,13 @@ kbd {
   box-shadow: inset 3px 0 0 var(--blue);
 }
 
+/* Subrayado por debajo de las letras (sin tapar la «y» ni la «p»). */
 .side-link[aria-current='page'] .side-title {
-  background: linear-gradient(transparent 74%, color-mix(in srgb, var(--marker) 65%, transparent) 74%);
+  text-decoration: underline;
+  text-decoration-color: var(--marker);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
 }
 
 .side-link[data-soon='true'] {
