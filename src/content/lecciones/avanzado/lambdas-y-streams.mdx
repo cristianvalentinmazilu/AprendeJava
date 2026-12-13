@@ -1,29 +1,408 @@
 ---
 title: Lambdas y streams
-description: Pasa comportamiento como si fuera un dato con lambdas y procesa colecciones con filter, map y reduce.
+description: Pasa acciones como si fueran datos con lambdas y procesa listas encadenando filter, map y collect.
 order: 4
-minutes: 6
-status: borrador
+minutes: 7
+exercises:
+  - id: aprobados
+    title: Solo los aprobados
+    prompt: |
+      Completa `aprobados`: recibe una lista de notas y devuelve otra con las que son **5 o más**,
+      **ordenadas** de menor a mayor. Hazlo con un stream, sin bucles.
+    starter: |
+      import java.util.*;
+
+      public class Main {
+          static List<Integer> aprobados(List<Integer> notas) {
+
+              return notas;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(aprobados(List.of(8, 3, 5, 10, 4)));
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      public class Main {
+          static List<Integer> aprobados(List<Integer> notas) {
+              return notas.stream()
+                      .filter(n -> n >= 5)
+                      .sorted()
+                      .toList();
+          }
+
+          public static void main(String[] args) {
+              System.out.println(aprobados(List.of(8, 3, 5, 10, 4)));
+          }
+      }
+    tests:
+      - { call: 'Main.aprobados(List.of(8, 3, 5, 10, 4))', expected: 'List.of(5, 8, 10)', label: 'aprobados([8, 3, 5, 10, 4])' }
+      - { call: 'Main.aprobados(List.of(1, 2))', expected: 'List.of()', label: 'aprobados([1, 2])' }
+      - { call: 'Main.aprobados(List.of(7, 6))', expected: 'List.of(6, 7)', label: 'aprobados([7, 6])' }
+    mustContain:
+      - stream
+    mustNotContain:
+      - for
+      - while
+    hints:
+      - 'Empieza con `notas.stream()` y ve encadenando con puntos.'
+      - 'Filtra con `.filter(n -> n >= 5)`, ordena con `.sorted()` y termina con `.toList()`.'
+  - id: mayusculas
+    title: En mayúsculas y con comas
+    prompt: |
+      Completa `unir`: pasa cada nombre a mayúsculas y júntalos en un solo texto separados por `", "`.
+      Con `["ana", "leo"]` devuelve `"ANA, LEO"`.
+    starter: |
+      import java.util.*;
+      import java.util.stream.Collectors;
+
+      public class Main {
+          static String unir(List<String> nombres) {
+
+              return "";
+          }
+
+          public static void main(String[] args) {
+              System.out.println(unir(List.of("ana", "leo")));
+          }
+      }
+    solution: |
+      import java.util.*;
+      import java.util.stream.Collectors;
+
+      public class Main {
+          static String unir(List<String> nombres) {
+              return nombres.stream()
+                      .map(String::toUpperCase)
+                      .collect(Collectors.joining(", "));
+          }
+
+          public static void main(String[] args) {
+              System.out.println(unir(List.of("ana", "leo")));
+          }
+      }
+    tests:
+      - { call: 'Main.unir(List.of("ana", "leo"))', expected: '"ANA, LEO"', label: 'unir([ana, leo])' }
+      - { call: 'Main.unir(List.of("sol"))', expected: '"SOL"', label: 'unir([sol])' }
+      - { call: 'Main.unir(List.of())', expected: '""', label: 'unir([])' }
+    mustContain:
+      - map
+    hints:
+      - '`map` transforma cada elemento: `.map(n -> n.toUpperCase())`.'
+      - 'Para juntar textos: `.collect(Collectors.joining(", "))`.'
+  - id: total-carrito
+    title: El total del carrito
+    prompt: |
+      Con el `record Producto`, completa `total`: suma `precio * unidades` de los productos que **tengan unidades**
+      (más de 0).
+    starter: |
+      import java.util.*;
+
+      record Producto(String nombre, double precio, int unidades) { }
+
+      public class Main {
+          static double total(List<Producto> carrito) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(total(List.of(
+                  new Producto("Café", 1.5, 2),
+                  new Producto("Té", 2, 0),
+                  new Producto("Bollo", 2.5, 1)
+              )));
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      record Producto(String nombre, double precio, int unidades) { }
+
+      public class Main {
+          static double total(List<Producto> carrito) {
+              return carrito.stream()
+                      .filter(p -> p.unidades() > 0)
+                      .mapToDouble(p -> p.precio() * p.unidades())
+                      .sum();
+          }
+
+          public static void main(String[] args) {
+              System.out.println(total(List.of(
+                  new Producto("Café", 1.5, 2),
+                  new Producto("Té", 2, 0),
+                  new Producto("Bollo", 2.5, 1)
+              )));
+          }
+      }
+    tests:
+      - { call: 'Main.total(List.of(new Producto("Café", 1.5, 2), new Producto("Té", 2, 0), new Producto("Bollo", 2.5, 1)))', expected: '5.5', label: 'total(2 cafés, 0 tés, 1 bollo)' }
+      - { call: 'Main.total(List.of())', expected: '0.0', label: 'total(carrito vacío)' }
+      - { call: 'Main.total(List.of(new Producto("A", 10, 3)))', expected: '30.0', label: 'total(3 de 10 euros)' }
+    mustContain:
+      - stream
+    hints:
+      - 'Con números, `mapToDouble` te da acceso a `sum()`.'
+      - '`.mapToDouble(p -> p.precio() * p.unidades()).sum()`.'
+  - id: agrupar
+    title: Agrupar por longitud
+    prompt: |
+      Completa `porLongitud`: agrupa las palabras en un mapa donde la clave es su **longitud** y el valor,
+      la lista de palabras de esa longitud.
+    starter: |
+      import java.util.*;
+      import java.util.stream.Collectors;
+
+      public class Main {
+          static Map<Integer, List<String>> porLongitud(List<String> palabras) {
+
+              return Map.of();
+          }
+
+          public static void main(String[] args) {
+              System.out.println(porLongitud(List.of("sol", "mar", "luna")));
+          }
+      }
+    solution: |
+      import java.util.*;
+      import java.util.stream.Collectors;
+
+      public class Main {
+          static Map<Integer, List<String>> porLongitud(List<String> palabras) {
+              return palabras.stream()
+                      .collect(Collectors.groupingBy(String::length));
+          }
+
+          public static void main(String[] args) {
+              System.out.println(porLongitud(List.of("sol", "mar", "luna")));
+          }
+      }
+    tests:
+      - { call: 'Main.porLongitud(List.of("sol", "mar", "luna"))', expected: 'Map.of(3, List.of("sol", "mar"), 4, List.of("luna"))', label: 'porLongitud([sol, mar, luna])' }
+      - { call: 'Main.porLongitud(List.of("a"))', expected: 'Map.of(1, List.of("a"))', label: 'porLongitud([a])' }
+    mustContain:
+      - groupingBy
+    hints:
+      - '`Collectors.groupingBy(…)` recibe cómo se calcula la clave de cada elemento.'
+      - 'La longitud de una palabra: `p -> p.length()` o `String::length`.'
+  - id: buscar-optional
+    title: Puede que no esté
+    prompt: |
+      Completa `primeraLarga`: devuelve un `Optional` con la primera palabra de **más de 5 letras**.
+      Si no hay ninguna, el `Optional` irá vacío.
+    starter: |
+      import java.util.*;
+
+      public class Main {
+          static Optional<String> primeraLarga(List<String> palabras) {
+
+              return Optional.empty();
+          }
+
+          public static void main(String[] args) {
+              System.out.println(primeraLarga(List.of("sol", "montaña", "planeta")).orElse("ninguna"));
+              System.out.println(primeraLarga(List.of("sol")).orElse("ninguna"));
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      public class Main {
+          static Optional<String> primeraLarga(List<String> palabras) {
+              return palabras.stream()
+                      .filter(p -> p.length() > 5)
+                      .findFirst();
+          }
+
+          public static void main(String[] args) {
+              System.out.println(primeraLarga(List.of("sol", "montaña", "planeta")).orElse("ninguna"));
+              System.out.println(primeraLarga(List.of("sol")).orElse("ninguna"));
+          }
+      }
+    tests:
+      - { call: 'Main.primeraLarga(List.of("sol", "montaña", "planeta"))', expected: 'Optional.of("montaña")', label: 'primeraLarga([sol, montaña, planeta])' }
+      - { call: 'Main.primeraLarga(List.of("sol"))', expected: 'Optional.empty()', label: 'primeraLarga([sol])' }
+    hints:
+      - Filtra primero y quédate con el primer resultado.
+      - '`findFirst()` ya devuelve un `Optional`.'
 ---
 
-## Lo que aprenderás
+<Explicacion
+  codigo={`List<Integer> notas = List.of(8, 3, 5, 10);
+notas.stream()
+    .filter(n -> n >= 5)
+    .map(n -> n * 10)
+    .forEach(n -> System.out.println(n));`}
+  pasos={[
+    { visibles: 2, resaltar: [2], etiqueta: '8, 3, 5, 10', nota: 'Un stream es una cinta transportadora: los elementos pasan de uno en uno.' },
+    { visibles: 3, resaltar: [3], etiqueta: '8, 5, 10', nota: '`filter` deja pasar solo los que cumplen la condición. El 3 se queda fuera.' },
+    { visibles: 4, resaltar: [4], etiqueta: '80, 50, 100', nota: '`map` transforma cada elemento. Entran notas sobre 10 y salen sobre 100.' },
+    { resaltar: [5], salida: '80\n50\n100', nota: 'Al final decides qué hacer con lo que llega. La lista original no ha cambiado.' },
+  ]}
+/>
 
-- Qué es una lambda (`x -> x * 2`) y qué es una interfaz funcional.
-- Interfaces funcionales de Java: `Predicate`, `Function`, `Consumer` y `Supplier`.
-- Referencias a métodos: `System.out::println`.
-- Streams: `filter`, `map`, `sorted`, `limit` y `forEach`.
-- Operaciones finales: `count`, `sum`, `collect`, `reduce`.
-- Agrupar con `Collectors.groupingBy`.
-- `Optional` para valores que pueden no existir.
+## Una lambda es una acción que puedes pasar
 
-## Un adelanto
+Hasta ahora pasabas **datos** a los métodos. Con una **lambda** pasas **código**: qué hacer con cada elemento, qué condición cumplir, cómo ordenar.
 
-```java
+<CodigoAnotado
+  lineas={[
+    { c: 'n -> n * 2', n: 'recibe n, devuelve n * 2' },
+    { c: '(a, b) -> a + b', n: 'con dos parámetros, paréntesis' },
+    { c: '() -> "hola"', n: 'sin parámetros' },
+    { c: 'n -> { int d = n * 2; return d; }', n: 'con varias líneas, llaves y return' },
+  ]}
+/>
+
+```java run
+import java.util.*;
+
+List<String> nombres = new ArrayList<>(List.of("Leo", "Alejandra", "Mar"));
+
+nombres.forEach(n -> System.out.println("Hola, " + n));
+nombres.removeIf(n -> n.startsWith("L"));
+nombres.sort((a, b) -> a.length() - b.length());
+System.out.println(nombres);
+```
+
+Si la lambda solo llama a un método que ya existe, puedes escribir una **referencia a método** con `::`. Estas dos líneas hacen lo mismo:
+
+```java run
 import java.util.List;
 
-List<Integer> numeros = List.of(5, 12, 8, 3, 20);
-numeros.stream()
-       .filter(n -> n > 6)
-       .map(n -> n * 10)
-       .forEach(System.out::println);
+List<Integer> n = List.of(1, 2);
+n.forEach(x -> System.out.println(x));
+n.forEach(System.out::println);
 ```
+
+## Guardar una lambda
+
+Una lambda necesita un tipo, y ese tipo es una **interfaz funcional**: una interfaz con un solo método abstracto. Java trae las más útiles:
+
+| Interfaz | Recibe y devuelve | Se usa con |
+| --- | --- | --- |
+| `Predicate<T>` | un `T`, da `boolean` | `test` |
+| `Function<T, R>` | un `T`, da un `R` | `apply` |
+| `Consumer<T>` | un `T`, no da nada | `accept` |
+| `Supplier<T>` | nada, da un `T` | `get` |
+
+```java run
+import java.util.function.*;
+
+Predicate<Integer> esPar = n -> n % 2 == 0;
+Function<String, Integer> longitud = s -> s.length();
+Supplier<String> saludo = () -> "¡Hola!";
+
+System.out.println(esPar.test(8));
+System.out.println(longitud.apply("murciélago"));
+System.out.println(saludo.get());
+```
+
+<Cuidado>
+Una lambda puede leer variables de fuera, pero solo si **no cambian nunca**. Intentar sumar en un contador externo no compila.
+</Cuidado>
+
+```java run error
+import java.util.List;
+
+int suma = 0;
+List.of(1, 2, 3).forEach(n -> suma += n);
+System.out.println(suma);
+```
+
+## Streams: datos en una cinta
+
+Un **stream** procesa una colección encadenando pasos. Siempre tiene tres partes:
+
+<Cadena
+  etapas={[
+    { tipo: 'Origen', nombre: 'lista.stream()', detalle: 'de dónde salen', flecha: 'pasan por' },
+    { tipo: 'Pasos intermedios', nombre: 'filter, map, sorted', detalle: 'los que quieras', flecha: 'acaban en' },
+    { tipo: 'Operación final', nombre: 'toList, sum, forEach', detalle: 'solo una' },
+  ]}
+  titulo="Sin operación final, un stream no hace nada."
+/>
+
+```java run
+import java.util.*;
+
+record Alumno(String nombre, double nota) { }
+
+public class Main {
+    public static void main(String[] args) {
+        List<Alumno> clase = List.of(
+            new Alumno("Ana", 8.5),
+            new Alumno("Leo", 4),
+            new Alumno("Mar", 9.25),
+            new Alumno("Pau", 6)
+        );
+
+        List<String> mejores = clase.stream()
+                .filter(a -> a.nota() >= 5)
+                .sorted(Comparator.comparing(Alumno::nota).reversed())
+                .limit(2)
+                .map(Alumno::nombre)
+                .toList();
+
+        System.out.println(mejores);
+    }
+}
+```
+
+Se lee casi como una frase: de la clase, los aprobados, ordenados por nota de mayor a menor, los dos primeros, solo su nombre, en una lista.
+
+## Contar, sumar y resumir
+
+Con números, `mapToInt` y `mapToDouble` te dan `sum`, `average`, `max` y `min`:
+
+```java run
+import java.util.List;
+
+List<Integer> goles = List.of(2, 0, 3, 1);
+
+System.out.println(goles.stream().mapToInt(g -> g).sum());
+System.out.println(goles.stream().mapToInt(g -> g).average().orElse(0));
+System.out.println(goles.stream().filter(g -> g > 0).count());
+System.out.println(goles.stream().anyMatch(g -> g >= 3));
+```
+
+`reduce` sirve para cualquier otra combinación: parte de un valor y va juntando. `reduce(1, (a, b) -> a * b)` multiplica todos.
+
+## Agrupar con Collectors
+
+`collect` con **`Collectors`** crea mapas, textos y otros resúmenes:
+
+```java run
+import java.util.*;
+import java.util.stream.Collectors;
+
+List<String> animales = List.of("gato", "perro", "pato", "gallo", "pez");
+
+Map<Character, List<String>> porLetra = animales.stream()
+        .collect(Collectors.groupingBy(a -> a.charAt(0)));
+System.out.println(porLetra);
+
+String frase = animales.stream().collect(Collectors.joining(" y "));
+System.out.println(frase);
+```
+
+## Optional: quizá no haya nada
+
+Buscar el máximo de una lista vacía no tiene respuesta. En lugar de `null`, los streams devuelven un **`Optional`**: una caja que puede estar vacía y te obliga a pensar en ello.
+
+```java run
+import java.util.*;
+
+List<Integer> vacia = List.of();
+Optional<Integer> mayor = vacia.stream().max(Comparator.naturalOrder());
+
+System.out.println(mayor.isPresent());
+System.out.println(mayor.orElse(0));
+mayor.ifPresent(m -> System.out.println("El mayor es " + m));
+```
+
+<Truco>
+Un stream no siempre es mejor que un bucle. Para filtrar y transformar se lee de maravilla. Si necesitas varias cosas a la vez o salir a mitad, un `for` suele quedar más claro.
+</Truco>
