@@ -1,23 +1,261 @@
 ---
 title: Genéricos
-description: Escribe clases y métodos que funcionan con cualquier tipo sin perder la comprobación de tipos.
+description: Escribe clases y métodos que sirven para cualquier tipo sin renunciar a que el compilador te proteja.
 order: 3
 minutes: 5
-status: borrador
+exercises:
+  - id: caja
+    title: Una caja para todo
+    prompt: |
+      Convierte `Caja` en una clase **genérica** `Caja<T>` que guarde cualquier tipo:
+
+      - `guardar(T cosa)` guarda el contenido;
+      - `sacar()` lo devuelve y deja la caja vacía (`null`);
+      - `estaVacia()` dice si no hay nada.
+    starter: |
+      class Caja {
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Caja<String> c = new Caja<>();
+              System.out.println(c.estaVacia());
+              c.guardar("gafas");
+              System.out.println(c.sacar().toUpperCase());
+              System.out.println(c.estaVacia());
+              Caja<Integer> n = new Caja<>();
+              n.guardar(20);
+              System.out.println(n.sacar() + 1);
+          }
+      }
+    solution: |
+      class Caja<T> {
+          private T contenido;
+
+          void guardar(T cosa) {
+              contenido = cosa;
+          }
+
+          T sacar() {
+              T cosa = contenido;
+              contenido = null;
+              return cosa;
+          }
+
+          boolean estaVacia() {
+              return contenido == null;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Caja<String> c = new Caja<>();
+              System.out.println(c.estaVacia());
+              c.guardar("gafas");
+              System.out.println(c.sacar().toUpperCase());
+              System.out.println(c.estaVacia());
+              Caja<Integer> n = new Caja<>();
+              n.guardar(20);
+              System.out.println(n.sacar() + 1);
+          }
+      }
+    expectedOutput: |
+      true
+      GAFAS
+      true
+      21
+    hints:
+      - 'La cabecera es `class Caja<T>`, y `T` se usa como un tipo más: `private T contenido;`.'
+      - En `sacar`, guarda el contenido en una variable antes de ponerlo a `null`.
+  - id: ultimo
+    title: El último de cualquier lista
+    prompt: |
+      Escribe el método genérico `ultimo`: recibe una `List` de **cualquier tipo** y devuelve su último elemento,
+      o `null` si está vacía.
+    starter: |
+      import java.util.List;
+
+      public class Main {
+          // Escribe aquí el método ultimo
+
+
+          public static void main(String[] args) {
+              System.out.println(ultimo(List.of("a", "b", "c")));
+              System.out.println(ultimo(List.of(1, 2)) + 10);
+          }
+      }
+    solution: |
+      import java.util.List;
+
+      public class Main {
+          static <T> T ultimo(List<T> lista) {
+              if (lista.isEmpty()) {
+                  return null;
+              }
+              return lista.get(lista.size() - 1);
+          }
+
+          public static void main(String[] args) {
+              System.out.println(ultimo(List.of("a", "b", "c")));
+              System.out.println(ultimo(List.of(1, 2)) + 10);
+          }
+      }
+    tests:
+      - { call: 'Main.ultimo(List.of("a", "b", "c"))', expected: '"c"', label: 'ultimo([a, b, c])' }
+      - { call: 'Main.ultimo(List.of(1, 2)) + 10', expected: '12', label: 'ultimo([1, 2]) + 10' }
+      - { call: 'Main.ultimo(List.of())', expected: 'null', label: 'ultimo([])' }
+    hints:
+      - 'La cabecera: `static <T> T ultimo(List<T> lista)`. El primer `<T>` anuncia que el método es genérico.'
+      - 'La última posición es `lista.size() - 1`.'
+  - id: pareja
+    title: Parejas
+    prompt: |
+      Crea el `record` genérico `Pareja<A, B>` con `primero` y `segundo`, y añádele un método `girar()`
+      que devuelva una pareja nueva con los dos cambiados de sitio.
+    starter: |
+      // Escribe aquí el record Pareja
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Pareja<String, Integer> p = new Pareja<>("Ana", 31);
+              System.out.println(p);
+              System.out.println(p.girar());
+          }
+      }
+    solution: |
+      record Pareja<A, B>(A primero, B segundo) {
+          Pareja<B, A> girar() {
+              return new Pareja<>(segundo, primero);
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Pareja<String, Integer> p = new Pareja<>("Ana", 31);
+              System.out.println(p);
+              System.out.println(p.girar());
+          }
+      }
+    tests:
+      - { call: 'new Pareja<>("Ana", 31).girar().primero()', expected: '31' }
+      - { call: 'new Pareja<>("Ana", 31).girar().segundo()', expected: '"Ana"' }
+      - { call: 'new Pareja<>(1, 2)', expected: 'new Pareja<>(1, 2)' }
+    hints:
+      - 'Dos tipos van separados por una coma: `record Pareja<A, B>(A primero, B segundo) { … }`.'
+      - 'Al girar también se giran los tipos: el método devuelve `Pareja<B, A>`.'
+  - id: mayor
+    title: El mayor de lo que sea
+    prompt: |
+      Completa `mayor` para que funcione con cualquier tipo **que se pueda comparar**: números, textos…
+      La lista tendrá siempre al menos un elemento.
+    starter: |
+      import java.util.List;
+
+      public class Main {
+          static <T extends Comparable<T>> T mayor(List<T> lista) {
+
+              return lista.get(0);
+          }
+
+          public static void main(String[] args) {
+              System.out.println(mayor(List.of(4, 19, 7)));
+              System.out.println(mayor(List.of("pera", "uva", "kiwi")));
+          }
+      }
+    solution: |
+      import java.util.List;
+
+      public class Main {
+          static <T extends Comparable<T>> T mayor(List<T> lista) {
+              T mejor = lista.get(0);
+              for (T x : lista) {
+                  if (x.compareTo(mejor) > 0) {
+                      mejor = x;
+                  }
+              }
+              return mejor;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(mayor(List.of(4, 19, 7)));
+              System.out.println(mayor(List.of("pera", "uva", "kiwi")));
+          }
+      }
+    tests:
+      - { call: 'Main.mayor(List.of(4, 19, 7))', expected: '19', label: 'mayor([4, 19, 7])' }
+      - { call: 'Main.mayor(List.of("pera", "uva", "kiwi"))', expected: '"uva"', label: 'mayor([pera, uva, kiwi])' }
+      - { call: 'Main.mayor(List.of(-3))', expected: '-3', label: 'mayor([-3])' }
+    mustContain:
+      - compareTo
+    hints:
+      - Es el mismo algoritmo que buscar el mayor de un array, pero sin el operador `>`.
+      - '`x.compareTo(mejor) > 0` significa «`x` es mayor que `mejor`».'
 ---
 
-## Lo que aprenderás
+<Explicacion
+  codigo={`class Caja<T> {
+    private T contenido;
+    void guardar(T cosa) { contenido = cosa; }
+    T sacar() { return contenido; }
+}
+// en main:
+Caja<String> c = new Caja<>();
+c.guardar("gafas");
+String s = c.sacar();
+System.out.println(s);`}
+  pasos={[
+    { visibles: 1, resaltar: [1], etiqueta: 'T es un hueco', nota: '`T` no es un tipo: es un hueco que se rellenará más tarde.' },
+    { visibles: 5, resaltar: [2, 3, 4], etiqueta: 'se usa como un tipo', nota: 'Dentro de la clase, `T` vale para atributos, parámetros y lo que devuelven los métodos.' },
+    { visibles: 7, resaltar: [7], etiqueta: 'aquí T es String', nota: 'Al usarla rellenas el hueco. Esta caja solo admite textos.' },
+    { resaltar: [9, 10], salida: 'gafas', nota: 'Java ya sabe que sale un `String`. Sin conversiones y sin sorpresas.' },
+  ]}
+/>
 
-- Qué significa `<T>` en `ArrayList<String>` o `Map<String, Integer>`.
-- Crear una clase genérica, por ejemplo una `Caja<T>`.
-- Métodos genéricos.
-- Restringir tipos con `<T extends Comparable<T>>`.
-- Comodines: `<?>`, `<? extends T>` y `<? super T>`.
-- Por qué no se puede usar `int` como tipo genérico y qué son `Integer` y el *autoboxing*.
+## El problema que resuelven
 
-## Un adelanto
+Sin genéricos, para guardar «cualquier cosa» habría que usar `Object`, el padre de todas las clases. Funciona, pero el compilador ya no te ayuda y el error aparece al ejecutar:
 
-```java
+```java run error
+class CajaVieja {
+    Object contenido;
+}
+
+public class Main {
+    public static void main(String[] args) {
+        CajaVieja c = new CajaVieja();
+        c.contenido = 42;
+        String s = (String) c.contenido;   // compila… y explota
+        System.out.println(s);
+    }
+}
+```
+
+Con un **genérico**, el tipo se decide al usar la clase y el fallo sale **antes de ejecutar**. Es lo que ya hacías con `ArrayList<String>`:
+
+```java run error
+import java.util.*;
+
+List<String> nombres = new ArrayList<>();
+nombres.add("Ana");
+nombres.add(42);
+```
+
+## Tu primera clase genérica
+
+Entre ángulos, tras el nombre, pones un **parámetro de tipo**. Por costumbre es una letra: `T` de tipo, `E` de elemento, `K` y `V` de clave y valor.
+
+<Cadena
+  etapas={[
+    { tipo: 'La plantilla', nombre: 'Caja<T>', detalle: 'con un hueco', flecha: 'T = String' },
+    { tipo: 'Al usarla', nombre: 'Caja<String>', detalle: 'solo admite textos', flecha: 'sacar()' },
+    { tipo: 'Lo que sale', nombre: 'String', detalle: 'sin convertir nada' },
+  ]}
+  titulo="El hueco T se rellena al crear la caja."
+/>
+
+```java run
 class Caja<T> {
     private T contenido;
 
@@ -29,4 +267,105 @@ class Caja<T> {
         return contenido;
     }
 }
+
+public class Main {
+    public static void main(String[] args) {
+        Caja<String> texto = new Caja<>();
+        texto.guardar("gafas");
+        System.out.println(texto.sacar().length());
+
+        Caja<Integer> numero = new Caja<>();
+        numero.guardar(20);
+        System.out.println(numero.sacar() * 2);
+    }
+}
 ```
+
+En `new Caja<>()` no hace falta repetir el tipo: Java lo deduce de la izquierda. A esos ángulos vacíos se les llama **diamante**.
+
+<Cuidado>
+El hueco no admite primitivos: `Caja<int>` no compila. Usa su versión de clase: `Integer`, `Double`, `Boolean` o `Character`.
+</Cuidado>
+
+## Métodos genéricos
+
+Un método también puede tener su propio hueco. Se anuncia con `<T>` **delante** del tipo que devuelve:
+
+```java run
+import java.util.List;
+
+public class Main {
+    static <T> void mostrar(List<T> lista) {
+        for (T x : lista) {
+            System.out.print("[" + x + "] ");
+        }
+        System.out.println();
+    }
+
+    static <T> T primero(List<T> lista) {
+        return lista.get(0);
+    }
+
+    public static void main(String[] args) {
+        mostrar(List.of("a", "b"));
+        mostrar(List.of(1, 2, 3));
+        System.out.println(primero(List.of("sol", "luna")).toUpperCase());
+    }
+}
+```
+
+## Poner condiciones al hueco
+
+A veces no vale cualquier tipo. Con **`extends`** exiges que sea de una clase o cumpla una interfaz. Así puedes usar sus métodos:
+
+```java run
+import java.util.List;
+
+public class Main {
+    static <T extends Number> double sumar(List<T> numeros) {
+        double total = 0;
+        for (T n : numeros) {
+            total += n.doubleValue();   // todo Number tiene este método
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(sumar(List.of(1, 2, 3)));
+        System.out.println(sumar(List.of(0.5, 2.25)));
+    }
+}
+```
+
+La condición más habitual es `<T extends Comparable<T>>`: «cualquier cosa que sepa compararse con las de su tipo».
+
+## Comodines
+
+Un detalle que sorprende: aunque `Integer` es un `Number`, una `List<Integer>` **no es** una `List<Number>`. Si lo fuera, podrías meterle decimales. Para aceptar listas de cualquier hijo se usa el **comodín** `?`:
+
+```java run
+import java.util.List;
+
+public class Main {
+    static void mostrarTodos(List<? extends Number> numeros) {
+        for (Number n : numeros) {
+            System.out.println(n);
+        }
+    }
+
+    public static void main(String[] args) {
+        mostrarTodos(List.of(1, 2));
+        mostrarTodos(List.of(3.5));
+    }
+}
+```
+
+| Se escribe | Se lee |
+| --- | --- |
+| `List<?>` | lista de algo, no sé qué |
+| `List<? extends Number>` | lista de `Number` o de sus hijos: sirve para **leer** |
+| `List<? super Integer>` | lista de `Integer` o de sus padres: sirve para **añadir** enteros |
+
+<Truco>
+No te obsesiones con los comodines: los verás sobre todo en la documentación de Java. En tu código, `List<String>` o un `<T>` sencillo resuelven casi todo.
+</Truco>
