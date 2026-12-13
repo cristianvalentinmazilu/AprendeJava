@@ -215,7 +215,7 @@ System.out.println(s);`}
 
 ## El problema que resuelven
 
-Sin genéricos, para guardar «cualquier cosa» habría que usar `Object`, el padre de todas las clases. Funciona, pero el compilador ya no te ayuda y el error aparece al ejecutar:
+Sin genéricos, para guardar «cualquier cosa» habría que usar `Object`, el padre de todas las clases. Funciona, pero el <Termino id="compilador">compilador</Termino> ya no te ayuda y el error aparece al ejecutar:
 
 ```java run error
 class CajaVieja {
@@ -284,7 +284,7 @@ public class Main {
 En `new Caja<>()` no hace falta repetir el tipo: Java lo deduce de la izquierda. A esos ángulos vacíos se les llama **diamante**.
 
 <Cuidado>
-El hueco no admite primitivos: `Caja<int>` no compila. Usa su versión de clase: `Integer`, `Double`, `Boolean` o `Character`.
+El hueco no admite <Termino id="primitivo">primitivos</Termino>: `Caja<int>` no compila. Usa su versión de clase: `Integer`, `Double`, `Boolean` o `Character`.
 </Cuidado>
 
 ## Métodos genéricos
@@ -316,7 +316,7 @@ public class Main {
 
 ## Poner condiciones al hueco
 
-A veces no vale cualquier tipo. Con **`extends`** exiges que sea de una clase o cumpla una interfaz. Así puedes usar sus métodos:
+A veces no vale cualquier tipo. Con **`extends`** exiges que sea de una clase o cumpla una <Termino id="interfaz">interfaz</Termino>. Así puedes usar sus métodos:
 
 ```java run
 import java.util.List;

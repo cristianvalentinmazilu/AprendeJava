@@ -268,7 +268,7 @@ for (String linea : Files.readAllLines(ruta)) {
 
 ## Las cosas fallan: IOException
 
-El disco es un mundo exterior: el fichero puede no existir, estar protegido o no caber. Por eso casi todo en `Files` lanza **`IOException`**, una excepción comprobada que Java te obliga a tratar:
+El disco es un mundo exterior: el fichero puede no existir, estar protegido o no caber. Por eso casi todo en `Files` lanza **`IOException`**, una <Termino id="excepcion">excepción comprobada</Termino> que Java te obliga a tratar:
 
 ```java run
 import java.io.IOException;

@@ -184,7 +184,7 @@ System.out.println(cola);`}
 
 ## ArrayList: una lista que crece
 
-Los arrays tienen un problema: su tamaño no cambia. Para una lista de la compra o los mensajes de un chat necesitas algo que crezca. Eso es **`ArrayList`**:
+Los <Termino id="array">arrays</Termino> tienen un problema: su tamaño no cambia. Para una lista de la compra o los mensajes de un chat necesitas algo que crezca. Eso es **`ArrayList`**:
 
 ```java run
 import java.util.ArrayList;
@@ -202,7 +202,7 @@ System.out.println(nombres.contains("Mar"));
 System.out.println(nombres + ", son " + nombres.size());
 ```
 
-Entre los ángulos `< >` va el **tipo de lo que guarda**. No puede ser un primitivo: en lugar de `int` se escribe **`Integer`**, en lugar de `double`, `Double`, y en lugar de `boolean`, `Boolean`. Java convierte de uno a otro solo.
+Entre los ángulos `< >` va el **tipo de lo que guarda**. No puede ser un <Termino id="primitivo">primitivo</Termino>: en lugar de `int` se escribe **`Integer`**, en lugar de `double`, `Double`, y en lugar de `boolean`, `Boolean`. Java convierte de uno a otro solo.
 
 | Con un array | Con una lista |
 | --- | --- |
@@ -212,7 +212,7 @@ Entre los ángulos `< >` va el **tipo de lo que guarda**. No puede ser un primit
 | no puede crecer | `lista.add(x)` |
 
 <Nota title="¿Por qué List a la izquierda?">
-`List` es la interfaz y `ArrayList`, la clase que la cumple. Declarar la variable como `List` te deja cambiar de clase más adelante sin tocar el resto del código.
+`List` es la <Termino id="interfaz">interfaz</Termino> y `ArrayList`, la clase que la cumple. Declarar la variable como `List` te deja cambiar de clase más adelante sin tocar el resto del código.
 </Nota>
 
 ## Recorrer y ordenar

@@ -10,6 +10,7 @@ import Maquina from './Maquina.astro';
 import Nota from './Nota.astro';
 import Pasos from './Pasos.astro';
 import Recorrido from './Recorrido.astro';
+import Termino from './Termino.astro';
 import Truco from './Truco.astro';
 import Variables from './Variables.astro';
 
@@ -25,6 +26,7 @@ export const mdxComponents = {
   Nota,
   Pasos,
   Recorrido,
+  Termino,
   Truco,
   Variables,
 };

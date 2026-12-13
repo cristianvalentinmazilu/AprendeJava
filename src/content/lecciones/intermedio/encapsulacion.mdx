@@ -278,7 +278,7 @@ System.out.println(cuenta.getSaldo());`}
 
 ## El problema: todo a la vista
 
-En las lecciones anteriores cualquiera podía cambiar los atributos. Mira lo que pasa:
+En las lecciones anteriores cualquiera podía cambiar los <Termino id="atributo">atributos</Termino>. Mira lo que pasa:
 
 ```java run
 class Cuenta {
@@ -368,7 +368,7 @@ No crees un setter para todo por costumbre. `Persona` no tiene `setNombre` a pro
 
 Regla práctica: **atributos `private`, métodos útiles `public`**. Abre algo más solo si lo necesitas.
 
-Un **paquete** es una carpeta de clases, y se declara en la primera línea del fichero: `package tienda;`. Para usar una clase de otro paquete escribes su `import`, como hacías con `java.util.Scanner`.
+Un **paquete** es una carpeta de clases, y se declara en la primera línea del fichero: `package tienda;`. Para usar una clase de otro <Termino id="import">paquete</Termino> escribes su `import`, como hacías con `java.util.Scanner`.
 
 ## Objetos que no cambian
 
@@ -383,7 +383,7 @@ String grande = saludo.toUpperCase();
 System.out.println(grande);
 ```
 
-Para clases que solo guardan datos, Java tiene un atajo: el **`record`**. Crea por ti los atributos privados y finales, el constructor, los métodos para leerlos, `equals` y `toString`:
+Para clases que solo guardan datos, Java tiene un atajo: el **`record`**. Crea por ti los atributos privados y finales, el <Termino id="constructor">constructor</Termino>, los métodos para leerlos, `equals` y `toString`:
 
 ```java run
 record Producto(String nombre, double precio) { }

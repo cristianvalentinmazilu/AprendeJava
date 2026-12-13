@@ -211,7 +211,7 @@ double mal = 7 / 2;            // primero 7 / 2 = 3, luego se guarda como 3.0
 System.out.println(mal);
 ```
 
-Basta con que **uno** de los dos números sea `double` para que la división tenga decimales. Si tienes variables `int`, puedes convertir una con un cast: `(double) suma / total`.
+Basta con que **uno** de los dos números sea `double` para que la división tenga decimales. Si tienes variables `int`, puedes convertir una con un <Termino id="cast">cast</Termino>: `(double) suma / total`.
 
 ## Para qué sirve el resto `%`
 
@@ -302,7 +302,7 @@ System.out.println(!tieneCarnet);               // no tiene carnet: true
 
 ## El + con textos
 
-Con números, `+` suma. Si hay un texto de por medio, **junta** (concatena). Java evalúa de izquierda a derecha, y eso da sorpresas:
+Con números, `+` suma. Si hay un texto de por medio, **junta** (<Termino id="concatenar">concatena</Termino>). Java evalúa de izquierda a derecha, y eso da sorpresas:
 
 <Pasos
   pasos={['"Total: " + 2 + 3', '"Total: 2" + 3', '"Total: 23"']}

@@ -375,14 +375,14 @@ public class Main {
 ```
 
 <Truco title="La prueba del «es un»">
-Hereda solo si la frase tiene sentido: un gato **es un** animal, sí. Un coche **es un** motor, no: un coche **tiene un** motor, así que el motor sería un atributo.
+Hereda solo si la frase tiene sentido: un gato **es un** animal, sí. Un coche **es un** motor, no: un coche **tiene un** motor, así que el motor sería un <Termino id="atributo">atributo</Termino>.
 </Truco>
 
 Cada clase puede tener **un solo padre**. Si no escribes `extends`, el padre es `Object`, la clase de la que vienen todas. Por eso cualquier objeto tiene `toString` y `equals`.
 
 ## super: hablar con el padre
 
-Los constructores **no se heredan**. La hija tiene el suyo y, en la primera línea, llama al del padre con **`super(…)`** para que prepare su parte:
+Los <Termino id="constructor">constructores</Termino> **no se heredan**. La hija tiene el suyo y, en la primera línea, llama al del padre con **`super(…)`** para que prepare su parte:
 
 ```java run
 class Animal {

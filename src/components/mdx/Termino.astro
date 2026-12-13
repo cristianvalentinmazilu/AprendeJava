@@ -1,0 +1,85 @@
+---
+// Término del glosario dentro de una lección: al pulsarlo (o pasar el ratón) sale su definición.
+// Usa la API popover del navegador: teclado, Esc y táctil funcionan sin más. Si el id no existe, el build falla.
+import { getEntry } from 'astro:content';
+import { marked } from 'marked';
+import { url } from '../../lib/course';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const term = await getEntry('glossary', id);
+if (!term) throw new Error(`<Termino id="${id}">: no está en el glosario`);
+const pid = `termino-${id}`;
+---
+
+<button type="button" class="term" popovertarget={pid}><slot /></button><span class="term-pop" id={pid} popover role="note"><strong>{term.data.term}</strong> <span set:html={marked.parseInline(term.data.definition)} /> <a href={url(`/glosario/#${id}`)}>Ver en el glosario</a></span>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.term').forEach((btn) => {
+    const pop = document.getElementById(btn.getAttribute('popovertarget')!)!;
+    let timer: number | undefined;
+    const isOpen = () => pop.matches(':popover-open');
+
+    pop.addEventListener('toggle', () => {
+      if (!isOpen()) return;
+      const b = btn.getBoundingClientRect();
+      const left = Math.min(Math.max(8, b.left), window.innerWidth - pop.offsetWidth - 8);
+      const below = b.bottom + 6;
+      const top = below + pop.offsetHeight > window.innerHeight ? b.top - pop.offsetHeight - 6 : below;
+      pop.style.left = `${left}px`;
+      pop.style.top = `${Math.max(8, top)}px`;
+    });
+    window.addEventListener('scroll', () => isOpen() && pop.hidePopover(), { passive: true });
+
+    // Con ratón también se abre al pasar por encima; en táctil basta con tocar.
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const later = (fn: () => void, ms: number) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(fn, ms);
+    };
+    btn.addEventListener('mouseenter', () => later(() => !isOpen() && pop.showPopover(), 250));
+    btn.addEventListener('mouseleave', () => later(() => isOpen() && pop.hidePopover(), 250));
+    pop.addEventListener('mouseenter', () => clearTimeout(timer));
+    pop.addEventListener('mouseleave', () => later(() => isOpen() && pop.hidePopover(), 250));
+  });
+</script>
+
+<style>
+  .term {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: help;
+    text-decoration: underline dotted var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .term-pop {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: min(340px, calc(100vw - 16px));
+    padding: 12px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--step--1);
+    line-height: 1.5;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  }
+  .term-pop strong {
+    display: block;
+    font-family: var(--font-mono);
+    color: var(--blue);
+  }
+  .term-pop a {
+    display: block;
+    margin-top: 6px;
+  }
+</style>
