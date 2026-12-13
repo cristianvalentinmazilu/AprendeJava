@@ -1,34 +1,441 @@
 ---
 title: Encapsulación
-description: Protege los datos de tus objetos con private, getters y setters, y decide qué parte de una clase es pública.
+description: Protege los datos de tus objetos con private, ofrece getters y setters que validan y crea objetos que no cambian.
 order: 5
 minutes: 5
-status: borrador
+exercises:
+  - id: termometro
+    title: Un termómetro a prueba de errores
+    prompt: |
+      Completa `Termometro`:
+
+      - `grados` es **privado** y empieza en 0;
+      - `getGrados()` lo devuelve;
+      - `setGrados(double g)` lo cambia **solo si** está entre -50 y 60, ambos incluidos; si no, lo deja como estaba.
+    starter: |
+      class Termometro {
+          double grados;
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Termometro t = new Termometro();
+              t.setGrados(21.5);
+              System.out.println(t.getGrados());
+              t.setGrados(900);
+              System.out.println(t.getGrados());
+          }
+      }
+    solution: |
+      class Termometro {
+          private double grados;
+
+          public double getGrados() {
+              return grados;
+          }
+
+          public void setGrados(double g) {
+              if (g >= -50 && g <= 60) {
+                  grados = g;
+              }
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Termometro t = new Termometro();
+              t.setGrados(21.5);
+              System.out.println(t.getGrados());
+              t.setGrados(900);
+              System.out.println(t.getGrados());
+          }
+      }
+    expectedOutput: |
+      21.5
+      21.5
+    mustContain:
+      - private
+      - pattern: '<\s*=\s*60|60\s*>\s*=|>\s*60'
+        regex: true
+        message: Comprueba en el setter que los grados no pasen de 60.
+    hints:
+      - Añade `private` delante del atributo.
+      - 'El setter comprueba antes de guardar: `if (g >= -50 && g <= 60) { grados = g; }`.'
+  - id: hucha
+    title: La hucha
+    prompt: |
+      Escribe la clase `Hucha` con un `total` privado (en céntimos, `int`):
+
+      - `meter(int centimos)` suma la cantidad solo si es **positiva**;
+      - `getTotal()` devuelve el total;
+      - `romper()` devuelve todo el dinero y deja la hucha **a cero**.
+
+      No pongas `setTotal`: nadie debería poder inventarse el saldo.
+    starter: |
+      // Escribe aquí la clase Hucha
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Hucha h = new Hucha();
+              h.meter(200);
+              h.meter(-500);
+              h.meter(50);
+              System.out.println(h.getTotal());
+              System.out.println(h.romper());
+              System.out.println(h.getTotal());
+          }
+      }
+    solution: |
+      class Hucha {
+          private int total;
+
+          public void meter(int centimos) {
+              if (centimos > 0) {
+                  total += centimos;
+              }
+          }
+
+          public int getTotal() {
+              return total;
+          }
+
+          public int romper() {
+              int sacado = total;
+              total = 0;
+              return sacado;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Hucha h = new Hucha();
+              h.meter(200);
+              h.meter(-500);
+              h.meter(50);
+              System.out.println(h.getTotal());
+              System.out.println(h.romper());
+              System.out.println(h.getTotal());
+          }
+      }
+    expectedOutput: |
+      250
+      250
+      0
+    mustContain:
+      - private
+    mustNotContain:
+      - setTotal
+    hints:
+      - Si pones el total a 0 y luego haces `return total`, devuelves 0. Guarda antes el valor en otra variable.
+      - '`int sacado = total; total = 0; return sacado;`.'
+  - id: entradas
+    title: Entradas numeradas
+    prompt: |
+      Cada `Entrada` nueva recibe un número automático: la primera es la 1, la segunda la 2…
+
+      Usa un atributo **`static`** para contar cuántas se han creado, y uno normal y `final` para el número de cada una.
+      Escribe también `getNumero()` y el método `static` `getVendidas()`.
+    starter: |
+      class Entrada {
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Entrada a = new Entrada();
+              Entrada b = new Entrada();
+              Entrada c = new Entrada();
+              System.out.println(a.getNumero() + " " + b.getNumero() + " " + c.getNumero());
+              System.out.println("Vendidas: " + Entrada.getVendidas());
+          }
+      }
+    solution: |
+      class Entrada {
+          private static int vendidas = 0;
+          private final int numero;
+
+          Entrada() {
+              vendidas++;
+              numero = vendidas;
+          }
+
+          public int getNumero() {
+              return numero;
+          }
+
+          public static int getVendidas() {
+              return vendidas;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Entrada a = new Entrada();
+              Entrada b = new Entrada();
+              Entrada c = new Entrada();
+              System.out.println(a.getNumero() + " " + b.getNumero() + " " + c.getNumero());
+              System.out.println("Vendidas: " + Entrada.getVendidas());
+          }
+      }
+    expectedOutput: |
+      1 2 3
+      Vendidas: 3
+    mustContain:
+      - private
+      - pattern: 'static\s+int\s+\w+\s*(=|;)'
+        regex: true
+        message: El contador debe ser un atributo `static`, compartido por todas las entradas.
+    hints:
+      - 'El contador es de la clase: `private static int vendidas = 0;`.'
+      - En el constructor, suma 1 al contador y copia su valor en `numero`.
+  - id: dinero
+    title: Dinero que no cambia
+    prompt: |
+      Completa `Dinero` como clase **inmutable**: el atributo `centimos` es privado y `final`, y `sumar` **no modifica**
+      el objeto, sino que devuelve uno **nuevo** con la suma.
+    starter: |
+      class Dinero {
+          int centimos;
+
+          Dinero(int centimos) {
+              this.centimos = centimos;
+          }
+
+          int getCentimos() {
+              return centimos;
+          }
+
+          Dinero sumar(Dinero otro) {
+
+              return this;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Dinero cafe = new Dinero(140);
+              Dinero total = cafe.sumar(new Dinero(60));
+              System.out.println(cafe.getCentimos() + " " + total.getCentimos());
+          }
+      }
+    solution: |
+      class Dinero {
+          private final int centimos;
+
+          Dinero(int centimos) {
+              this.centimos = centimos;
+          }
+
+          int getCentimos() {
+              return centimos;
+          }
+
+          Dinero sumar(Dinero otro) {
+              return new Dinero(centimos + otro.centimos);
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Dinero cafe = new Dinero(140);
+              Dinero total = cafe.sumar(new Dinero(60));
+              System.out.println(cafe.getCentimos() + " " + total.getCentimos());
+          }
+      }
+    expectedOutput: 140 200
+    mustContain:
+      - final
+      - private
+    hints:
+      - 'Declara `private final int centimos;`. Así ni tú puedes cambiarlo por error.'
+      - 'En `sumar`, crea el resultado: `return new Dinero(centimos + otro.centimos);`.'
 ---
 
-## Lo que aprenderás
-
-- Por qué no conviene que cualquiera cambie los atributos de un objeto.
-- Los modificadores de acceso: `public`, `private`, `protected` y el acceso por defecto.
-- Getters y setters, y cómo validar datos en un setter.
-- Objetos inmutables con atributos `final`.
-- Paquetes (`package`) e `import` de tus propias clases.
-- Atributos y métodos `static` compartidos por todos los objetos.
-
-## Un adelanto
-
-```java
-class CuentaBancaria {
+<Explicacion
+  codigo={`class Cuenta {
     private double saldo;
-
     public double getSaldo() {
         return saldo;
     }
+    public void ingresar(double c) {
+        if (c > 0) saldo += c;
+    }
+}
+// en main:
+Cuenta cuenta = new Cuenta();
+cuenta.ingresar(50);
+cuenta.ingresar(-900);
+System.out.println(cuenta.getSaldo());`}
+  pasos={[
+    { visibles: 2, resaltar: [2], etiqueta: 'solo para la clase', nota: 'Con `private`, nadie de fuera puede tocar el saldo directamente.' },
+    { visibles: 5, resaltar: [3, 4], etiqueta: 'mirar, sí', nota: 'Un getter deja leer el dato sin dar permiso para cambiarlo.' },
+    { visibles: 8, resaltar: [6, 7], etiqueta: 'cambiar, con condiciones', nota: 'La única puerta de entrada comprueba la cantidad antes de aceptarla.', animo: 'pensando' },
+    { resaltar: [13, 14], salida: '50.0', nota: 'El -900 se ha quedado fuera. El objeto se protege solo.' },
+  ]}
+/>
 
-    public void ingresar(double cantidad) {
-        if (cantidad > 0) {
-            saldo += cantidad;
-        }
+## El problema: todo a la vista
+
+En las lecciones anteriores cualquiera podía cambiar los atributos. Mira lo que pasa:
+
+```java run
+class Cuenta {
+    double saldo;
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Cuenta c = new Cuenta();
+        c.saldo = -5000;   // nadie lo impide
+        System.out.println(c.saldo);
     }
 }
 ```
+
+**Encapsular** es cerrar los datos dentro del objeto y dejar solo unas puertas controladas. Como una cafetera: tienes botones, no metes la mano en el circuito.
+
+## private y los getters
+
+Con **`private`**, un atributo solo se puede usar **dentro de su clase**. Desde fuera no compila:
+
+```java run error
+class Cuenta {
+    private double saldo;
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Cuenta c = new Cuenta();
+        c.saldo = -5000;
+    }
+}
+```
+
+Para leerlo se ofrece un **getter**, y para cambiarlo, un **setter** u otro método que **compruebe** el dato:
+
+```java run
+class Persona {
+    private String nombre;
+    private int edad;
+
+    Persona(String nombre, int edad) {
+        this.nombre = nombre;
+        setEdad(edad);
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public int getEdad() {
+        return edad;
+    }
+
+    public void setEdad(int edad) {
+        if (edad >= 0 && edad <= 130) {
+            this.edad = edad;
+        } else {
+            System.out.println("Edad no válida: " + edad);
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Persona p = new Persona("Nerea", 30);
+        p.setEdad(-4);
+        System.out.println(p.getNombre() + ", " + p.getEdad());
+    }
+}
+```
+
+El nombre del getter es `get` más el atributo: `getEdad`. Si es `boolean`, empieza por `is`: `isActivo`.
+
+<Truco>
+No crees un setter para todo por costumbre. `Persona` no tiene `setNombre` a propósito: si algo no debería cambiar, no ofrezcas la puerta. Y mejor `ingresar(50)` que `setSaldo(50)`: dice qué está pasando.
+</Truco>
+
+## Los cuatro niveles de acceso
+
+| Modificador | Quién lo ve |
+| --- | --- |
+| `private` | solo su propia clase |
+| *(nada)* | las clases de su mismo paquete |
+| `protected` | su paquete y sus clases hijas |
+| `public` | todo el mundo |
+
+Regla práctica: **atributos `private`, métodos útiles `public`**. Abre algo más solo si lo necesitas.
+
+Un **paquete** es una carpeta de clases, y se declara en la primera línea del fichero: `package tienda;`. Para usar una clase de otro paquete escribes su `import`, como hacías con `java.util.Scanner`.
+
+## Objetos que no cambian
+
+Si todos los atributos son `private final` y no hay setters, el objeto es **inmutable**: nace con unos datos y muere con ellos. Para «cambiarlo», se crea otro. `String` funciona así:
+
+```java run
+String saludo = "hola";
+saludo.toUpperCase();              // crea otro texto… y se pierde
+System.out.println(saludo);
+
+String grande = saludo.toUpperCase();
+System.out.println(grande);
+```
+
+Para clases que solo guardan datos, Java tiene un atajo: el **`record`**. Crea por ti los atributos privados y finales, el constructor, los métodos para leerlos, `equals` y `toString`:
+
+```java run
+record Producto(String nombre, double precio) { }
+
+public class Main {
+    public static void main(String[] args) {
+        Producto p = new Producto("Café", 1.4);
+        System.out.println(p.nombre());   // sin «get»
+        System.out.println(p);
+        System.out.println(p.equals(new Producto("Café", 1.4)));
+    }
+}
+```
+
+## Atributos static: uno para todos
+
+Un atributo normal es de cada objeto. Uno **`static`** es **de la clase**: hay uno solo y lo comparten todos. Sirve, por ejemplo, para contar:
+
+<Variables
+  vars={[
+    { tipo: 'static int', nombre: 'Taza.creadas', valor: '2' },
+    { tipo: 'int', nombre: 'a.numero', valor: '1' },
+    { tipo: 'int', nombre: 'b.numero', valor: '2' },
+  ]}
+  titulo="creadas es una sola caja compartida; cada taza tiene su propio numero."
+/>
+
+```java run
+class Taza {
+    private static int creadas = 0;
+    private final int numero;
+
+    Taza() {
+        creadas++;
+        numero = creadas;
+    }
+
+    int getNumero() { return numero; }
+
+    static int getCreadas() { return creadas; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Taza a = new Taza();
+        Taza b = new Taza();
+        System.out.println("Taza " + a.getNumero() + " y taza " + b.getNumero());
+        System.out.println("En total: " + Taza.getCreadas());
+    }
+}
+```
+
+<Cuidado>
+Un `static` que cambia es una variable global: cualquiera la modifica y cuesta saber quién ha sido. Resérvalo para constantes (`static final`) y contadores sencillos.
+</Cuidado>
