@@ -1,29 +1,342 @@
 ---
 title: Colecciones
-description: Listas que crecen, conjuntos sin repetidos y mapas clave-valor con ArrayList, HashSet y HashMap.
+description: Listas que crecen con ArrayList, conjuntos sin repetidos con HashSet y parejas clave-valor con HashMap.
 order: 1
-minutes: 6
-status: borrador
+minutes: 7
+exercises:
+  - id: lista-compra
+    title: La lista de la compra
+    prompt: |
+      Crea un `ArrayList` de textos y haz, en este orden:
+
+      1. añade `pan`, `leche` y `huevos`;
+      2. cambia `leche` por `avena` usando su posición;
+      3. quita `pan`;
+      4. muestra la lista y, en otra línea, cuántos elementos tiene.
+    starter: |
+      import java.util.ArrayList;
+      import java.util.List;
+
+      public class Main {
+          public static void main(String[] args) {
+              List<String> compra = new ArrayList<>();
+
+          }
+      }
+    solution: |
+      import java.util.ArrayList;
+      import java.util.List;
+
+      public class Main {
+          public static void main(String[] args) {
+              List<String> compra = new ArrayList<>();
+              compra.add("pan");
+              compra.add("leche");
+              compra.add("huevos");
+              compra.set(1, "avena");
+              compra.remove("pan");
+              System.out.println(compra);
+              System.out.println(compra.size());
+          }
+      }
+    expectedOutput: |
+      [avena, huevos]
+      2
+    mustContain:
+      - add
+      - set
+      - remove
+    hints:
+      - 'Para cambiar una posición: `compra.set(1, "avena");`. Recuerda que se cuenta desde 0.'
+      - El tamaño de una lista es `size()`, no `length`.
+  - id: sin-repetidos
+    title: Visitantes únicos
+    prompt: |
+      Completa `visitantesUnicos`: recibe la lista de nombres que han entrado en una web (con repetidos)
+      y devuelve **cuántas personas distintas** hay.
+    starter: |
+      import java.util.*;
+
+      public class Main {
+          static int visitantesUnicos(List<String> visitas) {
+
+              return 0;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(visitantesUnicos(List.of("ana", "leo", "ana")));
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      public class Main {
+          static int visitantesUnicos(List<String> visitas) {
+              Set<String> distintos = new HashSet<>(visitas);
+              return distintos.size();
+          }
+
+          public static void main(String[] args) {
+              System.out.println(visitantesUnicos(List.of("ana", "leo", "ana")));
+          }
+      }
+    tests:
+      - { call: 'Main.visitantesUnicos(List.of("ana", "leo", "ana"))', expected: '2', label: 'visitantesUnicos([ana, leo, ana])' }
+      - { call: 'Main.visitantesUnicos(List.of("a", "b", "c", "d"))', expected: '4', label: 'visitantesUnicos([a, b, c, d])' }
+      - { call: 'Main.visitantesUnicos(List.of())', expected: '0', label: 'visitantesUnicos([])' }
+    hints:
+      - Un `Set` descarta los repetidos él solo.
+      - 'Puedes crear el conjunto a partir de la lista: `new HashSet<>(visitas)`.'
+  - id: contar-palabras
+    title: ¿Cuántas veces sale?
+    prompt: |
+      Completa `contar`: recibe un texto y devuelve un mapa con **cada palabra y las veces que aparece**.
+      Las palabras van separadas por un espacio.
+    starter: |
+      import java.util.*;
+
+      public class Main {
+          static Map<String, Integer> contar(String texto) {
+              Map<String, Integer> veces = new HashMap<>();
+              for (String palabra : texto.split(" ")) {
+
+              }
+              return veces;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(contar("sol sol luna"));
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      public class Main {
+          static Map<String, Integer> contar(String texto) {
+              Map<String, Integer> veces = new HashMap<>();
+              for (String palabra : texto.split(" ")) {
+                  veces.put(palabra, veces.getOrDefault(palabra, 0) + 1);
+              }
+              return veces;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(contar("sol sol luna"));
+          }
+      }
+    tests:
+      - { call: 'Main.contar("sol sol luna")', expected: 'Map.of("sol", 2, "luna", 1)', label: 'contar("sol sol luna")' }
+      - { call: 'Main.contar("a b a b a")', expected: 'Map.of("a", 3, "b", 2)', label: 'contar("a b a b a")' }
+      - { call: 'Main.contar("uno")', expected: 'Map.of("uno", 1)', label: 'contar("uno")' }
+    hints:
+      - Para cada palabra, mira cuántas llevas y guarda una más.
+      - '`veces.getOrDefault(palabra, 0)` devuelve 0 si aún no está.'
+  - id: quitar-suspensos
+    title: Quitar mientras recorres
+    prompt: |
+      Este programa quiere borrar los suspensos (menos de 5), pero se detiene con un error.
+      Ejecútalo, lee lo que explica Moka y arréglalo.
+    starter: |
+      import java.util.*;
+
+      public class Main {
+          public static void main(String[] args) {
+              List<Integer> notas = new ArrayList<>(List.of(3, 8, 4, 6, 2));
+              for (Integer nota : notas) {
+                  if (nota < 5) {
+                      notas.remove(nota);
+                  }
+              }
+              System.out.println(notas);
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      public class Main {
+          public static void main(String[] args) {
+              List<Integer> notas = new ArrayList<>(List.of(3, 8, 4, 6, 2));
+              notas.removeIf(nota -> nota < 5);
+              System.out.println(notas);
+          }
+      }
+    expectedOutput: '[8, 6]'
+    hints:
+      - No se puede cambiar una lista mientras un for-each la recorre.
+      - 'Lo más corto es `notas.removeIf(nota -> nota < 5);`.'
+      - También vale crear una lista nueva y añadir solo los aprobados.
 ---
 
-## Lo que aprenderás
+<Explicacion
+  codigo={`List<String> cola = new ArrayList<>();
+cola.add("Ana");
+cola.add("Leo");
+cola.add(0, "Mar");
+cola.remove("Ana");
+System.out.println(cola);`}
+  pasos={[
+    { visibles: 1, resaltar: [1], etiqueta: 'una lista vacía', nota: 'Un array tiene tamaño fijo. Una lista empieza vacía y crece sola.' },
+    { visibles: 3, resaltar: [2, 3], etiqueta: '[Ana, Leo]', nota: '`add` pone cada elemento al final.' },
+    { visibles: 4, resaltar: [4], etiqueta: '[Mar, Ana, Leo]', nota: 'Con una posición delante, `Mar` se cuela la primera y los demás se apartan.', animo: 'pensando' },
+    { resaltar: [5, 6], salida: '[Mar, Leo]', nota: '`remove` quita a Ana y la lista cierra el hueco. Además, sabe mostrarse sola.' },
+  ]}
+/>
 
-- Las limitaciones de los arrays y por qué existen las colecciones.
-- `ArrayList`: añadir, quitar, buscar y recorrer elementos.
-- `HashSet`: guardar elementos sin repetidos.
-- `HashMap`: asociar claves con valores (un diccionario).
-- Recorrer colecciones con for-each e `Iterator`.
-- Ordenar con `Collections.sort` y `List.sort`.
-- Las interfaces `List`, `Set` y `Map`, y por qué se declaran así: `List<String> nombres = new ArrayList<>();`.
+## ArrayList: una lista que crece
 
-## Un adelanto
+Los arrays tienen un problema: su tamaño no cambia. Para una lista de la compra o los mensajes de un chat necesitas algo que crezca. Eso es **`ArrayList`**:
 
-```java
+```java run
 import java.util.ArrayList;
 import java.util.List;
 
-List<String> compra = new ArrayList<>();
-compra.add("pan");
-compra.add("leche");
-System.out.println(compra.size() + " cosas: " + compra);
+List<String> nombres = new ArrayList<>();
+nombres.add("Ana");
+nombres.add("Leo");
+nombres.add("Mar");
+
+System.out.println(nombres.get(0));        // leer una posición
+nombres.set(1, "Leonor");                  // cambiarla
+nombres.remove("Ana");                     // quitar un elemento
+System.out.println(nombres.contains("Mar"));
+System.out.println(nombres + ", son " + nombres.size());
 ```
+
+Entre los ángulos `< >` va el **tipo de lo que guarda**. No puede ser un primitivo: en lugar de `int` se escribe **`Integer`**, en lugar de `double`, `Double`, y en lugar de `boolean`, `Boolean`. Java convierte de uno a otro solo.
+
+| Con un array | Con una lista |
+| --- | --- |
+| `a[0]` | `lista.get(0)` |
+| `a[0] = x` | `lista.set(0, x)` |
+| `a.length` | `lista.size()` |
+| no puede crecer | `lista.add(x)` |
+
+<Nota title="¿Por qué List a la izquierda?">
+`List` es la interfaz y `ArrayList`, la clase que la cumple. Declarar la variable como `List` te deja cambiar de clase más adelante sin tocar el resto del código.
+</Nota>
+
+## Recorrer y ordenar
+
+El for-each funciona igual que con arrays. Para ordenar, usa `sort` con un orden de `Comparator`:
+
+```java run
+import java.util.*;
+
+List<Integer> puntos = new ArrayList<>(List.of(30, 5, 12));
+puntos.sort(Comparator.naturalOrder());
+System.out.println(puntos);
+puntos.sort(Comparator.reverseOrder());
+System.out.println(puntos);
+
+int total = 0;
+for (int p : puntos) {
+    total += p;
+}
+System.out.println("Total: " + total);
+```
+
+`List.of(…)` crea una lista ya rellena, pero **de solo lectura**. Si quieres cambiarla, mete sus datos en un `new ArrayList<>(…)`, como arriba. Esto es lo que pasa si no lo haces:
+
+```java run error
+import java.util.List;
+
+List<String> fija = List.of("a", "b");
+fija.add("c");
+```
+
+## HashSet: sin repetidos
+
+Un **conjunto** no admite duplicados. Si añades algo que ya está, lo ignora, y `add` devuelve `false`:
+
+```java run
+import java.util.*;
+
+Set<String> etiquetas = new HashSet<>();
+System.out.println(etiquetas.add("java"));
+System.out.println(etiquetas.add("java"));   // ya estaba
+etiquetas.add("cafe");
+System.out.println(etiquetas.size());
+```
+
+Un `HashSet` no tiene posiciones ni garantiza un orden. Si lo quieres ordenado, usa `TreeSet`.
+
+## HashMap: claves y valores
+
+Un **mapa** es un diccionario: buscas por una **clave** y te da su **valor**.
+
+<Variables
+  vars={[
+    { tipo: 'Integer', nombre: '"Ana"', valor: '31' },
+    { tipo: 'Integer', nombre: '"Leo"', valor: '19' },
+    { tipo: 'Integer', nombre: '"Mar"', valor: '45' },
+  ]}
+  titulo="Un Map<String, Integer>: cada caja se encuentra por su clave, no por su posición."
+/>
+
+```java run
+import java.util.*;
+
+Map<String, Integer> edades = new HashMap<>();
+edades.put("Ana", 30);
+edades.put("Leo", 19);
+edades.put("Ana", 31);      // misma clave: sustituye el valor
+
+System.out.println(edades.get("Ana"));
+System.out.println(edades.get("Zoe"));                  // no está: null
+System.out.println(edades.getOrDefault("Zoe", 0));
+System.out.println(edades.containsKey("Leo"));
+```
+
+Para recorrerlo, pide sus parejas con `entrySet()`. Aquí uso un `TreeMap`, que mantiene las claves ordenadas:
+
+```java run
+import java.util.*;
+
+Map<String, Integer> stock = new TreeMap<>();
+stock.put("té", 4);
+stock.put("café", 12);
+
+for (Map.Entry<String, Integer> e : stock.entrySet()) {
+    System.out.println(e.getKey() + ": " + e.getValue());
+}
+```
+
+## No la cambies mientras la recorres
+
+Quitar elementos dentro de un for-each detiene el programa. La lista avisa de que alguien la ha cambiado a mitad del recorrido:
+
+```java run error
+import java.util.*;
+
+List<Integer> numeros = new ArrayList<>(List.of(1, 2, 3, 4));
+for (Integer n : numeros) {
+    if (n % 2 == 0) {
+        numeros.remove(n);
+    }
+}
+```
+
+La solución es `removeIf`, que recorre y quita por ti:
+
+```java run
+import java.util.*;
+
+List<Integer> numeros = new ArrayList<>(List.of(1, 2, 3, 4));
+numeros.removeIf(n -> n % 2 == 0);   // quita los que cumplan la condición
+System.out.println(numeros);
+```
+
+Esa flecha es una **lambda**, y la verás a fondo en este mismo bloque.
+
+## ¿Cuál elijo?
+
+| Necesitas… | Usa |
+| --- | --- |
+| una lista en orden, con repetidos | `ArrayList` |
+| saber si algo está, sin repetidos | `HashSet` |
+| buscar un dato por su nombre o código | `HashMap` |
+| lo mismo, pero ordenado | `TreeSet` o `TreeMap` |
+
+<Cuidado>
+Si guardas objetos tuyos en un `HashSet` o como clave de un `HashMap`, tu clase necesita `equals` y `hashCode`. Con un `record` ya los tienes hechos.
+</Cuidado>
