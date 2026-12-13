@@ -1,0 +1,450 @@
+---
+title: 'Agenda de contactos'
+description: 'Una agenda con clases propias que guarda, busca y ordena contactos.'
+block: intermedio
+order: 2
+minutes: 45
+exercises:
+  - id: contacto
+    title: 'El contacto'
+    prompt: |
+      Crea la clase `Contacto` con `nombre` y `telefono` **privados y finales**, su constructor, sus getters y un `toString` con el formato `Ana (600111222)`.
+    starter: |
+      // Escribe aquí la clase Contacto
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Contacto c = new Contacto("Ana", "600111222");
+              System.out.println(c);
+              System.out.println(c.getTelefono());
+          }
+      }
+    solution: |
+      class Contacto {
+          private final String nombre;
+          private final String telefono;
+
+          Contacto(String nombre, String telefono) {
+              this.nombre = nombre;
+              this.telefono = telefono;
+          }
+
+          public String getNombre() {
+              return nombre;
+          }
+
+          public String getTelefono() {
+              return telefono;
+          }
+
+          @Override
+          public String toString() {
+              return nombre + " (" + telefono + ")";
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Contacto c = new Contacto("Ana", "600111222");
+              System.out.println(c);
+              System.out.println(c.getTelefono());
+          }
+      }
+    expectedOutput: |
+      Ana (600111222)
+      600111222
+    mustContain:
+      - 'private'
+      - 'final'
+    hints:
+      - 'El teléfono es un `String`: no se hacen cuentas con él y puede empezar por 0 o por +.'
+      - '`return nombre + " (" + telefono + ")";`'
+  - id: agenda
+    title: 'La agenda'
+    prompt: |
+      Crea la clase `Agenda`. Por dentro usa un array privado de 100 contactos y un contador `cantidad`.
+
+      - `anadir(Contacto c)` lo guarda y devuelve `true`, o `false` si está llena;
+      - `getCantidad()` dice cuántos hay.
+    starter: |
+      class Contacto {
+          private final String nombre;
+          private final String telefono;
+
+          Contacto(String nombre, String telefono) {
+              this.nombre = nombre;
+              this.telefono = telefono;
+          }
+
+          public String getNombre() {
+              return nombre;
+          }
+
+          public String getTelefono() {
+              return telefono;
+          }
+
+          @Override
+          public String toString() {
+              return nombre + " (" + telefono + ")";
+          }
+      }
+
+      // Escribe aquí la clase Agenda
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Agenda a = new Agenda();
+              a.anadir(new Contacto("Ana", "600111222"));
+              a.anadir(new Contacto("Leo", "600333444"));
+              System.out.println(a.getCantidad() + " contactos");
+          }
+      }
+    solution: |
+      class Contacto {
+          private final String nombre;
+          private final String telefono;
+
+          Contacto(String nombre, String telefono) {
+              this.nombre = nombre;
+              this.telefono = telefono;
+          }
+
+          public String getNombre() {
+              return nombre;
+          }
+
+          public String getTelefono() {
+              return telefono;
+          }
+
+          @Override
+          public String toString() {
+              return nombre + " (" + telefono + ")";
+          }
+      }
+
+      class Agenda {
+          private final Contacto[] contactos = new Contacto[100];
+          private int cantidad = 0;
+
+          public boolean anadir(Contacto c) {
+              if (cantidad == contactos.length) {
+                  return false;
+              }
+              contactos[cantidad] = c;
+              cantidad++;
+              return true;
+          }
+
+          public int getCantidad() {
+              return cantidad;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Agenda a = new Agenda();
+              a.anadir(new Contacto("Ana", "600111222"));
+              a.anadir(new Contacto("Leo", "600333444"));
+              System.out.println(a.getCantidad() + " contactos");
+          }
+      }
+    expectedOutput: |
+      2 contactos
+    mustContain:
+      - 'private'
+    hints:
+      - '`private final Contacto[] contactos = new Contacto[100];`'
+      - 'El contador también dice cuál es el primer hueco libre: `contactos[cantidad] = c; cantidad++;`.'
+  - id: buscar
+    title: 'Buscar'
+    prompt: |
+      Añade a `Agenda` el método `buscar(String nombre)`: devuelve el contacto con ese nombre, **sin distinguir mayúsculas**, o `null` si no está.
+    starter: |
+      class Contacto {
+          private final String nombre;
+          private final String telefono;
+
+          Contacto(String nombre, String telefono) {
+              this.nombre = nombre;
+              this.telefono = telefono;
+          }
+
+          public String getNombre() {
+              return nombre;
+          }
+
+          public String getTelefono() {
+              return telefono;
+          }
+
+          @Override
+          public String toString() {
+              return nombre + " (" + telefono + ")";
+          }
+      }
+
+      class Agenda {
+          private final Contacto[] contactos = new Contacto[100];
+          private int cantidad = 0;
+
+          public boolean anadir(Contacto c) {
+              if (cantidad == contactos.length) {
+                  return false;
+              }
+              contactos[cantidad] = c;
+              cantidad++;
+              return true;
+          }
+
+          public int getCantidad() {
+              return cantidad;
+          }
+
+          // Escribe aquí buscar
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Agenda a = new Agenda();
+              a.anadir(new Contacto("Mar", "600555666"));
+              a.anadir(new Contacto("ana", "600111222"));
+              a.anadir(new Contacto("Leo", "600333444"));
+              System.out.println(a.buscar("LEO"));
+              System.out.println(a.buscar("Zoe"));
+          }
+      }
+    solution: |
+      class Contacto {
+          private final String nombre;
+          private final String telefono;
+
+          Contacto(String nombre, String telefono) {
+              this.nombre = nombre;
+              this.telefono = telefono;
+          }
+
+          public String getNombre() {
+              return nombre;
+          }
+
+          public String getTelefono() {
+              return telefono;
+          }
+
+          @Override
+          public String toString() {
+              return nombre + " (" + telefono + ")";
+          }
+      }
+
+      class Agenda {
+          private final Contacto[] contactos = new Contacto[100];
+          private int cantidad = 0;
+
+          public boolean anadir(Contacto c) {
+              if (cantidad == contactos.length) {
+                  return false;
+              }
+              contactos[cantidad] = c;
+              cantidad++;
+              return true;
+          }
+
+          public int getCantidad() {
+              return cantidad;
+          }
+
+          public Contacto buscar(String nombre) {
+              for (int i = 0; i < cantidad; i++) {
+                  if (contactos[i].getNombre().equalsIgnoreCase(nombre)) {
+                      return contactos[i];
+                  }
+              }
+              return null;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Agenda a = new Agenda();
+              a.anadir(new Contacto("Mar", "600555666"));
+              a.anadir(new Contacto("ana", "600111222"));
+              a.anadir(new Contacto("Leo", "600333444"));
+              System.out.println(a.buscar("LEO"));
+              System.out.println(a.buscar("Zoe"));
+          }
+      }
+    expectedOutput: |
+      Leo (600333444)
+      null
+    hints:
+      - 'Recorre solo hasta `cantidad`, no hasta `length`: el resto de casillas valen `null`.'
+      - 'Los textos se comparan con `equalsIgnoreCase`.'
+  - id: listar
+    title: 'En orden alfabético'
+    prompt: |
+      Haz que `Contacto` implemente `Comparable<Contacto>` para ordenarse por nombre sin distinguir mayúsculas, y añade a `Agenda` el método `listar()`, que muestra los contactos **ordenados**.
+    starter: |
+      import java.util.Arrays;
+
+      class Contacto {
+          private final String nombre;
+          private final String telefono;
+
+          Contacto(String nombre, String telefono) {
+              this.nombre = nombre;
+              this.telefono = telefono;
+          }
+
+          public String getNombre() {
+              return nombre;
+          }
+
+          public String getTelefono() {
+              return telefono;
+          }
+
+          @Override
+          public String toString() {
+              return nombre + " (" + telefono + ")";
+          }
+      }
+
+      class Agenda {
+          private final Contacto[] contactos = new Contacto[100];
+          private int cantidad = 0;
+
+          public boolean anadir(Contacto c) {
+              if (cantidad == contactos.length) {
+                  return false;
+              }
+              contactos[cantidad] = c;
+              cantidad++;
+              return true;
+          }
+
+          public int getCantidad() {
+              return cantidad;
+          }
+
+          public Contacto buscar(String nombre) {
+              for (int i = 0; i < cantidad; i++) {
+                  if (contactos[i].getNombre().equalsIgnoreCase(nombre)) {
+                      return contactos[i];
+                  }
+              }
+              return null;
+          }
+
+          // Escribe aquí listar
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Agenda a = new Agenda();
+              a.anadir(new Contacto("Mar", "600555666"));
+              a.anadir(new Contacto("ana", "600111222"));
+              a.anadir(new Contacto("Leo", "600333444"));
+              a.listar();
+          }
+      }
+    solution: |
+      import java.util.Arrays;
+
+      class Contacto implements Comparable<Contacto> {
+          private final String nombre;
+          private final String telefono;
+
+          Contacto(String nombre, String telefono) {
+              this.nombre = nombre;
+              this.telefono = telefono;
+          }
+
+          public String getNombre() {
+              return nombre;
+          }
+
+          public String getTelefono() {
+              return telefono;
+          }
+
+          @Override
+          public String toString() {
+              return nombre + " (" + telefono + ")";
+          }
+
+          @Override
+          public int compareTo(Contacto otro) {
+              return nombre.compareToIgnoreCase(otro.nombre);
+          }
+      }
+
+      class Agenda {
+          private final Contacto[] contactos = new Contacto[100];
+          private int cantidad = 0;
+
+          public boolean anadir(Contacto c) {
+              if (cantidad == contactos.length) {
+                  return false;
+              }
+              contactos[cantidad] = c;
+              cantidad++;
+              return true;
+          }
+
+          public int getCantidad() {
+              return cantidad;
+          }
+
+          public Contacto buscar(String nombre) {
+              for (int i = 0; i < cantidad; i++) {
+                  if (contactos[i].getNombre().equalsIgnoreCase(nombre)) {
+                      return contactos[i];
+                  }
+              }
+              return null;
+          }
+
+          public void listar() {
+              Contacto[] ordenados = Arrays.copyOf(contactos, cantidad);
+              Arrays.sort(ordenados);
+              for (Contacto c : ordenados) {
+                  System.out.println(c);
+              }
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Agenda a = new Agenda();
+              a.anadir(new Contacto("Mar", "600555666"));
+              a.anadir(new Contacto("ana", "600111222"));
+              a.anadir(new Contacto("Leo", "600333444"));
+              a.listar();
+          }
+      }
+    expectedOutput: |
+      ana (600111222)
+      Leo (600333444)
+      Mar (600555666)
+    mustContain:
+      - 'Comparable'
+      - 'compareTo'
+    hints:
+      - 'Entre textos existe `compareToIgnoreCase`.'
+      - 'Ordena una copia con solo los contactos que hay: `Arrays.copyOf(contactos, cantidad)`.'
+---
+
+Una agenda de verdad, hecha con tus propias clases. Es el primer proyecto en el que dos clases colaboran: `Contacto` sabe quién es y `Agenda` sabe guardarlos.
+
+**Lo que practicas:** clases, encapsulación, arrays de objetos, interfaces y `null`.
+
+<Truco>
+En el bloque Avanzado descubrirás `ArrayList`, que hace innecesario el array de 100 casillas. Vuelve entonces y cámbialo: como el array es privado, no tendrás que tocar nada fuera de `Agenda`.
+</Truco>

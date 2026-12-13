@@ -50,6 +50,18 @@ const lessons = defineCollection({
   }),
 });
 
+const projects = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/proyectos' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    block: z.string(),
+    order: z.number(),
+    minutes: z.number(),
+    exercises: z.array(exercise).min(1),
+  }),
+});
+
 const exams = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/examenes' }),
   schema: z.object({
@@ -86,4 +98,4 @@ const glossary = defineCollection({
   }),
 });
 
-export const collections = { lessons, exams, glossary };
+export const collections = { lessons, projects, exams, glossary };

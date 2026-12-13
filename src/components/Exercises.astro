@@ -11,8 +11,11 @@ interface Props {
   exercises: LessonEntry['data']['exercises'];
   nextUrl?: string;
   nextTitle?: string;
+  /** En los proyectos cada reto es un paso. */
+  project?: boolean;
 }
-const { lesson, lessonTitle, exercises, nextUrl, nextTitle } = Astro.props;
+const { lesson, lessonTitle, exercises, nextUrl, nextTitle, project = false } = Astro.props;
+const word = project ? 'Paso' : 'Reto';
 const n = exercises.length;
 
 const reqText = (r: (typeof exercises)[number]['mustContain'][number], must: boolean) => {
@@ -35,13 +38,13 @@ const config = (e: (typeof exercises)[number]) =>
   });
 ---
 
-<section class="exercises" id="ejercicios" data-lesson={lesson} data-next-url={nextUrl} data-next-title={nextTitle} aria-labelledby="ejercicios-titulo">
+<section class="exercises" id="ejercicios" data-lesson={lesson} data-word={word} data-next-url={nextUrl} data-next-title={nextTitle} aria-labelledby="ejercicios-titulo">
   <div class="ex-head">
-    <h2 id="ejercicios-titulo">Hora de practicar</h2>
-    <p class="ex-score"><span data-ex-solved>0</span> de {n} retos resueltos</p>
+    <h2 id="ejercicios-titulo">{project ? 'Construye el proyecto' : 'Hora de practicar'}</h2>
+    <p class="ex-score"><span data-ex-solved>0</span> de {n} {project ? 'pasos' : 'retos'} resueltos</p>
   </div>
 
-  <div class="ex-tabs" role="tablist" aria-label="Retos de esta lección">
+  <div class="ex-tabs" role="tablist" aria-label={project ? 'Pasos del proyecto' : 'Retos de esta lección'}>
     {
       exercises.map((e, i) => (
         <button
@@ -67,7 +70,7 @@ const config = (e: (typeof exercises)[number]) =>
         <div class="ex-panel-head">
           <div>
             <small>
-              Reto {i + 1} de {n}
+              {word} {i + 1} de {n}
             </small>
             <h3>{e.title}</h3>
           </div>
@@ -175,7 +178,7 @@ const config = (e: (typeof exercises)[number]) =>
   }
 
   <div class="lesson-done" data-lesson-done hidden>
-    <p><strong>¡Lección completada!</strong> Has resuelto todos los retos.</p>
+    <p><strong>{project ? '¡Proyecto terminado!' : '¡Lección completada!'}</strong> Has resuelto todos los {project ? 'pasos' : 'retos'}.</p>
     {
       nextUrl && (
         <a class="btn btn-primary" href={nextUrl}>

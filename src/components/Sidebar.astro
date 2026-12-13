@@ -10,6 +10,8 @@ interface Props {
 const { currentSlug, currentExam, currentPath } = Astro.props;
 const { blocks } = await getCourse();
 const tools = [
+  { href: url('/proyectos/'), label: 'Proyectos guiados', key: 'proyectos' },
+  { href: url('/repaso/'), label: 'Repaso', key: 'repaso' },
   { href: url('/playground/'), label: 'Playground de Java', key: 'playground' },
   { href: url('/glosario/'), label: 'Glosario', key: 'glosario' },
   { href: url('/progreso/'), label: 'Tu progreso y logros', key: 'progreso' },

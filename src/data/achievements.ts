@@ -13,7 +13,13 @@ export interface Achievement {
   unlocked: (p: Progress, course: ClientCourse) => boolean;
 }
 
-export function achievementsFor(course: ClientCourse): Achievement[] {
+export interface ProjectRef {
+  slug: string;
+  title: string;
+  ids: string[];
+}
+
+export function achievementsFor(course: ClientCourse, projects: ProjectRef[] = []): Achievement[] {
   const list: Achievement[] = [
     {
       id: 'primer-reto',
@@ -50,6 +56,15 @@ export function achievementsFor(course: ClientCourse): Achievement[] {
       title: b.achievement.title,
       text: b.examReady ? `Aprueba el examen del bloque ${b.title}.` : `Aprueba el examen del bloque ${b.title} (en preparación).`,
       unlocked: (p) => Boolean(p.exams[b.id]?.passed),
+    });
+  });
+  projects.forEach((x, i) => {
+    list.push({
+      id: `proyecto-${x.slug}`,
+      label: `P${i + 1}`,
+      title: x.title,
+      text: 'Termina todos los pasos del proyecto.',
+      unlocked: (p) => x.ids.every((id) => p.exercises[`${x.slug}/${id}`]),
     });
   });
   return list;

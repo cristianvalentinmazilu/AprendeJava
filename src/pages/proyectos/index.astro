@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/course';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+---
+
+<Base title="Proyectos guiados" description="Tres programas completos en Java, paso a paso: un juego, una agenda y un gestor de tareas." currentPath="proyectos">
+  <div class="page">
+    <div class="pj">
+      <header class="lesson-head">
+        <h1 class="lesson-title">Proyectos guiados</h1>
+        <p class="lesson-lead">
+          Un programa completo al final de cada bloque, dividido en pasos pequeños que se comprueban como los retos. No hacen
+          falta para el certificado, pero cada uno tiene su logro.
+        </p>
+      </header>
+      <ol class="pj-list">
+        {
+          projects.map((p) => (
+            <li>
+              <a href={url(`/proyectos/${p.slug}/`)} data-project={p.slug} data-steps={p.steps.map((s) => s.id).join(',')}>
+                <span class="pj-block">Bloque {p.block.title}</span>
+                <strong>{p.title}</strong>
+                <span>{p.description}</span>
+                <span class="pj-meta">
+                  <span data-state>{p.steps.length} pasos</span>, unos {p.minutes} minutos
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { isExerciseSolved } from '../../lib/progress';
+
+  document.querySelectorAll<HTMLElement>('[data-project]').forEach((a) => {
+    const steps = a.dataset.steps!.split(',');
+    const solved = steps.filter((id) => isExerciseSolved(a.dataset.project!, id)).length;
+    if (solved) a.querySelector('[data-state]')!.textContent = solved === steps.length ? '✓ Terminado' : `${solved} de ${steps.length} pasos`;
+  });
+</script>
+
+<style>
+  .pj {
+    max-width: var(--measure);
+    margin: 0 auto;
+  }
+  .pj-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .pj-list a {
+    display: grid;
+    gap: 4px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .pj-list a:hover {
+    border-color: var(--blue);
+  }
+  .pj-list strong {
+    font-size: var(--step-2);
+    color: var(--ink);
+  }
+  .pj-block {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--red);
+  }
+  .pj-meta {
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+</style>

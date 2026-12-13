@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
+import { getProjects } from '../lib/projects';
 
 const { blocks } = await getCourse();
+const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.title, ids: x.steps.map((e) => e.id) }));
 ---
 
 <Base title="Tu progreso y logros" description="Retos resueltos, exámenes aprobados y logros conseguidos en Aprende Java." currentPath="progreso">
@@ -24,7 +26,7 @@ const { blocks } = await getCourse();
 
       <section aria-labelledby="logros-titulo">
         <h2 id="logros-titulo" class="section-title">Logros</h2>
-        <ul class="badges" data-badges></ul>
+        <ul class="badges" data-badges data-projects={JSON.stringify(projects)}></ul>
       </section>
 
       <section aria-labelledby="bloques-titulo">
@@ -59,6 +61,16 @@ const { blocks } = await getCourse();
         <p class="cert-link">Completa todos los retos y exámenes para conseguir tu certificado con nombre, en PDF y listo para LinkedIn. <a href={url('/certificado/')}>Ver cómo va tu certificado</a></p>
       </section>
 
+      <section class="backup" aria-labelledby="copia-titulo">
+        <h2 id="copia-titulo" class="section-title">Copia de seguridad</h2>
+        <p>Descarga un archivo con tus retos, tu código, tus notas y tu certificado, y ábrelo en otro navegador u ordenador. Al importar se combina con lo que ya tengas: no se pierde nada.</p>
+        <div class="backup-actions">
+          <button class="btn btn-secondary" type="button" data-export>Descargar mi copia</button>
+          <label class="btn btn-secondary backup-file">Importar una copia<input class="visually-hidden" type="file" accept="application/json,.json" data-import /></label>
+        </div>
+        <p class="backup-status" role="status"></p>
+      </section>
+
       <section class="danger" aria-labelledby="borrar-titulo">
         <h2 id="borrar-titulo" class="section-title">Empezar de cero</h2>
         <p>Borra los retos resueltos, el código que has escrito y los resultados de los exámenes. No se puede deshacer.</p>
@@ -70,6 +82,7 @@ const { blocks } = await getCourse();
 </Base>
 
 <script>
+  import { createBackup, parseBackup, restoreBackup } from '../lib/backup';
   import { achievementsFor } from '../data/achievements';
   import { badgeSvg } from '../lib/badge-svg';
   import {
@@ -82,7 +95,7 @@ const { blocks } = await getCourse();
   } from '../lib/progress';
 
   const course = readCourse();
-  const achievements = achievementsFor(course);
+  const achievements = achievementsFor(course, JSON.parse(document.querySelector<HTMLElement>('[data-badges]')!.dataset.projects!));
 
   function render() {
     const p = loadProgress();
@@ -126,6 +139,31 @@ const { blocks } = await getCourse();
   render();
   onProgressChange(render);
 
+  const backupStatus = document.querySelector<HTMLElement>('.backup-status')!;
+  document.querySelector('[data-export]')?.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(createBackup(), null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `aprende-java-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    backupStatus.textContent = 'Copia descargada.';
+  });
+  const importInput = document.querySelector<HTMLInputElement>('[data-import]');
+  importInput?.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    try {
+      const before = Object.keys(loadProgress().exercises).length;
+      restoreBackup(parseBackup(await file.text()));
+      const added = Object.keys(loadProgress().exercises).length - before;
+      backupStatus.textContent = added === 1 ? 'Copia importada: se ha sumado 1 reto.' : `Copia importada: se han sumado ${added} retos.`;
+    } catch (err) {
+      backupStatus.textContent = (err as Error).message;
+    }
+    importInput.value = '';
+  });
+
   const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset]');
   const status = document.querySelector<HTMLElement>('.reset-status');
   let armed = false;
@@ -149,6 +187,19 @@ const { blocks } = await getCourse();
 </script>
 
 <style>
+  .backup p {
+    color: var(--ink-2);
+    max-width: 64ch;
+  }
+  .backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .backup-file:focus-within {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
   .progress-wrap {
     max-width: 880px;
     margin: 0 auto;

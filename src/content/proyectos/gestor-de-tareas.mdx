@@ -1,0 +1,406 @@
+---
+title: 'Gestor de tareas'
+description: 'Una lista de tareas que avisa de los errores, filtra con streams y se guarda en un fichero.'
+block: avanzado
+order: 3
+minutes: 45
+exercises:
+  - id: lista
+    title: 'Añadir y mostrar'
+    prompt: |
+      Completa `Gestor` usando una `List<Tarea>` privada:
+
+      - `anadir(String texto)` crea una tarea sin hacer;
+      - `mostrar()` las enseña numeradas desde 1, con `[x]` si están hechas y `[ ]` si no.
+    starter: |
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.mostrar();
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+          private final List<Tarea> tareas = new ArrayList<>();
+
+          void anadir(String texto) {
+              tareas.add(new Tarea(texto, false));
+          }
+
+          void mostrar() {
+              for (int i = 0; i < tareas.size(); i++) {
+                  Tarea t = tareas.get(i);
+                  System.out.println((i + 1) + ". [" + (t.hecha() ? "x" : " ") + "] " + t.texto());
+              }
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.mostrar();
+          }
+      }
+    expectedOutput: |
+      1. [ ] Regar las plantas
+      2. [ ] Estudiar Java
+    mustContain:
+      - 'List'
+    hints:
+      - '`private final List<Tarea> tareas = new ArrayList<>();`'
+      - 'Necesitas el número, así que usa un `for` con `i` y muestra `i + 1`.'
+      - 'Para la marca, un ternario: `t.hecha() ? "x" : " "`.'
+  - id: completar
+    title: 'Marcar como hecha'
+    prompt: |
+      Añade `completar(int numero)`, que marca como hecha la tarea con ese número (empezando en 1).
+
+      Si no existe, lanza una `IllegalArgumentException` con el mensaje `No existe la tarea N`.
+    starter: |
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+          private final List<Tarea> tareas = new ArrayList<>();
+
+          void anadir(String texto) {
+              tareas.add(new Tarea(texto, false));
+          }
+
+          void mostrar() {
+              for (int i = 0; i < tareas.size(); i++) {
+                  Tarea t = tareas.get(i);
+                  System.out.println((i + 1) + ". [" + (t.hecha() ? "x" : " ") + "] " + t.texto());
+              }
+          }
+
+          // Escribe aquí completar
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.completar(2);
+              g.mostrar();
+              try {
+                  g.completar(9);
+              } catch (IllegalArgumentException e) {
+                  System.out.println(e.getMessage());
+              }
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+          private final List<Tarea> tareas = new ArrayList<>();
+
+          void anadir(String texto) {
+              tareas.add(new Tarea(texto, false));
+          }
+
+          void mostrar() {
+              for (int i = 0; i < tareas.size(); i++) {
+                  Tarea t = tareas.get(i);
+                  System.out.println((i + 1) + ". [" + (t.hecha() ? "x" : " ") + "] " + t.texto());
+              }
+          }
+
+          void completar(int numero) {
+              if (numero < 1 || numero > tareas.size()) {
+                  throw new IllegalArgumentException("No existe la tarea " + numero);
+              }
+              Tarea t = tareas.get(numero - 1);
+              tareas.set(numero - 1, new Tarea(t.texto(), true));
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.completar(2);
+              g.mostrar();
+              try {
+                  g.completar(9);
+              } catch (IllegalArgumentException e) {
+                  System.out.println(e.getMessage());
+              }
+          }
+      }
+    expectedOutput: |
+      1. [ ] Regar las plantas
+      2. [x] Estudiar Java
+      No existe la tarea 9
+    mustContain:
+      - 'throw'
+    hints:
+      - 'Un `record` no cambia: crea una tarea nueva con el mismo texto y ponla en su sitio con `set`.'
+      - 'La tarea número 1 está en la posición 0.'
+  - id: pendientes
+    title: 'Lo que queda por hacer'
+    prompt: |
+      Añade `pendientes()`: devuelve una `List<String>` con los textos de las tareas **sin hacer**, en orden alfabético. Hazlo con un stream.
+    starter: |
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+          private final List<Tarea> tareas = new ArrayList<>();
+
+          void anadir(String texto) {
+              tareas.add(new Tarea(texto, false));
+          }
+
+          void mostrar() {
+              for (int i = 0; i < tareas.size(); i++) {
+                  Tarea t = tareas.get(i);
+                  System.out.println((i + 1) + ". [" + (t.hecha() ? "x" : " ") + "] " + t.texto());
+              }
+          }
+
+          void completar(int numero) {
+              if (numero < 1 || numero > tareas.size()) {
+                  throw new IllegalArgumentException("No existe la tarea " + numero);
+              }
+              Tarea t = tareas.get(numero - 1);
+              tareas.set(numero - 1, new Tarea(t.texto(), true));
+          }
+
+          // Escribe aquí pendientes
+
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.anadir("Comprar pan");
+              g.completar(2);
+              System.out.println(g.pendientes());
+          }
+      }
+    solution: |
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+          private final List<Tarea> tareas = new ArrayList<>();
+
+          void anadir(String texto) {
+              tareas.add(new Tarea(texto, false));
+          }
+
+          void mostrar() {
+              for (int i = 0; i < tareas.size(); i++) {
+                  Tarea t = tareas.get(i);
+                  System.out.println((i + 1) + ". [" + (t.hecha() ? "x" : " ") + "] " + t.texto());
+              }
+          }
+
+          void completar(int numero) {
+              if (numero < 1 || numero > tareas.size()) {
+                  throw new IllegalArgumentException("No existe la tarea " + numero);
+              }
+              Tarea t = tareas.get(numero - 1);
+              tareas.set(numero - 1, new Tarea(t.texto(), true));
+          }
+
+          List<String> pendientes() {
+              return tareas.stream()
+                      .filter(t -> !t.hecha())
+                      .map(Tarea::texto)
+                      .sorted()
+                      .toList();
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.anadir("Comprar pan");
+              g.completar(2);
+              System.out.println(g.pendientes());
+          }
+      }
+    expectedOutput: |
+      [Comprar pan, Regar las plantas]
+    mustContain:
+      - 'stream'
+    hints:
+      - 'Tres pasos: `filter`, `map` y `sorted`.'
+      - 'Sin hacer es `!t.hecha()`.'
+  - id: guardar
+    title: 'Que no se pierdan'
+    prompt: |
+      Añade dos métodos que declaran `throws IOException`:
+
+      - `guardar(Path ruta)` escribe una línea por tarea con el formato `true;Regar las plantas`;
+      - `cargar(Path ruta)` vacía la lista y la rellena con lo que hay en el fichero.
+    starter: |
+      import java.io.IOException;
+      import java.nio.file.*;
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+          private final List<Tarea> tareas = new ArrayList<>();
+
+          void anadir(String texto) {
+              tareas.add(new Tarea(texto, false));
+          }
+
+          void mostrar() {
+              for (int i = 0; i < tareas.size(); i++) {
+                  Tarea t = tareas.get(i);
+                  System.out.println((i + 1) + ". [" + (t.hecha() ? "x" : " ") + "] " + t.texto());
+              }
+          }
+
+          void completar(int numero) {
+              if (numero < 1 || numero > tareas.size()) {
+                  throw new IllegalArgumentException("No existe la tarea " + numero);
+              }
+              Tarea t = tareas.get(numero - 1);
+              tareas.set(numero - 1, new Tarea(t.texto(), true));
+          }
+
+          List<String> pendientes() {
+              return tareas.stream()
+                      .filter(t -> !t.hecha())
+                      .map(Tarea::texto)
+                      .sorted()
+                      .toList();
+          }
+
+          // Escribe aquí guardar y cargar
+
+      }
+
+      public class Main {
+          public static void main(String[] args) throws IOException {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.completar(1);
+
+              Path ruta = Path.of("tareas.txt");
+              g.guardar(ruta);
+
+              Gestor otro = new Gestor();
+              otro.cargar(ruta);
+              otro.mostrar();
+          }
+      }
+    solution: |
+      import java.io.IOException;
+      import java.nio.file.*;
+      import java.util.*;
+
+      record Tarea(String texto, boolean hecha) { }
+
+      class Gestor {
+          private final List<Tarea> tareas = new ArrayList<>();
+
+          void anadir(String texto) {
+              tareas.add(new Tarea(texto, false));
+          }
+
+          void mostrar() {
+              for (int i = 0; i < tareas.size(); i++) {
+                  Tarea t = tareas.get(i);
+                  System.out.println((i + 1) + ". [" + (t.hecha() ? "x" : " ") + "] " + t.texto());
+              }
+          }
+
+          void completar(int numero) {
+              if (numero < 1 || numero > tareas.size()) {
+                  throw new IllegalArgumentException("No existe la tarea " + numero);
+              }
+              Tarea t = tareas.get(numero - 1);
+              tareas.set(numero - 1, new Tarea(t.texto(), true));
+          }
+
+          List<String> pendientes() {
+              return tareas.stream()
+                      .filter(t -> !t.hecha())
+                      .map(Tarea::texto)
+                      .sorted()
+                      .toList();
+          }
+
+          void guardar(Path ruta) throws IOException {
+              Files.write(ruta, tareas.stream().map(t -> t.hecha() + ";" + t.texto()).toList());
+          }
+
+          void cargar(Path ruta) throws IOException {
+              tareas.clear();
+              for (String linea : Files.readAllLines(ruta)) {
+                  String[] campos = linea.split(";", 2);
+                  tareas.add(new Tarea(campos[1], Boolean.parseBoolean(campos[0])));
+              }
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) throws IOException {
+              Gestor g = new Gestor();
+              g.anadir("Regar las plantas");
+              g.anadir("Estudiar Java");
+              g.completar(1);
+
+              Path ruta = Path.of("tareas.txt");
+              g.guardar(ruta);
+
+              Gestor otro = new Gestor();
+              otro.cargar(ruta);
+              otro.mostrar();
+          }
+      }
+    expectedOutput: |
+      1. [x] Regar las plantas
+      2. [ ] Estudiar Java
+    mustContain:
+      - 'Files'
+    hints:
+      - '`Files.write(ruta, lista)` pone una línea por elemento: convierte antes cada tarea en texto con `map`.'
+      - 'Al leer, `linea.split(";", 2)` corta solo por el primer punto y coma, así el texto puede llevar otros.'
+      - '`Boolean.parseBoolean(campos[0])` convierte el texto en `boolean`.'
+---
+
+Aquí se junta todo el curso. Al terminar tendrás un programa que podrías usar cada día: guarda tus tareas en un fichero y las recupera al volver a abrirlo.
+
+**Lo que practicas:** listas, records, excepciones, streams y ficheros.
+
+<Nota title="Para seguir en tu ordenador">
+Añádele un menú con `Scanner` dentro de un bucle: 1 para añadir, 2 para completar, 3 para ver lo pendiente y 0 para guardar y salir. Con eso tienes una aplicación completa.
+</Nota>

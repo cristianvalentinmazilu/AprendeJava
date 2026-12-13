@@ -9,6 +9,7 @@ import {
   isExerciseSolved,
   loadCode,
   markExerciseSolved,
+  markReviewed,
   saveCode,
 } from '../lib/progress';
 import {
@@ -34,6 +35,9 @@ interface ExerciseConfig {
   mustNotContain: Requirement[];
   hints: string[];
 }
+
+// Desde la página de repaso se llega con ?repaso=id: el reto se abre vacío, sin tocar tu solución guardada.
+const reviewId = new URLSearchParams(location.search).get('repaso');
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -100,6 +104,9 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
   const lesson = section.dataset.lesson!;
   const cfg = JSON.parse(panel.dataset.config!) as ExerciseConfig;
   const key = exerciseKey(lesson, cfg.id);
+  const reviewing = reviewId === cfg.id && isExerciseSolved(lesson, cfg.id);
+  const draftKey = reviewing ? `repaso/${key}` : key;
+  if (reviewing) clearCode(draftKey);
   const editorBox = panel.querySelector<HTMLElement>('.ex-editor')!;
   const feedback = panel.querySelector<HTMLElement>('.ex-feedback')!;
   const runBtn = panel.querySelector<HTMLButtonElement>('[data-act="run"]')!;
@@ -130,12 +137,12 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
       editorLoading = import('../lib/editor').then(({ createEditor }) => {
         editorBox.innerHTML = '';
         editor = createEditor(editorBox, {
-          doc: loadCode(key) ?? cfg.starter,
+          doc: loadCode(draftKey) ?? cfg.starter,
           label: 'Editor del reto',
           onRun: run,
           onChange(code) {
             clearTimeout(saveTimer);
-            saveTimer = window.setTimeout(() => saveCode(key, code), 400);
+            saveTimer = window.setTimeout(() => saveCode(draftKey, code), 400);
           },
         });
         return editor;
@@ -146,6 +153,11 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
 
   function solved() {
     panel.dataset.solved = 'true';
+    if (reviewing) {
+      markReviewed(key);
+      clearTimeout(saveTimer);
+      clearCode(draftKey);
+    }
     markExerciseSolved(lesson, cfg.id);
     onSolved();
   }
@@ -220,7 +232,7 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
 
     showMoka(moka, {
       mood: 'feliz',
-      title: '¡Reto superado!',
+      title: reviewing ? '¡Sigues en forma!' : `¡${section.dataset.word} superado!`,
       html: md(cfg.tests?.length ? 'Todos los tests pasan. Buen trabajo.' : 'La salida es exactamente la esperada. Buen trabajo.'),
     });
     solved();
@@ -232,7 +244,7 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
     runBtn.disabled = true;
     const ed = await ensureEditor();
     const code = ed.getValue();
-    saveCode(key, code);
+    saveCode(draftKey, code);
     ed.markLine(null);
     feedback.hidden = false;
     moka.hidden = true;
@@ -297,7 +309,7 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
     label.textContent = 'Reiniciar';
     const ed = await ensureEditor();
     ed.setValue(cfg.starter);
-    clearCode(key);
+    clearCode(draftKey);
     ed.markLine(null);
     tests.innerHTML = '';
     moka.hidden = true;
@@ -332,7 +344,7 @@ function setupSection(section: HTMLElement) {
     tabs.forEach((tab) => {
       const solved = isExerciseSolved(lesson, tab.dataset.ex!);
       tab.dataset.solved = String(solved);
-      tab.setAttribute('aria-label', `Reto ${tab.textContent?.trim()}${solved ? ', resuelto' : ''}`);
+      tab.setAttribute('aria-label', `${section.dataset.word} ${tab.textContent?.trim()}${solved ? ', resuelto' : ''}`);
       if (solved) solvedCount++;
     });
     if (counter) counter.textContent = String(solvedCount);
@@ -368,6 +380,12 @@ function setupSection(section: HTMLElement) {
   });
 
   refresh();
+
+  const reviewTab = tabs.findIndex((t) => t.dataset.ex === reviewId);
+  if (reviewTab !== -1) {
+    select(reviewTab);
+    requestAnimationFrame(() => section.scrollIntoView());
+  }
 
   // El editor del primer reto se carga cuando la sección se acerca a la pantalla.
   const io = new IntersectionObserver(

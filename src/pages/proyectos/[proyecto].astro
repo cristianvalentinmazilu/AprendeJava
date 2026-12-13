@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Exercises from '../../components/Exercises.astro';
+import { mdxComponents } from '../../components/mdx';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/course';
+import { getProjects } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({ params: { proyecto: project.slug }, props: { project, next: projects[i + 1] } }));
+}
+
+type Project = Awaited<ReturnType<typeof getProjects>>[number];
+interface Props {
+  project: Project;
+  next?: Project;
+}
+const { project, next } = Astro.props;
+const { Content } = await render(project.entry);
+---
+
+<Base title={project.title} description={project.description} currentPath="proyectos">
+  <div class="read-progress" aria-hidden="true"><span></span></div>
+  <div class="page">
+    <article class="pj-page">
+      <header class="lesson-head">
+        <p class="lesson-kicker">
+          <span class="lesson-num">Proyecto</span>
+          <a href={url('/proyectos/')}>Proyectos guiados</a>
+        </p>
+        <h1 class="lesson-title">{project.title}</h1>
+        <p class="lesson-lead">{project.description}</p>
+        <div class="lesson-meta">
+          <span class="chip">{project.steps.length} pasos</span>
+          <span class="chip">Unos {project.minutes} min</span>
+          <span class="chip">Bloque {project.block.title}</span>
+        </div>
+      </header>
+      <div class="prose"><Content components={mdxComponents} /></div>
+      <Exercises
+        project
+        lesson={project.slug}
+        lessonTitle={project.title}
+        exercises={project.steps}
+        nextUrl={next ? url(`/proyectos/${next.slug}/`) : url('/progreso/')}
+        nextTitle={next ? next.title : 'tus logros'}
+      />
+    </article>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/runnable';
+  import '../../scripts/lesson';
+</script>
+
+<style>
+  .pj-page {
+    max-width: var(--measure);
+    margin: 0 auto;
+  }
+</style>

@@ -1,0 +1,251 @@
+---
+title: 'Adivina el número'
+description: 'El ordenador esconde un número y tú lo buscas con las pistas «más alto» y «más bajo».'
+block: basico
+order: 1
+minutes: 30
+exercises:
+  - id: una-pista
+    title: 'Una sola pista'
+    prompt: |
+      Lee un número con `Scanner` y compáralo con `secreto`:
+
+      - si es igual, muestra `¡Acertaste!`;
+      - si es menor, `Más alto`;
+      - si es mayor, `Más bajo`.
+    starter: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+
+              // Lee el intento y da la pista
+
+          }
+      }
+    solution: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+
+              int intento = sc.nextInt();
+              if (intento == secreto) {
+                  System.out.println("¡Acertaste!");
+              } else if (intento < secreto) {
+                  System.out.println("Más alto");
+              } else {
+                  System.out.println("Más bajo");
+              }
+          }
+      }
+    stdin: |-
+      30
+    expectedOutput: |
+      Más alto
+    mustContain:
+      - 'if'
+    hints:
+      - 'Se lee con `int intento = sc.nextInt();`.'
+      - 'Son tres caminos: `if`, `else if` y `else`.'
+  - id: hasta-acertar
+    title: 'Hasta acertar'
+    prompt: |
+      Repite el paso anterior **hasta que acierte**. El programa leerá un intento en cada vuelta.
+    starter: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+
+              int intento = sc.nextInt();
+              if (intento == secreto) {
+                  System.out.println("¡Acertaste!");
+              } else if (intento < secreto) {
+                  System.out.println("Más alto");
+              } else {
+                  System.out.println("Más bajo");
+              }
+          }
+      }
+    solution: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+              int intento;
+
+              do {
+                  intento = sc.nextInt();
+                  if (intento == secreto) {
+                      System.out.println("¡Acertaste!");
+                  } else if (intento < secreto) {
+                      System.out.println("Más alto");
+                  } else {
+                      System.out.println("Más bajo");
+                  }
+              } while (intento != secreto);
+          }
+      }
+    stdin: |-
+      30
+      60
+      42
+    expectedOutput: |
+      Más alto
+      Más bajo
+      ¡Acertaste!
+    hints:
+      - 'Hay que preguntar al menos una vez, así que un `do-while` encaja bien.'
+      - 'Declara `int intento;` **antes** del `do`, para poder usarlo en la condición.'
+      - 'La condición es `while (intento != secreto);`.'
+  - id: contar-intentos
+    title: '¿Cuántos intentos?'
+    prompt: |
+      Cuenta los intentos y, al acertar, muestra `¡Acertaste en N intentos!`.
+    starter: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+              int intento;
+
+              do {
+                  intento = sc.nextInt();
+                  if (intento == secreto) {
+                      System.out.println("¡Acertaste!");
+                  } else if (intento < secreto) {
+                      System.out.println("Más alto");
+                  } else {
+                      System.out.println("Más bajo");
+                  }
+              } while (intento != secreto);
+          }
+      }
+    solution: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+              int intento;
+              int intentos = 0;
+
+              do {
+                  intento = sc.nextInt();
+                  intentos++;
+                  if (intento == secreto) {
+                      System.out.println("¡Acertaste en " + intentos + " intentos!");
+                  } else if (intento < secreto) {
+                      System.out.println("Más alto");
+                  } else {
+                      System.out.println("Más bajo");
+                  }
+              } while (intento != secreto);
+          }
+      }
+    stdin: |-
+      10
+      80
+      50
+      42
+    expectedOutput: |
+      Más alto
+      Más bajo
+      Más bajo
+      ¡Acertaste en 4 intentos!
+    hints:
+      - 'Un contador que empieza en 0 fuera del bucle.'
+      - 'Suma 1 justo después de leer cada intento.'
+  - id: limite
+    title: 'Con límite'
+    prompt: |
+      Ahora solo hay **4 intentos**, guardados en la constante `MAXIMO`. Si se acaban sin acertar, muestra al final `Se acabaron los intentos. Era el 42`.
+    starter: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+              int intento;
+              int intentos = 0;
+
+              do {
+                  intento = sc.nextInt();
+                  intentos++;
+                  if (intento == secreto) {
+                      System.out.println("¡Acertaste en " + intentos + " intentos!");
+                  } else if (intento < secreto) {
+                      System.out.println("Más alto");
+                  } else {
+                      System.out.println("Más bajo");
+                  }
+              } while (intento != secreto);
+          }
+      }
+    solution: |
+      import java.util.Scanner;
+
+      public class Main {
+          public static void main(String[] args) {
+              Scanner sc = new Scanner(System.in);
+              int secreto = 42;
+              final int MAXIMO = 4;
+              int intento;
+              int intentos = 0;
+
+              do {
+                  intento = sc.nextInt();
+                  intentos++;
+                  if (intento == secreto) {
+                      System.out.println("¡Acertaste en " + intentos + " intentos!");
+                  } else if (intento < secreto) {
+                      System.out.println("Más alto");
+                  } else {
+                      System.out.println("Más bajo");
+                  }
+              } while (intento != secreto && intentos < MAXIMO);
+
+              if (intento != secreto) {
+                  System.out.println("Se acabaron los intentos. Era el " + secreto);
+              }
+          }
+      }
+    stdin: |-
+      10
+      20
+      90
+      50
+      42
+    expectedOutput: |
+      Más alto
+      Más alto
+      Más bajo
+      Más bajo
+      Se acabaron los intentos. Era el 42
+    mustContain:
+      - 'final'
+    hints:
+      - 'El bucle sigue si no ha acertado **y** quedan intentos: une las dos condiciones con `&&`.'
+      - 'Después del bucle, comprueba si `intento != secreto`.'
+---
+
+Vas a construir un juego clásico usando solo lo del bloque Básico. Cada paso parte de lo que funcionaba en el anterior, así que nunca empiezas de cero.
+
+**Lo que practicas:** leer datos, condicionales, bucles, contadores y constantes.
+
+<Nota title="Por qué el número es fijo">
+Aquí el secreto es siempre 42 para poder comprobar tu programa. Cuando termines, pruébalo en tu ordenador con un número al azar: `int secreto = new java.util.Random().nextInt(100) + 1;`.
+</Nota>

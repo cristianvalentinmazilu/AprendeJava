@@ -16,7 +16,7 @@ import { parseTestOutput, prepareProgram } from '../src/lib/runner/prepare.ts';
 import { PLAYGROUND_EXAMPLES } from '../src/data/playground-examples.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const LESSONS = join(ROOT, 'src/content/lecciones');
+const CONTENT = join(ROOT, 'src/content');
 const filter = process.argv[2];
 
 function walk(dir: string): string[] {
@@ -67,8 +67,8 @@ try {
   process.exit(2);
 }
 
-for (const file of walk(LESSONS).sort()) {
-  const id = relative(LESSONS, file).replace(/\.mdx$/, '');
+for (const file of [...walk(join(CONTENT, 'lecciones')), ...walk(join(CONTENT, 'proyectos'))].sort()) {
+  const id = relative(CONTENT, file).replace('lecciones/', '').replace(/\.mdx$/, '');
   if (filter && !id.includes(filter)) continue;
   const text = readFileSync(file, 'utf8');
   const fm = /^---\n([\s\S]*?)\n---\n/.exec(text);

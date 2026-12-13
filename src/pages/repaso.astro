@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import ExamQuestion from '../components/ExamQuestion.astro';
+import Moka from '../components/Moka.astro';
+import { BLOCKS } from '../data/blocks';
+import Base from '../layouts/Base.astro';
+import { getCourse, lessonBlock, lessonSlug, lessonUrl, url } from '../lib/course';
+
+await getCourse();
+const lessons = (await getCollection('lessons')).filter((l) => l.data.status === 'lista');
+const index = Object.fromEntries(
+  lessons.flatMap((l) =>
+    l.data.exercises.map((e) => [
+      `${lessonSlug(l.id)}/${e.id}`,
+      { title: e.title, lesson: l.data.title, block: lessonBlock(l.id), href: `${lessonUrl(l.id)}?repaso=${e.id}#ejercicios` },
+    ]),
+  ),
+);
+const exams = (await getCollection('exams')).filter((e) => e.data.status === 'lista');
+---
+
+<Base title="Repaso" description="Repasa los retos que resolviste hace días y las preguntas de examen que fallaste." currentPath="repaso">
+  <div class="page">
+    <div class="rv" data-index={JSON.stringify(index)}>
+      <header class="lesson-head">
+        <h1 class="lesson-title">Repaso</h1>
+        <p class="lesson-lead">
+          Volver a hacer algo justo cuando empiezas a olvidarlo es lo que más ayuda a recordarlo. Aquí te espero con los retos
+          que resolviste hace 3, 7 y 21 días y con las preguntas de examen que fallaste.
+        </p>
+      </header>
+
+      <div class="moka-row rv-empty" data-empty hidden>
+        <Moka mood="feliz" />
+        <div class="moka-bubble" data-mood="feliz">
+          <p class="moka-title">Hoy no hay nada que repasar</p>
+          <p data-next></p>
+          <p><a href={url('/#temario')}>Seguir con el curso</a></p>
+        </div>
+      </div>
+
+      <section data-retos hidden aria-labelledby="rv-retos">
+        <h2 id="rv-retos">Retos para repetir</h2>
+        <p class="rv-note">Se abren vacíos para que los hagas de memoria. Tu solución anterior sigue guardada.</p>
+        <ul class="rv-list" data-list></ul>
+      </section>
+
+      <section data-preguntas hidden aria-labelledby="rv-preguntas">
+        <h2 id="rv-preguntas">Preguntas que fallaste</h2>
+        <p class="rv-note">Al acertar una, deja de salir.</p>
+        <ol class="rv-questions">
+          {
+            exams.flatMap((e) =>
+              e.data.questions.map((q) => (
+                <ExamQuestion question={q} block={e.data.block} label={`Bloque ${BLOCKS.find((b) => b.id === e.data.block)?.title}`} />
+              )),
+            )
+          }
+        </ol>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { dueReviews, loadProgress, nextReview, recordAnswers } from '../lib/progress';
+
+  const root = document.querySelector<HTMLElement>('.rv')!;
+  const index = JSON.parse(root.dataset.index!) as Record<string, { title: string; lesson: string; href: string }>;
+  const p = loadProgress();
+  const due = dueReviews(p).filter((k) => index[k]).slice(0, 8);
+
+  const list = root.querySelector('[data-list]')!;
+  for (const key of due) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    const title = document.createElement('strong');
+    const lesson = document.createElement('span');
+    a.href = index[key].href;
+    title.textContent = index[key].title;
+    lesson.textContent = index[key].lesson;
+    a.append(title, lesson);
+    li.append(a);
+    list.append(li);
+  }
+  root.querySelector<HTMLElement>('[data-retos]')!.hidden = due.length === 0;
+
+  let pending = 0;
+  root.querySelectorAll<HTMLElement>('.q').forEach((q) => {
+    const block = q.dataset.block!;
+    const id = q.dataset.q!;
+    q.hidden = !p.missed[`${block}/${id}`];
+    if (q.hidden) return;
+    pending++;
+    // El mismo id puede existir en dos exámenes: cada grupo de opciones necesita su nombre.
+    q.querySelectorAll<HTMLInputElement>('input').forEach((input) => {
+      input.name = `${block}-${id}`;
+      input.addEventListener('change', () => {
+        const ok = input.value === q.dataset.answer;
+        q.dataset.result = ok ? 'ok' : 'ko';
+        q.querySelectorAll<HTMLLabelElement>('.q-option').forEach((label) => {
+          const other = label.querySelector('input')!;
+          delete label.dataset.state;
+          if (other === input) label.dataset.state = ok ? 'correct' : 'wrong';
+          if (ok) other.disabled = true;
+        });
+        const fb = q.querySelector<HTMLElement>('.q-feedback')!;
+        fb.hidden = !ok;
+        q.querySelector('.q-verdict')!.textContent = 'Correcto.';
+        if (ok) recordAnswers(block, { [id]: true });
+      });
+    });
+  });
+  root.querySelector<HTMLElement>('[data-preguntas]')!.hidden = pending === 0;
+
+  if (!due.length && !pending) {
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = false;
+    const next = Object.keys(p.exercises)
+      .filter((k) => index[k])
+      .map((k) => nextReview(p, k))
+      .filter((t): t is number => t !== null)
+      .sort((a, b) => a - b)[0];
+    root.querySelector('[data-next]')!.textContent = next
+      ? `El próximo repaso te toca el ${new Date(next).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}.`
+      : 'Resuelve algún reto y en tres días te lo volveré a proponer.';
+  }
+</script>
+
+<style>
+  .rv {
+    max-width: var(--measure);
+    margin: 0 auto;
+  }
+  .rv h2 {
+    font-size: var(--step-2);
+    margin-top: 36px;
+  }
+  .rv-note {
+    color: var(--ink-2);
+  }
+  .rv-empty {
+    padding: 0;
+  }
+  .rv-list,
+  .rv-questions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .rv-list :global(a) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .rv-list :global(a:hover) {
+    border-color: var(--blue);
+  }
+  .rv-list :global(span) {
+    color: var(--ink-2);
+    font-size: var(--step--1);
+  }
+</style>

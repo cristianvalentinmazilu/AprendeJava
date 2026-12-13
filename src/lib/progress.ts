@@ -5,9 +5,9 @@
 
 import type { ClientCourse } from './course';
 
-const STORAGE_KEY = 'aprende-java:progreso:v1';
-const CODE_PREFIX = 'aprende-java:codigo:';
-const CERT_KEY = 'aprende-java:certificado';
+export const STORAGE_KEY = 'aprende-java:progreso:v1';
+export const CODE_PREFIX = 'aprende-java:codigo:';
+export const CERT_KEY = 'aprende-java:certificado';
 export const CHANGE_EVENT = 'aprende-java:progreso';
 
 export interface ExamResult {
@@ -27,9 +27,11 @@ export interface Progress {
   exams: Record<string, ExamResult>;
   /** «bloque/pregunta» -> fecha del último fallo. Desaparece al acertarla. */
   missed: Record<string, number>;
+  /** Repasos hechos de cada reto: cuántos y cuándo fue el último. */
+  reviews: Record<string, { n: number; at: number }>;
 }
 
-const empty = (): Progress => ({ v: 1, exercises: {}, read: {}, exams: {}, missed: {} });
+const empty = (): Progress => ({ v: 1, exercises: {}, read: {}, exams: {}, missed: {}, reviews: {} });
 
 let memory: Progress | null = null;
 let storageOk: boolean | null = null;
@@ -96,6 +98,40 @@ export function markExerciseSolved(lesson: string, exercise: string) {
   const key = exerciseKey(lesson, exercise);
   if (p.exercises[key]) return;
   persist({ ...p, exercises: { ...p.exercises, [key]: Date.now() } });
+}
+
+// ---------- Repaso espaciado ----------
+
+/** Días que se esperan antes del primer, segundo y tercer repaso. */
+export const REVIEW_DAYS = [3, 7, 21];
+const DAY = 86_400_000;
+
+export function nextReview(p: Progress, key: string): number | null {
+  const solved = p.exercises[key];
+  if (!solved) return null;
+  const { n, at } = p.reviews[key] ?? { n: 0, at: solved };
+  return n < REVIEW_DAYS.length ? at + REVIEW_DAYS[n] * DAY : null;
+}
+
+/** Retos que toca repasar, primero los más atrasados. */
+export function dueReviews(p: Progress, now = Date.now()): string[] {
+  return Object.keys(p.exercises)
+    .map((key) => ({ key, at: nextReview(p, key) }))
+    .filter((r): r is { key: string; at: number } => r.at !== null && r.at <= now)
+    .sort((a, b) => a.at - b.at)
+    .map((r) => r.key);
+}
+
+export function markReviewed(key: string) {
+  const p = loadProgress();
+  const due = nextReview(p, key);
+  if (due === null || due > Date.now()) return;
+  persist({ ...p, reviews: { ...p.reviews, [key]: { n: (p.reviews[key]?.n ?? 0) + 1, at: Date.now() } } });
+}
+
+/** Sustituye todo el progreso (al importar una copia). */
+export function replaceProgress(p: Progress) {
+  persist(p);
 }
 
 export function isLessonRead(lesson: string): boolean {

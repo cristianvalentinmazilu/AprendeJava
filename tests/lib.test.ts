@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { mergeProgress, parseBackup } from '../src/lib/backup.ts';
 import { decodeCert, encodeCert, linkedInUrl } from '../src/lib/certificate.ts';
 import { normalizeOutput, requirementMet } from '../src/lib/check.ts';
 import { explainCompileError, explainRuntimeError } from '../src/lib/explain.ts';
-import { certificatePercent } from '../src/lib/progress.ts';
+import { certificatePercent, dueReviews } from '../src/lib/progress.ts';
 import { isFragment, mapLines, parseTestOutput, prepareProgram } from '../src/lib/runner/prepare.ts';
 
 test('los requisitos ignoran comentarios y textos', () => {
@@ -88,4 +89,34 @@ test('con medio curso publicado no se llega al 100 %', () => {
   const s = { exercisesSolved: 10, exercisesTotal: 10, lessonsComplete: 2, lessonsTotal: 2, examsPassed: 1, examsTotal: 1 };
   assert.equal(certificatePercent(s, 0.5), 50);
   assert.equal(certificatePercent(s, 1), 100);
+});
+
+const progress = (over: object) => ({ v: 1 as const, exercises: {}, read: {}, exams: {}, missed: {}, reviews: {}, ...over });
+
+test('una copia se valida y descarta lo que no toca', () => {
+  assert.throws(() => parseBackup('hola'), /dañado/);
+  assert.throws(() => parseBackup('{"app":"otra"}'), /no es una copia/);
+  const b = parseBackup(JSON.stringify({ app: 'aprende-java', version: 1, progress: { exercises: { 'bucles/tabla': 5, 'x"><b>': 5, mal: 'no' } }, code: { 'bucles/tabla': 'ok', n: 3 } }));
+  assert.deepEqual(b.progress.exercises, { 'bucles/tabla': 5 });
+  assert.deepEqual(b.code, { 'bucles/tabla': 'ok' });
+});
+
+test('al combinar copias no se pierde nada', () => {
+  const exam = (score: number, passed: boolean) => ({ score, total: 10, passed, at: 1 });
+  const a = progress({ exercises: { 'a/1': 10 }, exams: { basico: exam(8, true) } });
+  const b = progress({ exercises: { 'a/1': 99, 'b/2': 20 }, exams: { basico: exam(5, false), avanzado: exam(7, true) } });
+  const m = mergeProgress(a, b);
+  assert.deepEqual(m.exercises, { 'a/1': 10, 'b/2': 20 });
+  assert.equal(m.exams.basico.score, 8);
+  assert.equal(m.exams.avanzado.passed, true);
+});
+
+test('el repaso llega a los 3, 7 y 21 días y luego termina', () => {
+  const day = 86_400_000;
+  const p = (n?: number) => progress({ exercises: { 'a/1': day }, reviews: n === undefined ? {} : { 'a/1': { n, at: day } } });
+  assert.deepEqual(dueReviews(p(), 3 * day), []);
+  assert.deepEqual(dueReviews(p(), 4 * day), ['a/1']);
+  assert.deepEqual(dueReviews(p(1), 7 * day), []);
+  assert.deepEqual(dueReviews(p(1), 8 * day), ['a/1']);
+  assert.deepEqual(dueReviews(p(3), 999 * day), []);
 });

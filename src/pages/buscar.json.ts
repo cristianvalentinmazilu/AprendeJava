@@ -1,6 +1,7 @@
 // Índice del buscador, generado al construir la web.
 import type { APIRoute } from 'astro';
 import { getCollection, render } from 'astro:content';
+import { getProjects } from '../lib/projects';
 import { blockById } from '../data/blocks';
 import { examUrl, getCourse, lessonBlock, lessonUrl, url } from '../lib/course';
 
@@ -70,6 +71,8 @@ export const GET: APIRoute = async () => {
 
   entries.push(
     { kind: 'Herramienta', title: 'Playground de Java', url: url('/playground/'), text: 'Escribe y ejecuta código Java libremente en el navegador.' },
+    ...(await getProjects()).map((x) => ({ kind: 'Proyecto guiado', title: x.title, url: url(`/proyectos/${x.slug}/`), text: x.description })),
+    { kind: 'Herramienta', title: 'Repaso', url: url('/repaso/'), text: 'Repite los retos de hace días y las preguntas de examen que fallaste.' },
     { kind: 'Herramienta', title: 'Certificado', url: url('/certificado/'), text: 'Consigue un certificado con tu nombre en PDF, compártelo y añádelo a LinkedIn.' },
     { kind: 'Herramienta', title: 'Tu progreso y logros', url: url('/progreso/'), text: 'Ejercicios resueltos, exámenes aprobados, logros y borrar el progreso.' },
   );

@@ -3,9 +3,11 @@ import Icon from '../components/Icon.astro';
 import Certificate from '../components/Certificate.astro';
 import Moka from '../components/Moka.astro';
 import Base from '../layouts/Base.astro';
+import { getProjects } from '../lib/projects';
 import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
 
 const { blocks, lessons } = await getCourse();
+const projects = await getProjects();
 const ready = lessons.filter((l) => l.ready);
 const totalExercises = ready.reduce((n, l) => n + l.exerciseIds.length, 0);
 const first = ready[0];
@@ -171,6 +173,23 @@ const faqs = [
           </section>
         ))
       }
+    </section>
+
+    <section class="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Construye programas de verdad</h2>
+      <p class="section-lead">Un proyecto guiado por bloque, dividido en pasos que se comprueban como los retos.</p>
+      <ul class="project-list">
+        {
+          projects.map((p) => (
+            <li>
+              <a href={url(`/proyectos/${p.slug}/`)}>
+                <strong>{p.title}</strong>
+                <span>{p.description}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     <section class="reward" aria-labelledby="reward-title">
@@ -617,6 +636,33 @@ const faqs = [
     }
   }
 
+  .project-list {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .project-list a {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    align-content: start;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .project-list a:hover {
+    border-color: var(--blue);
+  }
+  .project-list strong {
+    color: var(--ink);
+    font-size: var(--step-1);
+  }
   .reward {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
