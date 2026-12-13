@@ -11,20 +11,13 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { parse } from 'yaml';
-import { maskJava, parseTestOutput, prepareProgram } from '../src/lib/runner/prepare.ts';
+import { normalizeOutput as normalize, requirementMet } from '../src/lib/check.ts';
+import { parseTestOutput, prepareProgram } from '../src/lib/runner/prepare.ts';
 import { PLAYGROUND_EXAMPLES } from '../src/data/playground-examples.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const LESSONS = join(ROOT, 'src/content/lecciones');
 const filter = process.argv[2];
-
-const normalize = (s: string) =>
-  s
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .map((l) => l.replace(/\s+$/, ''))
-    .join('\n')
-    .replace(/\n+$/, '');
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -58,17 +51,6 @@ function runJava(code: string, stdin = '', tests: { call: string; expected: stri
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-}
-
-function requirementMet(code: string, r: string | { pattern: string; regex?: boolean }) {
-  const masked = maskJava(code);
-  if (typeof r === 'string') {
-    const before = /^\w/.test(r) ? '(^|[^\\w])' : '';
-    const after = /\w$/.test(r) ? '(?![\\w])' : '';
-    const literal = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-    return new RegExp(`${before}${literal}${after}`).test(masked);
-  }
-  return r.regex ? new RegExp(r.pattern).test(masked) : masked.includes(r.pattern);
 }
 
 let failures = 0;

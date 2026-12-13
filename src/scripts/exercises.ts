@@ -1,7 +1,7 @@
 // Ejercicios: editor, ejecución, comprobación (salida esperada o tests), pistas de Moka y progreso.
 
 import type { EditorHandle } from '../lib/editor';
-import { maskJava } from '../lib/runner/prepare';
+import { normalizeOutput, requirementMet, type Requirement } from '../lib/check';
 import { NoBackendError, runJava, type RunResult, type TestCase } from '../lib/runner';
 import {
   clearCode,
@@ -24,8 +24,6 @@ import {
   showMoka,
 } from './run-ui';
 
-type Requirement = string | { pattern: string; message: string; regex: boolean };
-
 interface ExerciseConfig {
   id: string;
   starter: string;
@@ -38,28 +36,6 @@ interface ExerciseConfig {
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-/** Normaliza la salida para comparar: sin \r, sin espacios al final de línea ni líneas vacías al final. */
-export const normalizeOutput = (s: string) =>
-  s
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .map((l) => l.replace(/\s+$/, ''))
-    .join('\n')
-    .replace(/\n+$/, '');
-
-function requirementMet(code: string, r: Requirement): boolean {
-  // Buscamos en el código sin comentarios ni textos, para que no cuente `// for`.
-  const masked = maskJava(code);
-  if (typeof r === 'string') {
-    // Palabras completas para identificadores (`for` no debe contar dentro de `format`); literal para operadores.
-    const before = /^\w/.test(r) ? '(^|[^\\w])' : '';
-    const after = /\w$/.test(r) ? '(?![\\w])' : '';
-    const literal = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-    return new RegExp(`${before}${literal}${after}`).test(masked);
-  }
-  return r.regex ? new RegExp(r.pattern).test(masked) : masked.includes(r.pattern);
-}
 
 function requirementMessage(r: Requirement, must: boolean) {
   if (typeof r === 'string') return must ? `El enunciado pide usar \`${r}\`.` : `El enunciado pide no usar \`${r}\`.`;

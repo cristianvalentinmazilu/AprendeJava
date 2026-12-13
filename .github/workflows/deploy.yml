@@ -37,6 +37,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Tipos y pruebas
+        run: npm run check && npm test
+
       - name: Comprobar el código Java del curso
         run: npm run check:java
 
