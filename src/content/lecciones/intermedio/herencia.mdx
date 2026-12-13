@@ -1,36 +1,559 @@
 ---
 title: Herencia
-description: Reutiliza y especializa clases con extends, super y la sobrescritura de métodos.
+description: Reutiliza y especializa clases con extends, super y la sobrescritura de métodos, y trata objetos distintos como si fueran del mismo tipo.
 order: 3
-minutes: 5
-status: borrador
+minutes: 6
+exercises:
+  - id: empleado-gerente
+    title: Un gerente es un empleado
+    prompt: |
+      La clase `Empleado` ya está escrita. Crea la clase `Gerente`, que **hereda** de `Empleado` y añade un `bonus`:
+
+      - el constructor recibe `nombre`, `sueldo` y `bonus`, y pasa los dos primeros al padre con `super`;
+      - `sueldoTotal()` está **sobrescrito**: devuelve lo que devuelve el del padre **más** el bonus.
+    starter: |
+      class Empleado {
+          String nombre;
+          double sueldo;
+
+          Empleado(String nombre, double sueldo) {
+              this.nombre = nombre;
+              this.sueldo = sueldo;
+          }
+
+          double sueldoTotal() {
+              return sueldo;
+          }
+      }
+
+      // Escribe aquí la clase Gerente
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Empleado e = new Gerente("Noa", 2000, 500);
+              System.out.println(e.nombre + ": " + e.sueldoTotal());
+          }
+      }
+    solution: |
+      class Empleado {
+          String nombre;
+          double sueldo;
+
+          Empleado(String nombre, double sueldo) {
+              this.nombre = nombre;
+              this.sueldo = sueldo;
+          }
+
+          double sueldoTotal() {
+              return sueldo;
+          }
+      }
+
+      class Gerente extends Empleado {
+          double bonus;
+
+          Gerente(String nombre, double sueldo, double bonus) {
+              super(nombre, sueldo);
+              this.bonus = bonus;
+          }
+
+          @Override
+          double sueldoTotal() {
+              return super.sueldoTotal() + bonus;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Empleado e = new Gerente("Noa", 2000, 500);
+              System.out.println(e.nombre + ": " + e.sueldoTotal());
+          }
+      }
+    tests:
+      - { call: 'new Gerente("Noa", 2000, 500).sueldoTotal()', expected: '2500.0' }
+      - { call: 'new Gerente("Noa", 2000, 500).nombre', expected: '"Noa"' }
+      - { call: 'new Gerente("Iker", 1800, 0).sueldoTotal()', expected: '1800.0' }
+      - { call: 'new Empleado("Eva", 1500).sueldoTotal()', expected: '1500.0' }
+    mustContain:
+      - extends
+      - pattern: 'super\s*\('
+        regex: true
+        message: Llama al constructor del padre con `super(…)`.
+    hints:
+      - 'La cabecera es `class Gerente extends Empleado { … }`.'
+      - 'La primera línea del constructor: `super(nombre, sueldo);`. Después guarda el `bonus`.'
+      - 'Para reutilizar el cálculo del padre: `return super.sueldoTotal() + bonus;`.'
+  - id: animales
+    title: Cada animal a su manera
+    prompt: |
+      Completa las clases `Perro` y `Vaca` para que hereden de `Animal` y sobrescriban `sonido()`:
+      el perro devuelve `"guau"` y la vaca, `"muu"`.
+
+      No cambies `presentarse()`: fíjate en que funciona para todos sin saber qué animal es.
+    starter: |
+      class Animal {
+          String nombre;
+
+          Animal(String nombre) {
+              this.nombre = nombre;
+          }
+
+          String sonido() {
+              return "...";
+          }
+
+          String presentarse() {
+              return nombre + " dice " + sonido();
+          }
+      }
+
+      // Escribe aquí Perro y Vaca
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Animal[] granja = { new Perro("Toby"), new Vaca("Lola"), new Animal("Misterio") };
+              for (Animal a : granja) {
+                  System.out.println(a.presentarse());
+              }
+          }
+      }
+    solution: |
+      class Animal {
+          String nombre;
+
+          Animal(String nombre) {
+              this.nombre = nombre;
+          }
+
+          String sonido() {
+              return "...";
+          }
+
+          String presentarse() {
+              return nombre + " dice " + sonido();
+          }
+      }
+
+      class Perro extends Animal {
+          Perro(String nombre) {
+              super(nombre);
+          }
+
+          @Override
+          String sonido() {
+              return "guau";
+          }
+      }
+
+      class Vaca extends Animal {
+          Vaca(String nombre) {
+              super(nombre);
+          }
+
+          @Override
+          String sonido() {
+              return "muu";
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Animal[] granja = { new Perro("Toby"), new Vaca("Lola"), new Animal("Misterio") };
+              for (Animal a : granja) {
+                  System.out.println(a.presentarse());
+              }
+          }
+      }
+    expectedOutput: |
+      Toby dice guau
+      Lola dice muu
+      Misterio dice ...
+    mustContain:
+      - extends
+      - '@Override'
+    hints:
+      - Los constructores no se heredan, así que cada hija necesita el suyo y llama a `super(nombre)`.
+      - 'Sobrescribir es escribir el mismo método con otro cuerpo: `@Override String sonido() { return "guau"; }`.'
+  - id: figuras-abstractas
+    title: Una figura abstracta
+    prompt: |
+      `Figura` es **abstracta**: dice que toda figura tiene área, pero no cómo se calcula.
+      Escribe `Cuadrado` (recibe el `lado`) y `Circulo` (recibe el `radio`) con su propia `area()`.
+
+      El área del círculo es `Math.PI * radio * radio`.
+    starter: |
+      abstract class Figura {
+          abstract double area();
+
+          boolean esMayorQue(Figura otra) {
+              return area() > otra.area();
+          }
+      }
+
+      // Escribe aquí Cuadrado y Circulo
+
+
+      public class Main {
+          public static void main(String[] args) {
+              Figura c = new Cuadrado(2);
+              System.out.println(c.area());
+              System.out.println(c.esMayorQue(new Circulo(1)));
+          }
+      }
+    solution: |
+      abstract class Figura {
+          abstract double area();
+
+          boolean esMayorQue(Figura otra) {
+              return area() > otra.area();
+          }
+      }
+
+      class Cuadrado extends Figura {
+          double lado;
+
+          Cuadrado(double lado) {
+              this.lado = lado;
+          }
+
+          @Override
+          double area() {
+              return lado * lado;
+          }
+      }
+
+      class Circulo extends Figura {
+          double radio;
+
+          Circulo(double radio) {
+              this.radio = radio;
+          }
+
+          @Override
+          double area() {
+              return Math.PI * radio * radio;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Figura c = new Cuadrado(2);
+              System.out.println(c.area());
+              System.out.println(c.esMayorQue(new Circulo(1)));
+          }
+      }
+    tests:
+      - { call: 'new Cuadrado(3).area()', expected: '9.0' }
+      - { call: 'new Circulo(1).area()', expected: 'Math.PI' }
+      - { call: 'new Cuadrado(2).esMayorQue(new Circulo(1))', expected: 'true' }
+      - { call: 'new Cuadrado(1).esMayorQue(new Circulo(1))', expected: 'false' }
+    hints:
+      - '`class Cuadrado extends Figura` con su atributo, su constructor y `double area()`.'
+      - No toques `esMayorQue`, porque las hijas la heredan ya hecha.
+  - id: instanceof
+    title: ¿Qué vehículo es?
+    prompt: |
+      Completa `describir`: recibe un `Vehiculo` y devuelve
+
+      - `"Coche de N puertas"` si es un `Coche` (con sus puertas);
+      - `"Moto"` si es una `Moto`;
+      - `"Vehículo"` en cualquier otro caso.
+    starter: |
+      class Vehiculo { }
+
+      class Coche extends Vehiculo {
+          int puertas;
+
+          Coche(int puertas) {
+              this.puertas = puertas;
+          }
+      }
+
+      class Moto extends Vehiculo { }
+
+      public class Main {
+          static String describir(Vehiculo v) {
+
+              return "";
+          }
+
+          public static void main(String[] args) {
+              System.out.println(describir(new Coche(5)));
+          }
+      }
+    solution: |
+      class Vehiculo { }
+
+      class Coche extends Vehiculo {
+          int puertas;
+
+          Coche(int puertas) {
+              this.puertas = puertas;
+          }
+      }
+
+      class Moto extends Vehiculo { }
+
+      public class Main {
+          static String describir(Vehiculo v) {
+              if (v instanceof Coche c) {
+                  return "Coche de " + c.puertas + " puertas";
+              } else if (v instanceof Moto) {
+                  return "Moto";
+              }
+              return "Vehículo";
+          }
+
+          public static void main(String[] args) {
+              System.out.println(describir(new Coche(5)));
+          }
+      }
+    tests:
+      - { call: 'Main.describir(new Coche(5))', expected: '"Coche de 5 puertas"', label: 'describir(new Coche(5))' }
+      - { call: 'Main.describir(new Coche(3))', expected: '"Coche de 3 puertas"', label: 'describir(new Coche(3))' }
+      - { call: 'Main.describir(new Moto())', expected: '"Moto"', label: 'describir(new Moto())' }
+      - { call: 'Main.describir(new Vehiculo())', expected: '"Vehículo"', label: 'describir(new Vehiculo())' }
+    mustContain:
+      - instanceof
+    hints:
+      - '`v instanceof Coche c` pregunta si es un coche y, si lo es, te lo deja en `c` ya convertido.'
+      - Dentro de ese `if` puedes usar `c.puertas`.
 ---
 
-## Lo que aprenderás
+<Explicacion
+  codigo={`class Animal {
+    void comer() {
+        System.out.println("ñam");
+    }
+}
+class Gato extends Animal {
+    void maullar() {
+        System.out.println("miau");
+    }
+}
+// en main:
+Gato g = new Gato();
+g.comer();
+g.maullar();`}
+  pasos={[
+    { visibles: 5, resaltar: [1], etiqueta: 'la clase padre', nota: '`Animal` sabe comer, como cualquier animal.' },
+    { visibles: 10, resaltar: [6], etiqueta: 'la clase hija', nota: 'Con `extends`, `Gato` recibe todo lo de `Animal` sin copiarlo.' },
+    { visibles: 13, resaltar: [13], etiqueta: 'heredado', salida: 'ñam', nota: '`Gato` no tiene escrito `comer`, pero puede usarlo: lo ha heredado.' },
+    { resaltar: [14], etiqueta: 'propio', salida: 'ñam\nmiau', nota: 'Y además tiene lo suyo. Un gato es un animal que también maúlla.' },
+  ]}
+/>
 
-- Qué es la herencia y cuándo usarla: la relación «es un» (un `Gato` **es un** `Animal`).
-- Crear una subclase con `extends` y heredar atributos y métodos.
-- Llamar al constructor de la clase padre con `super(…)`.
-- Sobrescribir métodos con `@Override` y reutilizar el original con `super.metodo()`.
-- Polimorfismo: una variable `Animal` que guarda un `Perro` o un `Gato`.
-- La clase `Object`, madre de todas, y por qué todas tienen `toString` y `equals`.
-- Clases y métodos `abstract`, y cuándo no usar herencia.
+## Qué es heredar
 
-## Un adelanto
+Imagina las clases `Perro`, `Gato` y `Vaca`. Todas tienen nombre y todas comen: repetir ese código tres veces es una mala idea. Con la **herencia** lo escribes una vez en una clase **padre** y las **hijas** lo reciben con `extends`:
 
-```java
+```java run
 class Animal {
     String nombre;
 
-    void hablar() {
-        System.out.println("...");
+    void comer() {
+        System.out.println(nombre + " está comiendo");
     }
 }
 
 class Gato extends Animal {
-    @Override
-    void hablar() {
+    void maullar() {
         System.out.println(nombre + " dice: miau");
     }
 }
+
+public class Main {
+    public static void main(String[] args) {
+        Gato g = new Gato();
+        g.nombre = "Misi";   // heredado de Animal
+        g.comer();           // heredado de Animal
+        g.maullar();         // propio de Gato
+    }
+}
 ```
+
+<Truco title="La prueba del «es un»">
+Hereda solo si la frase tiene sentido: un gato **es un** animal, sí. Un coche **es un** motor, no: un coche **tiene un** motor, así que el motor sería un atributo.
+</Truco>
+
+Cada clase puede tener **un solo padre**. Si no escribes `extends`, el padre es `Object`, la clase de la que vienen todas. Por eso cualquier objeto tiene `toString` y `equals`.
+
+## super: hablar con el padre
+
+Los constructores **no se heredan**. La hija tiene el suyo y, en la primera línea, llama al del padre con **`super(…)`** para que prepare su parte:
+
+```java run
+class Animal {
+    String nombre;
+
+    Animal(String nombre) {
+        this.nombre = nombre;
+    }
+}
+
+class Perro extends Animal {
+    String raza;
+
+    Perro(String nombre, String raza) {
+        super(nombre);       // el padre guarda el nombre
+        this.raza = raza;    // y la hija, lo suyo
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Perro p = new Perro("Toby", "galgo");
+        System.out.println(p.nombre + " es un " + p.raza);
+    }
+}
+```
+
+Si lo olvidas y el padre no tiene un constructor vacío, el programa no compila. Pruébalo:
+
+```java run error
+class Animal {
+    String nombre;
+
+    Animal(String nombre) {
+        this.nombre = nombre;
+    }
+}
+
+class Perro extends Animal {
+    Perro(String nombre) {
+        // falta super(nombre)
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Perro("Toby").nombre);
+    }
+}
+```
+
+## Sobrescribir un método
+
+Una hija puede cambiar lo que hace un método heredado escribiéndolo de nuevo. Se llama **sobrescribir**, y se marca con `@Override` para que Java compruebe que de verdad existe en el padre:
+
+```java run
+class Cafe {
+    double precio() {
+        return 1.40;
+    }
+}
+
+class CafeConLeche extends Cafe {
+    @Override
+    double precio() {
+        return super.precio() + 0.30;   // el del padre, y algo más
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.printf("Solo: %.2f%n", new Cafe().precio());
+        System.out.printf("Con leche: %.2f%n", new CafeConLeche().precio());
+    }
+}
+```
+
+`super.precio()` llama a la versión del padre. No confundas **sobrescribir** (mismo método, en la hija) con **sobrecargar** (mismo nombre, distintos parámetros).
+
+## Polimorfismo
+
+Una variable de tipo `Animal` puede guardar cualquier animal. Al llamar a un método, Java ejecuta la versión del **objeto real**, no la del tipo de la variable:
+
+<ClaseObjetos
+  clase="Animal"
+  campos={['String nombre']}
+  metodos={['String sonido()']}
+  objetos={[
+    { nombre: 'new Perro(…)', valores: ['"Toby"'] },
+    { nombre: 'new Gato(…)', valores: ['"Misi"'] },
+  ]}
+  titulo="Perros y gatos caben en una variable Animal, y cada uno responde a su manera."
+/>
+
+```java run
+class Animal {
+    String sonido() { return "..."; }
+}
+
+class Perro extends Animal {
+    @Override
+    String sonido() { return "guau"; }
+}
+
+class Gato extends Animal {
+    @Override
+    String sonido() { return "miau"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Animal[] animales = { new Perro(), new Gato(), new Perro() };
+        for (Animal a : animales) {
+            System.out.println(a.sonido());
+        }
+    }
+}
+```
+
+Eso es el **polimorfismo**. Si mañana añades una clase `Vaca`, el bucle funciona sin tocarlo.
+
+Cuando necesitas algo que solo tiene una hija, comprueba antes su tipo con **`instanceof`**:
+
+```java run
+class Animal { }
+
+class Gato extends Animal {
+    void ronronear() { System.out.println("rrr"); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Animal a = new Gato();
+        if (a instanceof Gato g) {   // si lo es, queda guardado en g
+            g.ronronear();
+        }
+    }
+}
+```
+
+## Clases abstractas
+
+A veces el padre es solo una idea: ¿qué sonido hace «un animal»? Una clase **`abstract`** no se puede crear con `new`, y sus métodos abstractos no tienen cuerpo: obligan a cada hija a escribir el suyo.
+
+```java run
+abstract class Figura {
+    abstract double area();          // cada hija decide cómo
+
+    void mostrar() {                 // esto sí se hereda ya hecho
+        System.out.println("Área: " + area());
+    }
+}
+
+class Rectangulo extends Figura {
+    double ancho = 3;
+    double alto = 4;
+
+    @Override
+    double area() {
+        return ancho * alto;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Figura f = new Rectangulo();
+        f.mostrar();
+    }
+}
+```
+
+<Cuidado>
+No heredes solo para ahorrarte código. Una cadena larga de padres e hijas es difícil de cambiar: lo que tocas arriba afecta a todas. Si dudas entre «es un» y «tiene un», casi siempre es mejor un atributo.
+</Cuidado>
