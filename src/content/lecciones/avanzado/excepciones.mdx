@@ -1,27 +1,401 @@
 ---
 title: Excepciones
-description: Controla los errores en tiempo de ejecución con try, catch y finally, y lanza tus propias excepciones.
+description: Controla los errores con try, catch y finally, lanza los tuyos con throw y aprende a leer una traza.
 order: 2
-minutes: 5
-status: borrador
+minutes: 6
+exercises:
+  - id: a-numero
+    title: De texto a número, sin sustos
+    prompt: |
+      Completa `aNumero`: convierte un texto en `int` con `Integer.parseInt`. Si el texto no es un número,
+      devuelve `-1` en lugar de detener el programa.
+    starter: |
+      public class Main {
+          static int aNumero(String texto) {
+              return Integer.parseInt(texto);
+          }
+
+          public static void main(String[] args) {
+              System.out.println(aNumero("42"));
+              System.out.println(aNumero("doce"));
+          }
+      }
+    solution: |
+      public class Main {
+          static int aNumero(String texto) {
+              try {
+                  return Integer.parseInt(texto);
+              } catch (NumberFormatException e) {
+                  return -1;
+              }
+          }
+
+          public static void main(String[] args) {
+              System.out.println(aNumero("42"));
+              System.out.println(aNumero("doce"));
+          }
+      }
+    tests:
+      - { call: 'Main.aNumero("42")', expected: '42', label: 'aNumero("42")' }
+      - { call: 'Main.aNumero("doce")', expected: '-1', label: 'aNumero("doce")' }
+      - { call: 'Main.aNumero("")', expected: '-1', label: 'aNumero("")' }
+      - { call: 'Main.aNumero("3.5")', expected: '-1', label: 'aNumero("3.5")' }
+    mustContain:
+      - try
+      - catch
+    hints:
+      - Lo que puede fallar va dentro del `try`.
+      - 'La excepción que lanza `parseInt` es `NumberFormatException`.'
+  - id: edad-valida
+    title: Lanza tú el error
+    prompt: |
+      Completa `comprobarEdad`: si la edad es menor que 0 o mayor que 130, **lanza** una `IllegalArgumentException`
+      con el mensaje `Edad no válida: <edad>`. Si está bien, devuelve la edad.
+    starter: |
+      public class Main {
+          static int comprobarEdad(int edad) {
+
+              return edad;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(comprobarEdad(30));
+              try {
+                  comprobarEdad(-5);
+              } catch (IllegalArgumentException e) {
+                  System.out.println(e.getMessage());
+              }
+              try {
+                  comprobarEdad(200);
+              } catch (IllegalArgumentException e) {
+                  System.out.println(e.getMessage());
+              }
+          }
+      }
+    solution: |
+      public class Main {
+          static int comprobarEdad(int edad) {
+              if (edad < 0 || edad > 130) {
+                  throw new IllegalArgumentException("Edad no válida: " + edad);
+              }
+              return edad;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(comprobarEdad(30));
+              try {
+                  comprobarEdad(-5);
+              } catch (IllegalArgumentException e) {
+                  System.out.println(e.getMessage());
+              }
+              try {
+                  comprobarEdad(200);
+              } catch (IllegalArgumentException e) {
+                  System.out.println(e.getMessage());
+              }
+          }
+      }
+    expectedOutput: |
+      30
+      Edad no válida: -5
+      Edad no válida: 200
+    mustContain:
+      - throw
+    hints:
+      - '`throw new IllegalArgumentException("…");` detiene el método en ese punto.'
+      - 'El mensaje se construye como cualquier texto: `"Edad no válida: " + edad`.'
+  - id: excepcion-propia
+    title: Tu propia excepción
+    prompt: |
+      Crea la excepción **comprobada** `SaldoInsuficienteException`, que recibe en el constructor cuánto falta y tiene de mensaje
+      `Faltan N euros`. Después completa `retirar` para que la lance cuando no haya bastante saldo.
+    starter: |
+      // Escribe aquí SaldoInsuficienteException
+
+
+      class Cuenta {
+          private int saldo = 100;
+
+          void retirar(int cantidad) throws SaldoInsuficienteException {
+
+              saldo -= cantidad;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Cuenta c = new Cuenta();
+              try {
+                  c.retirar(70);
+                  System.out.println("Primera, bien");
+                  c.retirar(50);
+                  System.out.println("Segunda, bien");
+              } catch (SaldoInsuficienteException e) {
+                  System.out.println(e.getMessage());
+              }
+          }
+      }
+    solution: |
+      class SaldoInsuficienteException extends Exception {
+          SaldoInsuficienteException(int faltan) {
+              super("Faltan " + faltan + " euros");
+          }
+      }
+
+      class Cuenta {
+          private int saldo = 100;
+
+          void retirar(int cantidad) throws SaldoInsuficienteException {
+              if (cantidad > saldo) {
+                  throw new SaldoInsuficienteException(cantidad - saldo);
+              }
+              saldo -= cantidad;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Cuenta c = new Cuenta();
+              try {
+                  c.retirar(70);
+                  System.out.println("Primera, bien");
+                  c.retirar(50);
+                  System.out.println("Segunda, bien");
+              } catch (SaldoInsuficienteException e) {
+                  System.out.println(e.getMessage());
+              }
+          }
+      }
+    expectedOutput: |
+      Primera, bien
+      Faltan 20 euros
+    hints:
+      - 'Una excepción es una clase que hereda de `Exception`: `class SaldoInsuficienteException extends Exception`.'
+      - 'El mensaje se lo pasas al padre: `super("Faltan " + faltan + " euros");`.'
+      - 'Falta `cantidad - saldo`.'
+  - id: orden
+    title: ¿Qué sale y en qué orden?
+    prompt: |
+      Añade un `catch` y un `finally` al programa para que muestre exactamente esto.
+      No cambies lo que hay dentro del `try`.
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              int[] datos = {1, 2, 3};
+              System.out.println("Abro");
+              System.out.println(datos[5]);
+              System.out.println("Esto no debería salir");
+          }
+      }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              int[] datos = {1, 2, 3};
+              try {
+                  System.out.println("Abro");
+                  System.out.println(datos[5]);
+                  System.out.println("Esto no debería salir");
+              } catch (ArrayIndexOutOfBoundsException e) {
+                  System.out.println("Posición incorrecta");
+              } finally {
+                  System.out.println("Cierro");
+              }
+          }
+      }
+    expectedOutput: |
+      Abro
+      Posición incorrecta
+      Cierro
+    mustContain:
+      - catch
+      - finally
+    hints:
+      - Mete los tres `println` dentro de un `try`.
+      - 'La excepción de salirse de un array es `ArrayIndexOutOfBoundsException`.'
+      - El `finally` va el último y se ejecuta siempre.
 ---
 
-## Lo que aprenderás
-
-- Qué es una excepción y cómo leer una traza de error (*stack trace*).
-- Capturar errores con `try` y `catch`, y limpiar con `finally`.
-- Excepciones comprobadas y no comprobadas: por qué Java te obliga a gestionar algunas.
-- Declarar con `throws` y lanzar con `throw`.
-- Crear tus propias excepciones.
-- `try` con recursos para cerrar ficheros automáticamente.
-
-## Un adelanto
-
-```java
-try {
-    int numero = Integer.parseInt("doce");
-    System.out.println(numero);
+<Explicacion
+  codigo={`try {
+    System.out.println("1");
+    int n = Integer.parseInt("dos");
+    System.out.println("2");
 } catch (NumberFormatException e) {
-    System.out.println("Eso no es un número");
+    System.out.println("no es un número");
+} finally {
+    System.out.println("fin");
+}`}
+  pasos={[
+    { resaltar: [1, 2], etiqueta: 'lo que puede fallar', salida: '1', nota: 'El código arriesgado va en `try`. La primera línea funciona sin problema.' },
+    { resaltar: [3], etiqueta: '¡salta!', salida: '1', nota: '«dos» no se puede convertir en número: se lanza una excepción y el resto del `try` se abandona.', animo: 'preocupada' },
+    { resaltar: [5, 6], etiqueta: 'aquí la recoges', salida: '1\nno es un número', nota: '`catch` la atrapa y el programa sigue vivo. El «2» no llega a salir.' },
+    { resaltar: [7, 8], etiqueta: 'pase lo que pase', salida: '1\nno es un número\nfin', nota: '`finally` se ejecuta siempre, haya error o no.' },
+  ]}
+/>
+
+## Qué es una excepción
+
+Algunos errores no los ve el compilador: un texto que no es un número, una posición que no existe… Cuando pasa algo así al ejecutar, Java **lanza una excepción**. Si nadie la recoge, el programa se detiene:
+
+```java run error
+public class Main {
+    static int mitad(String texto) {
+        return Integer.parseInt(texto) / 2;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(mitad("diez"));
+    }
 }
 ```
+
+Lo que aparece se llama **traza** (*stack trace*). Se lee así:
+
+- La primera línea dice **qué** ha pasado: el tipo de excepción y un mensaje.
+- Las siguientes dicen **dónde**: `Main.mitad(Main.java:3)` es la línea 3, y debajo, quién llamó a ese método.
+
+Busca la primera línea que sea de **tu** código. Ahí suele estar el problema.
+
+## try y catch
+
+Con **`try`** rodeas lo que puede fallar, y en **`catch`** dices qué hacer si falla:
+
+```java run
+String[] entradas = {"8", "siete", "6"};
+int suma = 0;
+
+for (String e : entradas) {
+    try {
+        suma += Integer.parseInt(e);
+    } catch (NumberFormatException ex) {
+        System.out.println("Ignoro «" + e + "»: " + ex.getMessage());
+    }
+}
+System.out.println("Suma: " + suma);
+```
+
+Puedes tener varios `catch`, o unir varias excepciones con `|`. Java usa el **primero que encaje**, así que pon las concretas antes que las generales:
+
+```java run
+public class Main {
+    static void probar(String texto, int divisor) {
+        try {
+            System.out.println(Integer.parseInt(texto) / divisor);
+        } catch (NumberFormatException e) {
+            System.out.println("No es un número");
+        } catch (ArithmeticException e) {
+            System.out.println("No se puede dividir entre 0");
+        }
+    }
+
+    public static void main(String[] args) {
+        probar("12", 4);
+        probar("doce", 4);
+        probar("12", 0);
+    }
+}
+```
+
+## finally: pase lo que pase
+
+El bloque **`finally`** se ejecuta siempre, haya error o no. Sirve para recoger: cerrar un fichero, soltar una conexión…
+
+```java run
+try {
+    System.out.println("Abro la puerta");
+    int x = 10 / 0;
+} catch (ArithmeticException e) {
+    System.out.println("Algo ha fallado");
+} finally {
+    System.out.println("Cierro la puerta");
+}
+```
+
+## throw: lanzar tus errores
+
+Si a tu método le llega un dato sin sentido, no sigas como si nada. **Lanza** una excepción con `throw` y explica el problema:
+
+```java run
+public class Main {
+    static double media(int[] notas) {
+        if (notas.length == 0) {
+            throw new IllegalArgumentException("No hay notas");
+        }
+        int suma = 0;
+        for (int n : notas) {
+            suma += n;
+        }
+        return (double) suma / notas.length;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(media(new int[] {6, 9}));
+        try {
+            media(new int[0]);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+```
+
+## Comprobadas y no comprobadas
+
+Hay dos familias:
+
+| | No comprobadas | Comprobadas |
+| --- | --- | --- |
+| Heredan de | `RuntimeException` | `Exception` |
+| Suelen ser | fallos de programación | problemas externos |
+| Ejemplos | `NullPointerException`, `ArithmeticException` | `IOException` |
+| ¿Java te obliga a tratarlas? | no | **sí** |
+
+Con las comprobadas tienes dos salidas: capturarlas o avisar con **`throws`** en la cabecera para que se ocupe quien llame. Si no haces ninguna, no compila:
+
+```java run error
+import java.io.IOException;
+
+public class Main {
+    static void leer() throws IOException {
+        throw new IOException("disco desconectado");
+    }
+
+    public static void main(String[] args) {
+        leer();   // ¿y si falla?
+    }
+}
+```
+
+## Crear las tuyas
+
+Una excepción es una clase. Hereda de `Exception` (comprobada) o de `RuntimeException` (no comprobada), y el nombre cuenta qué ha pasado:
+
+```java run
+class StockAgotadoException extends RuntimeException {
+    StockAgotadoException(String producto) {
+        super("No queda " + producto);
+    }
+}
+
+public class Main {
+    static void comprar(String producto, int stock) {
+        if (stock == 0) {
+            throw new StockAgotadoException(producto);
+        }
+        System.out.println("Comprado: " + producto);
+    }
+
+    public static void main(String[] args) {
+        try {
+            comprar("té", 3);
+            comprar("café", 0);
+        } catch (StockAgotadoException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+```
+
+<Cuidado title="Nunca dejes un catch vacío">
+Un `catch (Exception e) { }` esconde el error: el programa sigue mal y nadie sabe por qué. Como mínimo, muestra el mensaje.
+</Cuidado>
