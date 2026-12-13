@@ -1,37 +1,513 @@
 ---
 title: Interfaces
-description: Define contratos que varias clases pueden cumplir y programa contra lo que hacen, no contra lo que son.
+description: Define contratos con interface, cúmplelos con implements y escribe código que funciona con cualquier clase que los respete.
 order: 4
-minutes: 5
-status: borrador
+minutes: 6
+exercises:
+  - id: reproducible
+    title: Todo lo que se reproduce
+    prompt: |
+      La interfaz `Reproducible` pide un método `reproducir()` que devuelve un texto.
+      Haz que `Cancion` y `Podcast` la **implementen**:
+
+      - una canción devuelve `"♪ <titulo>"`;
+      - un pódcast devuelve `"Episodio <numero>"`.
+    starter: |
+      interface Reproducible {
+          String reproducir();
+      }
+
+      class Cancion {
+          String titulo;
+
+          Cancion(String titulo) {
+              this.titulo = titulo;
+          }
+      }
+
+      class Podcast {
+          int numero;
+
+          Podcast(int numero) {
+              this.numero = numero;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Reproducible[] lista = { new Cancion("Zorongo"), new Podcast(12) };
+              for (Reproducible r : lista) {
+                  System.out.println(r.reproducir());
+              }
+          }
+      }
+    solution: |
+      interface Reproducible {
+          String reproducir();
+      }
+
+      class Cancion implements Reproducible {
+          String titulo;
+
+          Cancion(String titulo) {
+              this.titulo = titulo;
+          }
+
+          @Override
+          public String reproducir() {
+              return "♪ " + titulo;
+          }
+      }
+
+      class Podcast implements Reproducible {
+          int numero;
+
+          Podcast(int numero) {
+              this.numero = numero;
+          }
+
+          @Override
+          public String reproducir() {
+              return "Episodio " + numero;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Reproducible[] lista = { new Cancion("Zorongo"), new Podcast(12) };
+              for (Reproducible r : lista) {
+                  System.out.println(r.reproducir());
+              }
+          }
+      }
+    expectedOutput: |
+      ♪ Zorongo
+      Episodio 12
+    mustContain:
+      - implements
+    hints:
+      - 'La cabecera pasa a ser `class Cancion implements Reproducible { … }`.'
+      - 'El método tiene que ser `public`: `public String reproducir() { … }`.'
+  - id: descuentos
+    title: Descuentos intercambiables
+    prompt: |
+      Escribe dos clases que implementen `Descuento`:
+
+      - `DescuentoFijo`, que recibe una cantidad y la resta del precio, **sin bajar nunca de 0**;
+      - `DescuentoPorcentaje`, que recibe un porcentaje (por ejemplo, `20`) y lo aplica al precio.
+    starter: |
+      interface Descuento {
+          double aplicar(double precio);
+      }
+
+      // Escribe aquí DescuentoFijo y DescuentoPorcentaje
+
+
+      public class Main {
+          static double pagar(double precio, Descuento d) {
+              return d.aplicar(precio);
+          }
+
+          public static void main(String[] args) {
+              System.out.println(pagar(50, new DescuentoFijo(10)));
+              System.out.println(pagar(50, new DescuentoPorcentaje(20)));
+          }
+      }
+    solution: |
+      interface Descuento {
+          double aplicar(double precio);
+      }
+
+      class DescuentoFijo implements Descuento {
+          double cantidad;
+
+          DescuentoFijo(double cantidad) {
+              this.cantidad = cantidad;
+          }
+
+          @Override
+          public double aplicar(double precio) {
+              return Math.max(0, precio - cantidad);
+          }
+      }
+
+      class DescuentoPorcentaje implements Descuento {
+          double porcentaje;
+
+          DescuentoPorcentaje(double porcentaje) {
+              this.porcentaje = porcentaje;
+          }
+
+          @Override
+          public double aplicar(double precio) {
+              return precio * (100 - porcentaje) / 100;
+          }
+      }
+
+      public class Main {
+          static double pagar(double precio, Descuento d) {
+              return d.aplicar(precio);
+          }
+
+          public static void main(String[] args) {
+              System.out.println(pagar(50, new DescuentoFijo(10)));
+              System.out.println(pagar(50, new DescuentoPorcentaje(20)));
+          }
+      }
+    tests:
+      - { call: 'Main.pagar(50, new DescuentoFijo(10))', expected: '40.0', label: 'pagar(50, new DescuentoFijo(10))' }
+      - { call: 'Main.pagar(5, new DescuentoFijo(10))', expected: '0.0', label: 'pagar(5, new DescuentoFijo(10))' }
+      - { call: 'Main.pagar(50, new DescuentoPorcentaje(20))', expected: '40.0', label: 'pagar(50, new DescuentoPorcentaje(20))' }
+      - { call: 'Main.pagar(80, new DescuentoPorcentaje(0))', expected: '80.0', label: 'pagar(80, new DescuentoPorcentaje(0))' }
+    hints:
+      - 'Cada clase guarda su dato en el constructor y lo usa en `public double aplicar(double precio)`.'
+      - 'Para no bajar de 0: `Math.max(0, precio - cantidad)`.'
+      - 'Quitar un 20 % es quedarse con el 80 %: `precio * (100 - porcentaje) / 100`.'
+  - id: default
+    title: Un método que viene hecho
+    prompt: |
+      Añade a la interfaz `Saludable` un método **`default`** llamado `presentarse` que devuelva
+      `"Hola, soy <nombre>"`, usando `nombre()`.
+
+      No toques las clases `Persona` y `Robot`, que sacarán el método gratis. El robot ya tiene su propia versión.
+    starter: |
+      interface Saludable {
+          String nombre();
+
+          // Añade aquí el método default presentarse
+
+      }
+
+      class Persona implements Saludable {
+          public String nombre() {
+              return "Alba";
+          }
+      }
+
+      class Robot implements Saludable {
+          public String nombre() {
+              return "R2";
+          }
+
+          @Override
+          public String presentarse() {
+              return "BIP. " + nombre();
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              System.out.println(new Persona().presentarse());
+              System.out.println(new Robot().presentarse());
+          }
+      }
+    solution: |
+      interface Saludable {
+          String nombre();
+
+          default String presentarse() {
+              return "Hola, soy " + nombre();
+          }
+      }
+
+      class Persona implements Saludable {
+          public String nombre() {
+              return "Alba";
+          }
+      }
+
+      class Robot implements Saludable {
+          public String nombre() {
+              return "R2";
+          }
+
+          @Override
+          public String presentarse() {
+              return "BIP. " + nombre();
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              System.out.println(new Persona().presentarse());
+              System.out.println(new Robot().presentarse());
+          }
+      }
+    expectedOutput: |
+      Hola, soy Alba
+      BIP. R2
+    mustContain:
+      - default
+    hints:
+      - 'Un método `default` lleva cuerpo: `default String presentarse() { … }`.'
+      - Dentro puedes llamar a `nombre()`, aunque la interfaz no sepa qué devolverá.
+  - id: comparable
+    title: Ordenar jugadores
+    prompt: |
+      Haz que `Jugador` implemente `Comparable<Jugador>` para que `Arrays.sort` los ordene
+      **de más a menos puntos**.
+    starter: |
+      import java.util.Arrays;
+
+      class Jugador {
+          String nombre;
+          int puntos;
+
+          Jugador(String nombre, int puntos) {
+              this.nombre = nombre;
+              this.puntos = puntos;
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Jugador[] equipo = {
+                  new Jugador("Leo", 12),
+                  new Jugador("Mar", 30),
+                  new Jugador("Pau", 21)
+              };
+              Arrays.sort(equipo);
+              for (Jugador j : equipo) {
+                  System.out.println(j.nombre + " " + j.puntos);
+              }
+          }
+      }
+    solution: |
+      import java.util.Arrays;
+
+      class Jugador implements Comparable<Jugador> {
+          String nombre;
+          int puntos;
+
+          Jugador(String nombre, int puntos) {
+              this.nombre = nombre;
+              this.puntos = puntos;
+          }
+
+          @Override
+          public int compareTo(Jugador otro) {
+              return Integer.compare(otro.puntos, puntos);
+          }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              Jugador[] equipo = {
+                  new Jugador("Leo", 12),
+                  new Jugador("Mar", 30),
+                  new Jugador("Pau", 21)
+              };
+              Arrays.sort(equipo);
+              for (Jugador j : equipo) {
+                  System.out.println(j.nombre + " " + j.puntos);
+              }
+          }
+      }
+    expectedOutput: |
+      Mar 30
+      Pau 21
+      Leo 12
+    mustContain:
+      - Comparable
+      - compareTo
+    hints:
+      - 'Implementa `Comparable<Jugador>` y escribe `public int compareTo(Jugador otro)`.'
+      - '`Integer.compare(a, b)` ordena de menor a mayor. Para ir de mayor a menor, dales la vuelta: `Integer.compare(otro.puntos, puntos)`.'
 ---
 
-## Lo que aprenderás
+<Explicacion
+  codigo={`interface Volador {
+    void volar();
+}
+class Pato implements Volador {
+    public void volar() {
+        System.out.println("aleteo");
+    }
+}
+class Avion implements Volador {
+    public void volar() {
+        System.out.println("motores");
+    }
+}`}
+  pasos={[
+    { visibles: 3, resaltar: [1, 2], etiqueta: 'el contrato', nota: 'Una interfaz es un contrato: quien la firme tiene que saber `volar()`. No dice cómo.' },
+    { visibles: 8, resaltar: [4], etiqueta: 'lo firma', nota: 'Con `implements`, `Pato` se compromete a cumplirlo.' },
+    { visibles: 8, resaltar: [5, 6], etiqueta: 'lo cumple a su manera', salida: 'aleteo', nota: 'Escribe el método, siempre `public`. Si faltara, no compilaría.' },
+    { resaltar: [9, 10, 11], salida: 'aleteo\nmotores', nota: 'Un avión no es un pato, pero los dos vuelan. Eso es lo que une una interfaz.' },
+  ]}
+/>
 
-- Qué es una interfaz: un **contrato** con los métodos que una clase promete tener.
-- Declarar una interfaz e implementarla con `implements`.
-- Una clase que implementa varias interfaces a la vez.
-- Usar el tipo de la interfaz para variables y parámetros (polimorfismo).
-- Métodos `default` y `static` en interfaces.
-- Interfaces que ya conoces sin saberlo: `Comparable` y `Comparator` para ordenar.
-- Interfaz o clase abstracta: cómo elegir.
+## Un contrato entre clases
 
-## Un adelanto
+La herencia une clases de la misma familia. Pero un pato, un avión y un dron **vuelan** sin ser parientes. Para decir «esto sabe hacer tal cosa» está la **interfaz**: una lista de métodos que una clase promete tener.
 
-```java
-interface Figura {
-    double area();
+```java run
+interface Volador {
+    void volar();            // sin cuerpo: solo el qué, no el cómo
 }
 
-class Circulo implements Figura {
-    double radio;
+class Pato implements Volador {
+    @Override
+    public void volar() {
+        System.out.println("El pato bate las alas");
+    }
+}
 
-    Circulo(double radio) {
-        this.radio = radio;
+class Avion implements Volador {
+    @Override
+    public void volar() {
+        System.out.println("El avión enciende los motores");
+    }
+}
+
+public class Main {
+    static void despegar(Volador v) {
+        v.volar();
     }
 
-    public double area() {
-        return Math.PI * radio * radio;
+    public static void main(String[] args) {
+        despegar(new Pato());
+        despegar(new Avion());
     }
 }
 ```
+
+Fíjate en `despegar`: acepta **cualquier** `Volador`. No sabe ni le importa si es un pato. Ese es el gran beneficio: escribes código para el contrato y mañana funciona con clases que aún no existen.
+
+<Cadena
+  etapas={[
+    { tipo: 'Quien lo usa', nombre: 'despegar(Volador v)', detalle: 'solo conoce el contrato', flecha: 'pide' },
+    { tipo: 'Contrato', nombre: 'interface Volador', detalle: 'volar()', flecha: 'cumplen' },
+    { tipo: 'Quien lo cumple', nombre: 'Pato, Avion…', detalle: 'cada uno a su manera' },
+  ]}
+  titulo="El código que usa la interfaz no conoce las clases que hay detrás."
+/>
+
+## Si firmas, cumples
+
+Si una clase implementa una interfaz y olvida un método, no compila:
+
+```java run error
+interface Volador {
+    void volar();
+}
+
+class Globo implements Volador {
+    // falta volar()
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Globo().volar();
+    }
+}
+```
+
+<Cuidado title="No olvides public">
+Los métodos de una interfaz son públicos aunque no lo ponga. En la clase sí tienes que escribir `public`, o Java te dirá que intentas darle menos acceso del prometido.
+</Cuidado>
+
+## Varias interfaces a la vez
+
+Solo puedes heredar de una clase, pero puedes implementar **todas las interfaces que quieras**, separadas por comas:
+
+```java run
+interface Volador { void volar(); }
+interface Nadador { void nadar(); }
+
+class Pato implements Volador, Nadador {
+    public void volar() { System.out.println("Vuela"); }
+    public void nadar() { System.out.println("Nada"); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Pato p = new Pato();
+        p.volar();
+        p.nadar();
+
+        Nadador n = p;   // visto como nadador, solo puede nadar
+        n.nadar();
+    }
+}
+```
+
+## Métodos default
+
+Una interfaz puede traer métodos **ya hechos** con `default`. Las clases los reciben gratis y, si quieren, los sobrescriben:
+
+```java run
+interface Notificador {
+    void enviar(String texto);
+
+    default void urgente(String texto) {
+        enviar("¡URGENTE! " + texto);
+    }
+}
+
+class Correo implements Notificador {
+    public void enviar(String texto) {
+        System.out.println("Correo: " + texto);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Notificador n = new Correo();
+        n.enviar("Reunión a las 10");
+        n.urgente("El servidor no responde");
+    }
+}
+```
+
+## Comparable: ordenar tus objetos
+
+Java usa interfaces por todas partes. Una muy útil es **`Comparable`**: si tu clase la implementa, `Arrays.sort` sabe ordenarla. El método `compareTo` devuelve un número:
+
+| Devuelve | Significa |
+| --- | --- |
+| negativo | este objeto va **antes** |
+| `0` | van igual |
+| positivo | este objeto va **después** |
+
+```java run
+import java.util.Arrays;
+
+class Libro implements Comparable<Libro> {
+    String titulo;
+    int paginas;
+
+    Libro(String titulo, int paginas) {
+        this.titulo = titulo;
+        this.paginas = paginas;
+    }
+
+    @Override
+    public int compareTo(Libro otro) {
+        return Integer.compare(paginas, otro.paginas);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Libro[] libros = { new Libro("Fortunata", 1104), new Libro("Nada", 304) };
+        Arrays.sort(libros);
+        for (Libro l : libros) {
+            System.out.println(l.titulo);
+        }
+    }
+}
+```
+
+El `<Libro>` dice con qué se compara. Lo entenderás a fondo en la lección de genéricos.
+
+## ¿Interfaz o clase abstracta?
+
+| Usa una… | Cuando… |
+| --- | --- |
+| **interfaz** | quieres decir qué sabe hacer algo, aunque las clases no tengan nada que ver |
+| **clase abstracta** | las clases son de la misma familia y comparten atributos y código |
+
+<Truco>
+Si dudas, empieza por una interfaz: no gasta el único padre que puede tener una clase.
+</Truco>
