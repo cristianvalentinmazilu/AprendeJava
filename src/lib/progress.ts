@@ -7,6 +7,7 @@ import type { ClientCourse } from './course';
 
 const STORAGE_KEY = 'aprende-java:progreso:v1';
 const CODE_PREFIX = 'aprende-java:codigo:';
+const CERT_KEY = 'aprende-java:certificado';
 export const CHANGE_EVENT = 'aprende-java:progreso';
 
 export interface ExamResult {
@@ -120,7 +121,7 @@ export function resetProgress() {
     const remove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && (k === STORAGE_KEY || k.startsWith(CODE_PREFIX))) remove.push(k);
+      if (k && (k === STORAGE_KEY || k === CERT_KEY || k.startsWith(CODE_PREFIX))) remove.push(k);
     }
     remove.forEach((k) => localStorage.removeItem(k));
   } catch {
@@ -204,9 +205,22 @@ export function courseStats(p: Progress, course: ClientCourse) {
     exercisesTotal: blocks.reduce((n, b) => n + b.exercisesTotal, 0),
     lessonsComplete: blocks.reduce((n, b) => n + b.lessonsComplete, 0),
     lessonsTotal: blocks.reduce((n, b) => n + b.lessonsTotal, 0),
-    examsPassed: blocks.filter((b) => b.examPassed).length,
+    examsPassed: course.filter((b, i) => b.examReady && blocks[i].examPassed).length,
     examsTotal: course.filter((b) => b.examReady).length,
   };
+}
+
+/**
+ * Porcentaje hacia el certificado. `published` es la parte del curso ya publicada (0-1):
+ * sin ella, con medio curso escrito se llegaría al 100 %.
+ */
+export function certificatePercent(s: ReturnType<typeof courseStats>, published: number): number {
+  const all = s.exercisesTotal + s.examsTotal;
+  return all ? Math.floor(((s.exercisesSolved + s.examsPassed) / all) * published * 100) : 0;
+}
+
+export function readPublished(): number {
+  return Number(document.getElementById('datos-curso')?.dataset.published ?? 1);
 }
 
 export function onProgressChange(cb: () => void) {

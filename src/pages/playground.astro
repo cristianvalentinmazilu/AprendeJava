@@ -33,7 +33,7 @@ const starter = examples[0].code;
               <Fragment set:html={icon('flag')} /><span>Copiar enlace</span>
             </button>
             <button class="btn btn-ghost btn-small" type="button" data-pg="reset">
-              <Fragment set:html={icon('reset')} /><span>Empezar de cero</span>
+              <Fragment set:html={icon('reset')} /><span>Restaurar</span>
             </button>
           </div>
         </div>
@@ -109,6 +109,23 @@ const starter = examples[0].code;
   box.innerHTML = '';
   const shared = fromHash();
   const initial = shared ?? saved ?? starter;
+  // Cada origen guarda su propio borrador: ni los ejemplos ni un enlace compartido pisan «Tu código».
+  let origin = shared ? 'compartido' : saved ? '' : examples[0].id;
+  let loading = false;
+  const draftKey = () => (origin ? `${KEY}:${origin}` : KEY);
+  const readDraft = (key: string) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  function load(code: string) {
+    clearTimeout(timer);
+    loading = true;
+    editor.setValue(code);
+    loading = false;
+  }
   if (!shared && !saved) {
     select.value = examples[0].id;
     stdin.value = examples[0].stdin ?? '';
@@ -118,12 +135,13 @@ const starter = examples[0].code;
     label: 'Editor del playground',
     onRun: run,
     onChange(code) {
+      if (loading) return;
       clearTimeout(timer);
+      const key = draftKey();
+      if (!origin) saved = code;
       timer = window.setTimeout(() => {
-        saved = code;
-        if (!examples.some((e) => e.code === code)) select.value = '';
         try {
-          localStorage.setItem(KEY, code);
+          localStorage.setItem(key, code);
         } catch {
           /* sin almacenamiento */
         }
@@ -159,24 +177,24 @@ const starter = examples[0].code;
 
   runBtn.addEventListener('click', run);
 
+  const EMPTY = 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}';
+
   root.querySelector('[data-pg="reset"]')?.addEventListener('click', () => {
-    editor.setValue('public class Main {\n    public static void main(String[] args) {\n        \n    }\n}');
-    stdin.value = '';
-    select.value = '';
-    status.textContent = 'Editor vacío: escribe tu propio programa.';
+    const ex = examples.find((e) => e.id === origin);
+    const original = ex?.code ?? (origin === 'compartido' ? shared : null);
+    editor.setValue(original ?? EMPTY);
+    stdin.value = ex?.stdin ?? '';
+    status.textContent = original ? 'Código original restaurado.' : 'Editor vacío: escribe tu propio programa.';
     editor.focus();
   });
 
   select.addEventListener('change', () => {
     const ex = examples.find((e) => e.id === select.value);
-    if (!ex) {
-      if (saved) editor.setValue(saved);
-      return;
-    }
-    editor.setValue(ex.code);
-    stdin.value = ex.stdin ?? '';
+    origin = ex?.id ?? '';
+    load(ex ? (readDraft(draftKey()) ?? ex.code) : (saved ?? EMPTY));
+    stdin.value = ex?.stdin ?? '';
     out.hidden = true;
-    status.textContent = `Ejemplo cargado: ${ex.title}.`;
+    status.textContent = ex ? `Ejemplo cargado: ${ex.title}.` : 'Este es tu código.';
   });
 
   root.querySelector('[data-pg="share"]')?.addEventListener('click', async () => {

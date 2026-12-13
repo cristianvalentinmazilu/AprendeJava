@@ -56,6 +56,8 @@ export interface RunResult extends RawRun {
 export interface JavaBackend {
   id: string;
   label: string;
+  /** Espera máxima antes de probar con el siguiente motor. */
+  timeoutMs?: number;
   run(program: PreparedProgram, stdin: string, signal: AbortSignal): Promise<RawRun>;
 }
 
@@ -64,6 +66,8 @@ export class BackendUnavailableError extends Error {
   constructor(
     public backend: string,
     message: string,
+    /** true si el motor funciona pero no admite este programa concreto. */
+    public unsupported = false,
   ) {
     super(message);
     this.name = 'BackendUnavailableError';

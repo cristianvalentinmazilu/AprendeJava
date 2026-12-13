@@ -66,6 +66,7 @@ async function call(compiler: string, program: Parameters<JavaBackend['run']>[0]
 export const wandbox: JavaBackend = {
   id: 'wandbox',
   label: 'Wandbox (OpenJDK 22)',
+  timeoutMs: 40_000, // medido el 13/12/2026: entre 11 y 25 s o más
   async run(program, stdin, signal) {
     let compiler = await pickCompiler(signal);
     let res: Response;

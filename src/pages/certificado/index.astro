@@ -103,7 +103,7 @@ const courseFinished = published === lessons.length && blocks.every((b) => b.exa
     saveCert,
     type CertData,
   } from '../../lib/certificate';
-  import { blockStats, courseStats, loadProgress, readCourse } from '../../lib/progress';
+  import { blockStats, certificatePercent, courseStats, loadProgress, readCourse, readPublished } from '../../lib/progress';
 
   const root = document.querySelector<HTMLElement>('.cw')!;
   const finished = root.dataset.finished === 'true';
@@ -112,7 +112,7 @@ const courseFinished = published === lessons.length && blocks.every((b) => b.exa
   const total = courseStats(p, course);
   const done = total.exercisesSolved + total.examsPassed;
   const all = total.exercisesTotal + total.examsTotal;
-  const percent = all ? Math.round((done / all) * 100) : 0;
+  const percent = certificatePercent(total, readPublished());
   root.querySelector('[data-cert-percent]')!.textContent = String(percent);
   root.querySelector<HTMLElement>('[data-cert-bar]')!.style.width = `${percent}%`;
 
@@ -293,17 +293,48 @@ const courseFinished = published === lessons.length && blocks.every((b) => b.exa
       size: A4 landscape;
       margin: 10mm;
     }
-    :global(body *) {
-      visibility: hidden;
+    :global(.site-header),
+    :global(.sidebar),
+    :global(.sidebar-backdrop),
+    :global(.site-footer),
+    :global(astro-dev-toolbar),
+    .cw > :not(.cw-cert) {
+      display: none !important;
     }
-    .cw-cert,
-    .cw-cert :global(*) {
-      visibility: visible;
+    :global(.shell) {
+      display: block;
+      min-height: 0;
+    }
+    .page {
+      padding: 0;
+    }
+    .cw {
+      max-width: none;
     }
     .cw-cert {
-      position: fixed;
-      inset: 0;
       margin: 0;
+      break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    :global(html),
+    :global(body) {
+      background: #fff;
+    }
+    .cw-cert :global(.cert) {
+      box-shadow: none;
+      height: 186mm;
+      display: grid;
+    }
+    .cw-cert :global(.cert-inner) {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+    }
+    .cw-cert :global(.cert-topics),
+    .cw-cert :global(.cert-foot) {
+      width: 100%;
     }
   }
 </style>

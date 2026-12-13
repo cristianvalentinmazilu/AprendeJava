@@ -7,7 +7,7 @@ import { blockById, BLOCKS } from '../../data/blocks';
 import Base from '../../layouts/Base.astro';
 import { ROMAN } from '../../data/achievements';
 import { badgeSvg } from '../../lib/badge-svg';
-import { getCourse, neighbours, url } from '../../lib/course';
+import { neighbours, url } from '../../lib/course';
 
 export async function getStaticPaths() {
   const exams = await getCollection('exams');
@@ -19,8 +19,6 @@ interface Props {
 }
 const { exam } = Astro.props;
 const block = blockById(Astro.params.bloque!)!;
-const { blocks } = await getCourse();
-const blockData = blocks.find((b) => b.id === block.id)!;
 const ready = exam?.data.status === 'lista' && exam.data.questions.length > 0;
 const questions = exam?.data.questions ?? [];
 const passScore = exam?.data.passScore ?? 0.7;

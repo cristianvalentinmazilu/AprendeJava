@@ -44,7 +44,7 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
   <div class="moka-row ex-talk">
     <Moka mood="normal" />
     <div class="moka-bubble" data-mood="normal">
-      <p class="ex-note" aria-live="polite"></p>
+      <p class="ex-note"></p>
     </div>
   </div>
   <div class="ex-controls">
@@ -57,7 +57,8 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
     <div class="ex-segs">
       {pasos.map((_, i) => <button type="button" class="ex-seg" data-go={i} aria-label={`Ir al paso ${i + 1} de ${pasos.length}`}><span></span></button>)}
     </div>
-    <span class="ex-count" aria-live="polite"></span>
+    <span class="ex-count"></span>
+    <span class="visually-hidden ex-live" aria-live="polite"></span>
   </div>
 </figure>
 
@@ -83,6 +84,7 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
     const cmd = root.querySelector<HTMLElement>('.ex-cmd')!;
     const out = root.querySelector<HTMLElement>('.ex-out')!;
     const count = root.querySelector<HTMLElement>('.ex-count')!;
+    const live = root.querySelector<HTMLElement>('.ex-live')!;
     const segs = [...root.querySelectorAll<HTMLButtonElement>('.ex-seg')];
     const playBtn = root.querySelector<HTMLButtonElement>('[data-ex="play"]')!;
     const moka = root.querySelector<SVGElement>('.moka');
@@ -121,6 +123,26 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
       schedule();
     }
 
+    // Solo se anuncia a los lectores de pantalla el paso que pide la persona, no el avance automático.
+    function announce() {
+      live.textContent = `Paso ${i + 1} de ${steps.length}. ${note.textContent}${steps[i].salida ? ` Salida: ${steps[i].salida}` : ''}`;
+    }
+
+    // Reserva la altura del paso más alto para que el texto de debajo no salte al avanzar.
+    function reserveHeight() {
+      const parts = [...root.querySelectorAll<HTMLElement>('.ex-stage, .ex-talk')];
+      const current = i;
+      parts.forEach((el) => (el.style.minHeight = ''));
+      const max = parts.map(() => 0);
+      for (i = 0; i < steps.length; i++) {
+        render();
+        parts.forEach((el, n) => (max[n] = Math.max(max[n], el.offsetHeight)));
+      }
+      i = current;
+      render();
+      parts.forEach((el, n) => (el.style.minHeight = `${max[n]}px`));
+    }
+
     function schedule() {
       clearTimeout(timer);
       root.style.setProperty('--ex-ms', `${STEP_MS}ms`);
@@ -153,12 +175,14 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
       playing = false;
       render();
       syncPlay();
+      announce();
     });
     root.querySelector('[data-ex="next"]')?.addEventListener('click', () => {
       i = Math.min(steps.length - 1, i + 1);
       playing = false;
       render();
       syncPlay();
+      announce();
     });
     segs.forEach((g) =>
       g.addEventListener('click', () => {
@@ -166,6 +190,7 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
         playing = false;
         render();
         syncPlay();
+        announce();
       }),
     );
 
@@ -177,6 +202,14 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
       },
       { threshold: 0.4 },
     ).observe(root);
+
+    let width = 0;
+    new ResizeObserver(() => {
+      if (root.offsetWidth === width) return;
+      width = root.offsetWidth;
+      reserveHeight();
+    }).observe(root);
+    document.fonts?.ready.then(reserveHeight);
 
     render();
     syncPlay();

@@ -12,7 +12,7 @@ import Moka from '../components/Moka.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import Sidebar from '../components/Sidebar.astro';
 import { SITE } from '../data/site';
-import { getClientCourse, url } from '../lib/course';
+import { getClientCourse, getCourse, url } from '../lib/course';
 
 interface Props {
   title?: string;
@@ -26,6 +26,8 @@ const { title, description = SITE.description, currentSlug, currentExam, current
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const clientCourse = await getClientCourse();
+const { lessons: allLessons } = await getCourse();
+const published = allLessons.filter((l) => l.ready).length / allLessons.length;
 ---
 
 <!doctype html>
@@ -94,7 +96,7 @@ const clientCourse = await getClientCourse();
     </div>
 
     <SearchDialog />
-    <script type="application/json" id="datos-curso" set:html={JSON.stringify(clientCourse).replace(/</g, '\\u003c')} />
+    <script type="application/json" id="datos-curso" data-published={published} set:html={JSON.stringify(clientCourse).replace(/</g, '\\u003c')} />
 
     <script>
       import '../scripts/layout';

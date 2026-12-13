@@ -2,11 +2,13 @@
 
 import {
   blockStats,
+  certificatePercent,
   courseStats,
   lessonStats,
   loadProgress,
   onProgressChange,
   readCourse,
+  readPublished,
   storageAvailable,
 } from '../lib/progress';
 import { initSearch } from './search';
@@ -31,6 +33,16 @@ toggle?.addEventListener('click', () => {
   syncThemeButton();
 });
 syncThemeButton();
+
+// Al imprimir (o guardar en PDF) siempre en claro: el papel es blanco y el texto del modo oscuro no se leería.
+let themeBeforePrint: string | undefined;
+window.addEventListener('beforeprint', () => {
+  themeBeforePrint = document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = 'light';
+});
+window.addEventListener('afterprint', () => {
+  if (themeBeforePrint) document.documentElement.dataset.theme = themeBeforePrint;
+});
 
 // ---------- Menú lateral en móvil ----------
 const sidebar = document.getElementById('sidebar');
@@ -98,9 +110,7 @@ function renderProgress() {
     summary.textContent = `${total.exercisesSolved}/${total.exercisesTotal} retos, ${total.examsPassed}/${total.examsTotal} exámenes`;
   }
   if (bar) {
-    const done = total.exercisesSolved + total.examsPassed;
-    const all = total.exercisesTotal + total.examsTotal;
-    const pct = all ? Math.round((done / all) * 100) : 0;
+    const pct = certificatePercent(total, readPublished());
     bar.style.width = `${pct}%`;
     const pctEl = document.querySelector('[data-course-percent]');
     if (pctEl) pctEl.textContent = `${pct} %`;

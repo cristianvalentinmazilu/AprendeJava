@@ -42,7 +42,12 @@ export function consoleRunning(con: HTMLElement, fileName = 'Main.java') {
   con.querySelector('.console-cmd')!.textContent = `$ javac ${fileName} && java ${fileName.replace('.java', '')}`;
   const status = con.querySelector<HTMLElement>('.console-status')!;
   status.dataset.state = 'running';
-  status.innerHTML = '<span class="spinner" aria-hidden="true"></span> Compilando y ejecutando…';
+  status.innerHTML = '<span class="spinner" aria-hidden="true"></span> <span>Compilando y ejecutando…</span>';
+  const label = status.lastElementChild!;
+  window.setTimeout(() => {
+    // Si ya hay resultado (u otra ejecución), esta etiqueta no está en la página.
+    if (label.isConnected) label.textContent = 'Está tardando más de lo normal…';
+  }, 5000);
   con.querySelector('.console-body')!.innerHTML = '';
   con.querySelector('.console-foot')!.textContent = '';
 }

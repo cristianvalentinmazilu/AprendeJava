@@ -26,7 +26,18 @@ export * from './types';
 export { prepareProgram, firstErrorLine, isFragment } from './prepare';
 
 const TIMEOUT_MS = 25_000;
-const LAST_OK_KEY = 'aprende-java:motor';
+const FALLBACK_KEY = 'aprende-java:motor';
+// Tras una caída se usa el respaldo unos minutos; después se vuelve a probar el principal.
+const FALLBACK_MS = 5 * 60_000;
+
+function readFallback(): string | null {
+  try {
+    const f = JSON.parse(sessionStorage.getItem(FALLBACK_KEY) ?? 'null');
+    return f && f.until > Date.now() ? f.id : null;
+  } catch {
+    return null;
+  }
+}
 
 function configuredBackends(): JavaBackend[] {
   const available: Record<string, JavaBackend> = { wandbox, judge0, cheerpj };
@@ -41,14 +52,9 @@ function configuredBackends(): JavaBackend[] {
 
   const list = order.map((id) => available[id]).filter(Boolean);
 
-  // Primero el último motor que funcionó en esta visita (ahorra esperas si otro está caído).
-  try {
-    const last = sessionStorage.getItem(LAST_OK_KEY);
-    const idx = list.findIndex((b) => b.id === last);
-    if (idx > 0) list.unshift(...list.splice(idx, 1));
-  } catch {
-    /* sin sessionStorage */
-  }
+  const fallback = readFallback();
+  const idx = list.findIndex((b) => b.id === fallback);
+  if (idx > 0) list.unshift(...list.splice(idx, 1));
   return list;
 }
 
@@ -61,20 +67,23 @@ export interface RunOptions {
 export async function runJava(code: string, options: RunOptions = {}): Promise<RunResult> {
   const program = prepareProgram(code, options.tests);
   const attempts: { backend: string; reason: string }[] = [];
+  let outage = false;
 
   for (const backend of configuredBackends()) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(new DOMException('timeout', 'TimeoutError')), TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(new DOMException('timeout', 'TimeoutError')), backend.timeoutMs ?? TIMEOUT_MS);
     const onUserAbort = () => controller.abort(options.signal?.reason);
     options.signal?.addEventListener('abort', onUserAbort);
     const started = performance.now();
 
     try {
       const raw = await backend.run(program, options.stdin ?? '', controller.signal);
-      try {
-        sessionStorage.setItem(LAST_OK_KEY, backend.id);
-      } catch {
-        /* sin sessionStorage */
+      if (outage) {
+        try {
+          sessionStorage.setItem(FALLBACK_KEY, JSON.stringify({ id: backend.id, until: Date.now() + FALLBACK_MS }));
+        } catch {
+          /* sin sessionStorage */
+        }
       }
 
       const result: RunResult = {
@@ -98,18 +107,11 @@ export async function runJava(code: string, options: RunOptions = {}): Promise<R
     } catch (err) {
       const e = err as Error;
       if (options.signal?.aborted) throw err;
+      // Sin respuesta a tiempo: falla el servicio, no el alumno (los motores cortan solos los bucles infinitos).
+      if (!(e instanceof BackendUnavailableError && e.unsupported)) outage = true;
       if (controller.signal.aborted) {
-        // Se acabó el tiempo: casi siempre es un bucle infinito, no tiene sentido probar otro motor.
-        return {
-          status: 'timeout',
-          stdout: '',
-          stderr: '',
-          compileOutput: '',
-          exitCode: null,
-          backend: backend.label,
-          durationMs: Math.round(performance.now() - started),
-          program,
-        };
+        attempts.push({ backend: backend.label, reason: 'no ha respondido a tiempo' });
+        continue;
       }
       attempts.push({ backend: backend.label, reason: e instanceof BackendUnavailableError ? e.message : String(e) });
     } finally {

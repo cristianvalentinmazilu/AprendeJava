@@ -33,9 +33,10 @@ interface Judge0Response {
 export const judge0: JavaBackend = {
   id: 'judge0',
   label: 'Judge0 CE (JDK 17)',
+  timeoutMs: 15_000, // corta los bucles infinitos a los ~9 s; si tarda más, el servicio está colgado
   async run(program, stdin, signal) {
     if (program.mainClass !== 'Main') {
-      throw new BackendUnavailableError('judge0', 'Judge0 solo ejecuta una clase llamada Main');
+      throw new BackendUnavailableError('judge0', 'Judge0 solo ejecuta una clase llamada Main', true);
     }
     let res: Response;
     try {

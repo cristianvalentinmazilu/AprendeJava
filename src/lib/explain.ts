@@ -349,6 +349,172 @@ const COMPILE_RULES: { test: RegExp; title: string; explain: (m: RegExpExecArray
     explain: (m) =>
       `Ya existe un método \`${m[1]}\` con esos mismos parámetros en \`${m[2]}\`. Cámbiale el nombre o los parámetros.`,
   },
+  {
+    test: /^package (\w+) does not exist/,
+    title: 'Java no reconoce un nombre',
+    explain: (m) => {
+      const fix = CASE_FIXES[m[1]] ?? (/^s[yi]s?te?m$/i.test(m[1]) ? 'System' : null);
+      return fix
+        ? `Java no conoce \`${m[1]}\`. ¿Querías decir \`${fix}\`? Java distingue mayúsculas de minúsculas.`
+        : `Java no conoce \`${m[1]}\` y cree que es un paquete. Revisa cómo está escrito lo que va antes del punto.`;
+    },
+  },
+  {
+    test: /^package ([\w.]+) does not exist/,
+    title: 'Ese paquete no existe',
+    explain: (m) =>
+      `El \`import\` de \`${m[1]}\` apunta a un paquete que Java no encuentra. Revisa que esté bien escrito, por ejemplo \`import java.util.Scanner;\`.`,
+  },
+  {
+    test: /^'\)' or ',' expected/,
+    title: 'Falta cerrar el paréntesis',
+    explain: () =>
+      `Java esperaba un \`)\` que cierre la llamada o una \`,\` antes del siguiente dato. Si juntas textos, comprueba que no falte un \`+\`.`,
+  },
+  {
+    test: /^'\}' expected|^'\[' expected/,
+    title: 'Falta una llave o un corchete',
+    explain: () =>
+      `Revisa que cada \`{\` y cada \`[\` tengan su pareja. Un array se crea con \`new int[5]\` o con \`{1, 2, 3}\`.`,
+  },
+  {
+    test: /^incompatible types: missing return value/,
+    title: 'Falta el valor del return',
+    explain: () =>
+      `Este método promete devolver algo, así que \`return;\` a secas no vale: escribe el valor detrás.`,
+  },
+  {
+    test: /^class (\w+) is already defined/,
+    title: 'Clase repetida',
+    explain: (m) =>
+      `Ya hay una clase \`${m[1]}\`. Cada clase debe tener un nombre distinto.`,
+  },
+  {
+    test: /^array dimension missing/,
+    title: 'Falta el tamaño del array',
+    explain: () =>
+      `Al crear un array hay que decir cuántas casillas tiene: \`new int[5]\`. O dale los valores directamente: \`{1, 2, 3}\`.`,
+  },
+  {
+    test: /^illegal initializer for (\w+)/,
+    title: 'Eso no es un array',
+    explain: (m) =>
+      `Las llaves \`{ … }\` crean un array, pero la variable es un simple \`${m[1]}\`. Declárala como \`${m[1]}[]\`.`,
+  },
+  {
+    test: /^call to (super|this) must be first statement/,
+    title: 'super va primero',
+    explain: (m) =>
+      `La llamada a \`${m[1]}(…)\` tiene que ser la primera línea del constructor: antes de nada se prepara la parte del padre.`,
+  },
+  {
+    test: /^no suitable method found for (\w+)\((.*)\)/,
+    title: 'Argumentos que no encajan',
+    explain: (m) =>
+      `Existe el método \`${m[1]}\`, pero ninguna de sus versiones acepta \`(${m[2]})\`. Revisa cuántos datos le pasas y de qué tipo.`,
+  },
+  {
+    test: /^no suitable constructor found for (\w+)\((.*)\)/,
+    title: 'El constructor espera otros datos',
+    explain: (m) =>
+      `Ningún constructor de \`${m[1]}\` acepta \`(${m[2] === 'no arguments' ? '' : m[2]})\`. Revisa cuántos datos pides en la clase y cuántos pasas con \`new\`.`,
+  },
+  {
+    test: /^(\w+) is abstract; cannot be instantiated/,
+    title: 'No se puede crear con new',
+    explain: (m) =>
+      `\`${m[1]}\` es una interfaz o una clase abstracta: solo describe. Crea un objeto de una clase que la implemente o la extienda.`,
+  },
+  {
+    test: /^(.+) in (\w+) cannot (?:implement|override) (.+) in (\w+)/,
+    title: 'El método no encaja con el original',
+    explain: (m) =>
+      `\`${m[1]}\` de \`${m[2]}\` no cumple lo que pide \`${m[4]}\`. Lo más habitual: falta \`public\` delante (los métodos de una interfaz son públicos) o devuelve otro tipo.`,
+  },
+  {
+    test: /^duplicate case label/,
+    title: 'Un case repetido',
+    explain: () =>
+      `Dos \`case\` del \`switch\` tienen el mismo valor. Cada uno debe ser distinto.`,
+  },
+  {
+    test: /^'void' type not allowed here/,
+    title: 'Ese método no devuelve nada',
+    explain: () =>
+      `Estás usando el resultado de un método \`void\`, que no devuelve nada. Llámalo en su propia línea o haz que devuelva un valor con \`return\`.`,
+  },
+  {
+    test: /^cannot inherit from final (\w+)/,
+    title: 'Esa clase no se puede heredar',
+    explain: (m) =>
+      `\`${m[1]}\` es \`final\`, y las clases finales no admiten hijas. Quita \`final\` si la clase es tuya.`,
+  },
+  {
+    test: /^method does not override or implement/,
+    title: '@Override sin nada que sobrescribir',
+    explain: () =>
+      `Con \`@Override\` dices que el método ya existe en el padre o en la interfaz, y no es así. Revisa el nombre y los parámetros: deben ser idénticos.`,
+  },
+  {
+    test: /^exception (\w+) is never thrown/,
+    title: 'Un catch que sobra',
+    explain: (m) =>
+      `Nada dentro del \`try\` puede lanzar \`${m[1]}\`, así que ese \`catch\` sobra. Quítalo o captura la excepción correcta.`,
+  },
+  {
+    test: /^'(?:catch|finally)' without 'try'/,
+    title: 'Un catch sin su try',
+    explain: () =>
+      `Hay un \`catch\` o \`finally\` que no va justo después de un bloque \`try { … }\`. Revisa las llaves.`,
+  },
+  {
+    test: /^'try' without/,
+    title: 'Un try incompleto',
+    explain: () =>
+      `Un \`try\` necesita al menos un \`catch\` o un \`finally\` detrás de su bloque.`,
+  },
+  {
+    test: /^(?:exception (\w+) has already been caught)/,
+    title: 'Catch en mal orden',
+    explain: (m) =>
+      `\`${m[1]}\` ya la captura un \`catch\` anterior más general. Pon primero las excepciones concretas y al final las generales.`,
+  },
+  {
+    test: /^local variables referenced from (?:a lambda expression|an inner class) must be final/,
+    title: 'La lambda no puede usar esa variable',
+    explain: () =>
+      `Dentro de una lambda solo puedes usar variables que no cambian nunca. Copia el valor en una variable nueva y usa esa.`,
+  },
+  {
+    test: /^modifier (\w+) not allowed here/,
+    title: 'Modificador fuera de sitio',
+    explain: (m) =>
+      `\`${m[1]}\` no se puede poner ahí. Las variables de dentro de un método no llevan \`private\`, \`public\` ni \`static\`.`,
+  },
+  {
+    test: /^malformed floating-point literal/,
+    title: 'Número mal escrito',
+    explain: () =>
+      `Ese número decimal no está bien escrito. Los decimales llevan punto: \`3.14\`.`,
+  },
+  {
+    test: /^unclosed comment/,
+    title: 'Comentario sin cerrar',
+    explain: () =>
+      `Has abierto un comentario con \`/*\` y no lo has cerrado con \`*/\`.`,
+  },
+  {
+    test: /^orphaned (\w+)/,
+    title: 'Un case fuera del switch',
+    explain: (m) =>
+      `Ese \`${m[1]}\` está fuera de un \`switch\`. Seguramente se cerró una llave antes de tiempo.`,
+  },
+  {
+    test: /^unexpected type/,
+    title: 'Java esperaba otra cosa',
+    explain: () =>
+      `Ahí va una variable o una clase, y has puesto otra cosa. Pasa al escribir \`5 = x\` en vez de \`x = 5\`, o \`List<int>\` en vez de \`List<Integer>\`.`,
+  },
 ];
 
 export function explainCompileError(output: string): Explanation {
