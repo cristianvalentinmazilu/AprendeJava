@@ -1,5 +1,169 @@
 block: avanzado
 title: Examen del bloque Avanzado
-description: Colecciones, excepciones, genéricos, lambdas, streams y ficheros.
-status: borrador
-questions: []
+description: Colecciones, excepciones, genéricos, lambdas, streams y ficheros. En cada intento salen diez preguntas distintas; apruebas con siete aciertos.
+passScore: 0.7
+questions:
+  - id: lista-o-array
+    question: ¿Qué ventaja tiene un `ArrayList` frente a un array?
+    options: [Guarda varios tipos mezclados, Crece y encoge solo, Es obligatorio en Java moderno, Empieza a contar en 1]
+    answer: 1
+    explanation: 'Un array tiene tamaño fijo. Los dos empiezan a contar en 0.'
+
+  - id: set
+    question: ¿Qué muestra este código?
+    code: |
+      import java.util.*;
+
+      Set<String> s = new HashSet<>();
+      s.add("a");
+      s.add("b");
+      s.add("a");
+      System.out.println(s.size());
+    options: ['3', '1', '2', No compila]
+    answer: 2
+    explanation: 'Un conjunto ignora los repetidos: la segunda `"a"` no se añade.'
+
+  - id: map-put
+    question: ¿Qué muestra este código?
+    code: |
+      import java.util.*;
+
+      Map<String, Integer> m = new HashMap<>();
+      m.put("x", 1);
+      m.put("x", 5);
+      System.out.println(m.get("x"));
+    options: ['1', '6', 'null', '5']
+    answer: 3
+    explanation: 'Cada clave tiene un solo valor. Al repetirla, el nuevo sustituye al anterior.'
+
+  - id: map-null
+    question: ¿Qué devuelve `get` en un `HashMap` si la clave no existe?
+    options: ['`null`', '`0`', Lanza una excepción, Un texto vacío]
+    answer: 0
+    explanation: 'Devuelve `null`. Si prefieres otro valor, usa `getOrDefault`.'
+
+  - id: list-of
+    question: ¿Qué pasa si haces `add` en una lista creada con `List.of(…)`?
+    options: [Se añade al final, Se lanza UnsupportedOperationException, No compila, Se sustituye el primero]
+    answer: 1
+    explanation: 'Esas listas son de solo lectura. Compila, pero falla al ejecutar.'
+
+  - id: finally
+    question: ¿Qué muestra este código?
+    code: |
+      try {
+          System.out.print("A");
+          int x = 1 / 0;
+          System.out.print("B");
+      } catch (ArithmeticException e) {
+          System.out.print("C");
+      } finally {
+          System.out.print("D");
+      }
+    options: [ABCD, ACD, AC, ABD]
+    answer: 1
+    explanation: 'Al fallar se abandona el `try` (no sale la B), entra el `catch` y `finally` se ejecuta siempre.'
+
+  - id: comprobada
+    question: ¿Cuál de estas excepciones te obliga Java a capturar o declarar?
+    options: [NullPointerException, ArithmeticException, IOException, NumberFormatException]
+    answer: 2
+    explanation: '`IOException` es comprobada. Las otras tres heredan de `RuntimeException`.'
+
+  - id: throw-throws
+    question: ¿Qué diferencia hay entre `throw` y `throws`?
+    options:
+      - '`throw` lanza la excepción; `throws` avisa en la cabecera de que puede lanzarse'
+      - Son lo mismo
+      - '`throws` captura la excepción'
+      - '`throw` solo funciona dentro de `main`'
+    answer: 0
+    explanation: '`throw new X()` es una instrucción; `throws X` va en la cabecera del método.'
+
+  - id: orden-catch
+    question: ¿En qué orden deben ir los `catch`?
+    options: [Por orden alfabético, De la excepción general a la concreta, Da igual, De la excepción concreta a la general]
+    answer: 3
+    explanation: 'Java usa el primero que encaje. Con la general delante, la concreta no se alcanzaría nunca y no compila.'
+
+  - id: generico-para-que
+    question: ¿Qué se gana con los genéricos?
+    options:
+      - Que el programa vaya más rápido
+      - Que los errores de tipo salgan al compilar
+      - Poder guardar primitivos en una lista
+      - No tener que declarar variables
+    answer: 1
+    explanation: 'Con `List<String>`, meter un número no compila. Sin genéricos, el fallo aparecería al ejecutar.'
+
+  - id: generico-primitivo
+    question: ¿Cuál de estas declaraciones es correcta?
+    options: ['`List<int> n`', '`List<integer> n`', '`List<Integer> n`', '`List(Integer) n`']
+    answer: 2
+    explanation: 'Los genéricos no admiten primitivos, y la clase se escribe con mayúscula: `Integer`.'
+
+  - id: generico-herencia
+    question: ¿Qué muestra este código?
+    code: |
+      import java.util.*;
+
+      List<Integer> enteros = new ArrayList<>();
+      List<Number> numeros = enteros;
+      System.out.println(numeros.size());
+    options: [No compila, '0', 'null', '1']
+    answer: 0
+    explanation: 'Aunque `Integer` sea un `Number`, una `List<Integer>` no es una `List<Number>`.'
+
+  - id: lambda-que-es
+    question: '¿Qué hace la lambda `n -> n % 2 == 0`?'
+    options: [Divide n entre 2, Devuelve n si es par, Cambia n por 0, Dice si n es par]
+    answer: 3
+    explanation: 'Recibe `n` y devuelve un `boolean`. Es un `Predicate`.'
+
+  - id: stream-filter-map
+    question: ¿Qué muestra este código?
+    code: |
+      import java.util.*;
+
+      System.out.println(List.of(1, 2, 3, 4).stream()
+          .filter(n -> n > 2)
+          .map(n -> n * 10)
+          .toList());
+    options: ['[10, 20]', '[30, 40]', '[3, 4]', '[10, 20, 30, 40]']
+    answer: 1
+    explanation: 'Primero pasan el filtro el 3 y el 4, y después se multiplican.'
+
+  - id: stream-original
+    question: ¿Qué muestra este código?
+    code: |
+      import java.util.*;
+
+      List<Integer> a = List.of(3, 1, 2);
+      a.stream().sorted().toList();
+      System.out.println(a);
+    options: ['[1, 2, 3]', '[3, 2, 1]', '[3, 1, 2]', No compila]
+    answer: 2
+    explanation: 'Un stream nunca cambia la lista original. Hay que guardar el resultado que devuelve.'
+
+  - id: optional
+    question: ¿Qué muestra este código?
+    code: |
+      import java.util.*;
+
+      Optional<String> o = Optional.empty();
+      System.out.println(o.orElse("nada"));
+    options: [nada, 'null', vacío, Optional.empty]
+    answer: 0
+    explanation: '`orElse` da el valor o, si está vacío, el que tú indiques.'
+
+  - id: escribir
+    question: ¿Qué pasa si usas `Files.writeString` en un fichero que ya existe, sin más opciones?
+    options: [Se añade al final, Da error, Se crea otro con distinto nombre, Se sustituye su contenido]
+    answer: 3
+    explanation: 'Para añadir al final hay que indicar `StandardOpenOption.APPEND`.'
+
+  - id: try-recursos
+    question: ¿Para qué sirve abrir un lector en los paréntesis de un `try`?
+    options: [Para leer más rápido, Para que se cierre solo, Para no necesitar `IOException`, Para leer varios a la vez]
+    answer: 1
+    explanation: 'Es el `try` con recursos. Lo cierra al acabar, incluso si hay un error.'
