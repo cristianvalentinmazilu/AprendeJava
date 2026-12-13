@@ -1,28 +1,376 @@
 ---
 title: Ficheros
-description: Lee y escribe ficheros de texto con java.nio.file, gestionando los errores de entrada y salida.
+description: Guarda y lee datos en el disco con Path y Files, gestiona los errores y trabaja con ficheros CSV.
 order: 5
-minutes: 5
-status: borrador
+minutes: 6
+exercises:
+  - id: guardar-leer
+    title: Guardar y volver a leer
+    prompt: |
+      En el fichero `notas.txt`:
+
+      1. escribe las líneas `pan` y `leche`;
+      2. **añade** al final la línea `huevos`, sin borrar lo anterior;
+      3. léelo entero y muestra cada línea numerada, así: `1. pan`.
+    starter: |
+      import java.io.IOException;
+      import java.nio.file.*;
+      import java.util.*;
+
+      public class Main {
+          public static void main(String[] args) throws IOException {
+              Path ruta = Path.of("notas.txt");
+
+          }
+      }
+    solution: |
+      import java.io.IOException;
+      import java.nio.file.*;
+      import java.util.*;
+
+      public class Main {
+          public static void main(String[] args) throws IOException {
+              Path ruta = Path.of("notas.txt");
+              Files.write(ruta, List.of("pan", "leche"));
+              Files.write(ruta, List.of("huevos"), StandardOpenOption.APPEND);
+              List<String> lineas = Files.readAllLines(ruta);
+              for (int i = 0; i < lineas.size(); i++) {
+                  System.out.println((i + 1) + ". " + lineas.get(i));
+              }
+          }
+      }
+    expectedOutput: |
+      1. pan
+      2. leche
+      3. huevos
+    mustContain:
+      - APPEND
+      - pattern: 'Files\s*\.\s*(readAllLines|readString|lines|newBufferedReader)'
+        regex: true
+        message: Lee el fichero con `Files` en lugar de escribir las líneas a mano.
+    hints:
+      - '`Files.write(ruta, List.of("pan", "leche"));` escribe una línea por elemento.'
+      - 'Para añadir: `StandardOpenOption.APPEND` como último dato.'
+      - '`Files.readAllLines(ruta)` devuelve una `List<String>`.'
+  - id: no-existe
+    title: ¿Y si no está?
+    prompt: |
+      Completa `leerOPorDefecto`: devuelve el contenido del fichero o, si no existe o falla la lectura,
+      el texto `(vacío)`.
+    starter: |
+      import java.io.IOException;
+      import java.nio.file.*;
+
+      public class Main {
+          static String leerOPorDefecto(String nombre) {
+
+              return "";
+          }
+
+          public static void main(String[] args) throws IOException {
+              Files.writeString(Path.of("hola.txt"), "¡Hola!");
+              System.out.println(leerOPorDefecto("hola.txt"));
+              System.out.println(leerOPorDefecto("fantasma.txt"));
+          }
+      }
+    solution: |
+      import java.io.IOException;
+      import java.nio.file.*;
+
+      public class Main {
+          static String leerOPorDefecto(String nombre) {
+              try {
+                  return Files.readString(Path.of(nombre));
+              } catch (IOException e) {
+                  return "(vacío)";
+              }
+          }
+
+          public static void main(String[] args) throws IOException {
+              Files.writeString(Path.of("hola.txt"), "¡Hola!");
+              System.out.println(leerOPorDefecto("hola.txt"));
+              System.out.println(leerOPorDefecto("fantasma.txt"));
+          }
+      }
+    expectedOutput: |
+      ¡Hola!
+      (vacío)
+    mustContain:
+      - try
+      - catch
+    hints:
+      - '`Files.readString(Path.of(nombre))` lanza `IOException` si algo va mal.'
+      - Devuelve el contenido dentro del `try` y el texto por defecto en el `catch`.
+  - id: csv
+    title: Leer un CSV
+    prompt: |
+      El programa crea `ventas.csv` con líneas `producto,unidades,precio`. La primera línea es la **cabecera**.
+
+      Completa `total` para que lea el fichero y devuelva la suma de `unidades * precio`.
+    starter: |
+      import java.io.IOException;
+      import java.nio.file.*;
+      import java.util.*;
+
+      public class Main {
+          static double total(Path ruta) throws IOException {
+
+              return 0;
+          }
+
+          public static void main(String[] args) throws IOException {
+              Path ruta = Path.of("ventas.csv");
+              Files.write(ruta, List.of("producto,unidades,precio", "café,10,1.5", "té,4,2.0"));
+              System.out.println("Total: " + total(ruta));
+          }
+      }
+    solution: |
+      import java.io.IOException;
+      import java.nio.file.*;
+      import java.util.*;
+
+      public class Main {
+          static double total(Path ruta) throws IOException {
+              double suma = 0;
+              List<String> lineas = Files.readAllLines(ruta);
+              for (int i = 1; i < lineas.size(); i++) {
+                  String[] campos = lineas.get(i).split(",");
+                  suma += Integer.parseInt(campos[1]) * Double.parseDouble(campos[2]);
+              }
+              return suma;
+          }
+
+          public static void main(String[] args) throws IOException {
+              Path ruta = Path.of("ventas.csv");
+              Files.write(ruta, List.of("producto,unidades,precio", "café,10,1.5", "té,4,2.0"));
+              System.out.println("Total: " + total(ruta));
+          }
+      }
+    expectedOutput: 'Total: 23.0'
+    mustContain:
+      - split
+    hints:
+      - Empieza el bucle en 1 para saltarte la cabecera.
+      - '`linea.split(",")` te da un array con los tres campos, todos como texto.'
+      - 'Conviértelos: `Integer.parseInt(campos[1])` y `Double.parseDouble(campos[2])`.'
+  - id: buscar-en-log
+    title: Errores en el registro
+    prompt: |
+      Un registro tiene una línea por suceso. Completa `contarErrores` para que devuelva cuántas líneas
+      **empiezan por `ERROR`**. Léelo línea a línea con un `BufferedReader` dentro de un **`try` con recursos**.
+    starter: |
+      import java.io.*;
+      import java.nio.file.*;
+      import java.util.*;
+
+      public class Main {
+          static int contarErrores(Path ruta) throws IOException {
+              int errores = 0;
+
+              return errores;
+          }
+
+          public static void main(String[] args) throws IOException {
+              Path ruta = Path.of("app.log");
+              Files.write(ruta, List.of("INFO arranca", "ERROR sin disco", "INFO sigue", "ERROR sin red"));
+              System.out.println(contarErrores(ruta));
+          }
+      }
+    solution: |
+      import java.io.*;
+      import java.nio.file.*;
+      import java.util.*;
+
+      public class Main {
+          static int contarErrores(Path ruta) throws IOException {
+              int errores = 0;
+              try (BufferedReader lector = Files.newBufferedReader(ruta)) {
+                  String linea;
+                  while ((linea = lector.readLine()) != null) {
+                      if (linea.startsWith("ERROR")) {
+                          errores++;
+                      }
+                  }
+              }
+              return errores;
+          }
+
+          public static void main(String[] args) throws IOException {
+              Path ruta = Path.of("app.log");
+              Files.write(ruta, List.of("INFO arranca", "ERROR sin disco", "INFO sigue", "ERROR sin red"));
+              System.out.println(contarErrores(ruta));
+          }
+      }
+    expectedOutput: '2'
+    mustContain:
+      - BufferedReader
+      - pattern: 'try\s*\('
+        regex: true
+        message: Abre el lector en los paréntesis del `try` para que se cierre solo.
+    hints:
+      - 'Se abre así: `try (BufferedReader lector = Files.newBufferedReader(ruta)) { … }`.'
+      - '`readLine()` devuelve `null` cuando no quedan líneas.'
 ---
 
-## Lo que aprenderás
+<Explicacion
+  codigo={`Path ruta = Path.of("notas.txt");
+Files.writeString(ruta, "pan\\nleche\\n");
+List<String> lineas = Files.readAllLines(ruta);
+System.out.println(lineas);`}
+  pasos={[
+    { visibles: 1, resaltar: [1], etiqueta: 'la dirección', nota: '`Path` es la ruta del fichero. Todavía no ha tocado el disco.' },
+    { visibles: 2, resaltar: [2], etiqueta: 'lo crea y escribe', nota: '`writeString` crea `notas.txt` y guarda el texto. Si ya existía, lo sustituye.', animo: 'pensando' },
+    { visibles: 3, resaltar: [3], etiqueta: 'una línea, un elemento', nota: '`readAllLines` lo lee y te da una lista con cada línea.' },
+    { resaltar: [4], salida: '[pan, leche]', nota: 'Los datos ya no mueren con el programa: mañana seguirán en el disco.' },
+  ]}
+/>
 
-- Rutas con `Path` y `Path.of(…)`.
-- Escribir texto con `Files.writeString` y `Files.write`.
-- Leer un fichero entero con `Files.readString` o línea a línea con `Files.readAllLines`.
-- Ficheros grandes con `BufferedReader` y `BufferedWriter`.
-- Comprobar si existe un fichero, crearlo y borrarlo.
-- Gestionar `IOException` con `try` y `catch`.
-- Un mini proyecto: guardar y cargar una lista de tareas en CSV.
+## Datos que sobreviven
 
-## Un adelanto
+Las variables desaparecen cuando el programa termina. Para conservar algo, guárdalo en un **fichero**. Java moderno usa dos clases de `java.nio.file`:
 
-```java
-import java.nio.file.Files;
-import java.nio.file.Path;
+- **`Path`**: la ruta, es decir, *dónde* está.
+- **`Files`**: las acciones, es decir, *qué* haces con él.
 
-Path ruta = Path.of("notas.txt");
-Files.writeString(ruta, "Java mola\n");
+```java run
+import java.nio.file.*;
+
+Path ruta = Path.of("saludo.txt");
+Files.writeString(ruta, "Hola desde un fichero");
+
 System.out.println(Files.readString(ruta));
+System.out.println("¿Existe? " + Files.exists(ruta));
+System.out.println("Ocupa " + Files.size(ruta) + " bytes");
 ```
+
+<Nota>
+Aquí cada ejecución empieza con un disco vacío, así que los ejemplos crean el fichero antes de leerlo. En tu ordenador se quedaría guardado en la carpeta del programa.
+</Nota>
+
+## Escribir y añadir
+
+Por defecto, escribir **sustituye** todo el contenido. Para añadir al final, usa `APPEND`:
+
+```java run
+import java.nio.file.*;
+import java.util.List;
+
+Path ruta = Path.of("diario.txt");
+Files.write(ruta, List.of("Lunes: estudio", "Martes: practico"));
+Files.writeString(ruta, "Miércoles: descanso\n", StandardOpenOption.APPEND);
+
+for (String linea : Files.readAllLines(ruta)) {
+    System.out.println("> " + linea);
+}
+```
+
+`writeString` guarda un texto tal cual, y los saltos de línea los pones tú con `\n`. `write` recibe una lista y pone una línea por elemento.
+
+## Las cosas fallan: IOException
+
+El disco es un mundo exterior: el fichero puede no existir, estar protegido o no caber. Por eso casi todo en `Files` lanza **`IOException`**, una excepción comprobada que Java te obliga a tratar:
+
+```java run
+import java.io.IOException;
+import java.nio.file.*;
+
+public class Main {
+    public static void main(String[] args) {
+        try {
+            System.out.println(Files.readString(Path.of("fantasma.txt")));
+        } catch (NoSuchFileException e) {
+            System.out.println("No encuentro " + e.getFile());
+        } catch (IOException e) {
+            System.out.println("Error de lectura: " + e.getMessage());
+        }
+    }
+}
+```
+
+`NoSuchFileException` es hija de `IOException`, así que va primero: lo concreto, antes que lo general.
+
+## Ficheros grandes, línea a línea
+
+`readAllLines` carga el fichero entero en memoria. Si ocupa gigas, mejor léelo poco a poco con un **`BufferedReader`**. Ábrelo en un **`try` con recursos**, que lo cierra solo, incluso si hay un error:
+
+```java run
+import java.io.*;
+import java.nio.file.*;
+import java.util.List;
+
+Path ruta = Path.of("frutas.txt");
+Files.write(ruta, List.of("pera", "uva", "kiwi"));
+
+try (BufferedReader lector = Files.newBufferedReader(ruta)) {
+    String linea;
+    int n = 1;
+    while ((linea = lector.readLine()) != null) {
+        System.out.println(n + ": " + linea);
+        n++;
+    }
+}   // aquí se cierra
+```
+
+<Cuidado>
+Un fichero que no se cierra puede quedar bloqueado o a medio escribir. Si abres un lector o un escritor, que sea siempre en los paréntesis del `try`.
+</Cuidado>
+
+## Guardar objetos en CSV
+
+Un **CSV** es un fichero de texto con los campos separados por comas. Lo abre cualquier hoja de cálculo. Para guardar objetos conviertes cada uno en una línea, y al leer haces el camino contrario:
+
+<Cadena
+  etapas={[
+    { tipo: 'En memoria', nombre: 'Tarea("Leer", true)', detalle: 'un objeto', flecha: 'a texto' },
+    { tipo: 'En el disco', nombre: 'Leer,true', detalle: 'una línea del CSV', flecha: 'split(",")' },
+    { tipo: 'En memoria', nombre: 'Tarea("Leer", true)', detalle: 'otra vez un objeto' },
+  ]}
+  titulo="Ida y vuelta entre un objeto y una línea de texto."
+/>
+
+```java run
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+
+record Tarea(String texto, boolean hecha) {
+    String aCsv() {
+        return texto + "," + hecha;
+    }
+
+    static Tarea deCsv(String linea) {
+        String[] campos = linea.split(",");
+        return new Tarea(campos[0], Boolean.parseBoolean(campos[1]));
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        List<Tarea> tareas = List.of(new Tarea("Leer", true), new Tarea("Practicar", false));
+        Path ruta = Path.of("tareas.csv");
+
+        Files.write(ruta, tareas.stream().map(Tarea::aCsv).toList());
+
+        for (String linea : Files.readAllLines(ruta)) {
+            System.out.println(Tarea.deCsv(linea));
+        }
+    }
+}
+```
+
+Si un campo puede llevar comas, este método sencillo se rompe. En un proyecto de verdad se usa una biblioteca de CSV o el formato JSON.
+
+## Otras operaciones
+
+| Método | Qué hace |
+| --- | --- |
+| `Files.exists(ruta)` | dice si existe |
+| `Files.createDirectories(ruta)` | crea la carpeta y las que falten |
+| `Files.copy(a, b)` | copia |
+| `Files.move(a, b)` | mueve o cambia el nombre |
+| `Files.deleteIfExists(ruta)` | borra, sin error si no estaba |
+| `Files.list(carpeta)` | recorre lo que hay dentro, como stream |
+
+<Truco title="Has llegado al final">
+Con esto ya sabes escribir programas completos: leen datos, los procesan, controlan sus errores y guardan el resultado. Solo te queda el examen.
+</Truco>
