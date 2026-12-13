@@ -25,9 +25,11 @@ export interface Progress {
   read: Record<string, number>;
   /** Mejor resultado de cada examen, por id de bloque. */
   exams: Record<string, ExamResult>;
+  /** «bloque/pregunta» -> fecha del último fallo. Desaparece al acertarla. */
+  missed: Record<string, number>;
 }
 
-const empty = (): Progress => ({ v: 1, exercises: {}, read: {}, exams: {} });
+const empty = (): Progress => ({ v: 1, exercises: {}, read: {}, exams: {}, missed: {} });
 
 let memory: Progress | null = null;
 let storageOk: boolean | null = null;
@@ -114,6 +116,16 @@ export function recordExam(block: string, score: number, total: number, passed: 
   const best = !prev || score / total > prev.score / prev.total ? { score, total, passed, at: Date.now() } : prev;
   persist({ ...p, exams: { ...p.exams, [block]: { ...best, passed: best.passed || Boolean(prev?.passed) } } });
   return { firstPass };
+}
+
+export function recordAnswers(block: string, results: Record<string, boolean>) {
+  const p = loadProgress();
+  const missed = { ...p.missed };
+  for (const [id, ok] of Object.entries(results)) {
+    if (ok) delete missed[`${block}/${id}`];
+    else missed[`${block}/${id}`] = Date.now();
+  }
+  persist({ ...p, missed });
 }
 
 export function resetProgress() {

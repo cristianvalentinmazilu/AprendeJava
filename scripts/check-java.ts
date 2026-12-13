@@ -136,6 +136,23 @@ for (const file of walk(LESSONS).sort()) {
   console.log(`  ${n} ejemplos y ${(data.exercises ?? []).length} retos revisados`);
 }
 
+// Preguntas «¿Qué muestra…?»: la opción correcta debe ser justo lo que sale al ejecutar el código.
+for (const f of readdirSync(join(ROOT, 'src/content/examenes'))) {
+  const name = `examen-${f.replace('.yaml', '')}`;
+  if (filter && !name.includes(filter)) continue;
+  const { questions = [] } = parse(readFileSync(join(ROOT, 'src/content/examenes', f), 'utf8'));
+  const runnable = questions.filter((q: any) => q.code && /^¿Qué muestra/.test(q.question));
+  console.log(`\n${name}`);
+  for (const q of runnable) {
+    checks++;
+    const want = normalize(String(q.options[q.answer]));
+    const r = runJava(q.code);
+    const got = !r.compiled ? 'No compila' : r.code !== 0 ? `Error: ${r.stderr.split('\n')[0]}` : normalize(r.stdout).replace(/\n/g, ' ');
+    if (got !== want) fail(`pregunta «${q.id}»`, `La respuesta dice «${want}» y sale «${got}».`);
+  }
+  console.log(`  ${runnable.length} de ${questions.length} preguntas ejecutadas`);
+}
+
 if (!filter || 'playground'.includes(filter)) {
   console.log('\nplayground');
   for (const ex of PLAYGROUND_EXAMPLES) {

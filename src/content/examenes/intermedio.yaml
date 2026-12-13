@@ -1,5 +1,244 @@
 block: intermedio
 title: Examen del bloque Intermedio
-description: Métodos, clases y objetos, herencia, interfaces y encapsulación.
-status: borrador
-questions: []
+description: Métodos, clases y objetos, herencia, interfaces y encapsulación. En cada intento salen diez preguntas distintas; apruebas con siete aciertos.
+passScore: 0.7
+questions:
+  - id: void
+    question: ¿Qué significa `void` en la cabecera de un método?
+    options: [Que no recibe parámetros, Que no devuelve nada, Que es privado, Que está vacío]
+    answer: 1
+    explanation: '`void` ocupa el lugar del tipo de retorno e indica que el método no devuelve ningún valor.'
+
+  - id: copia
+    question: ¿Qué muestra este código?
+    code: |
+      public class Main {
+          static void sumar(int x) {
+              x = x + 10;
+          }
+
+          public static void main(String[] args) {
+              int x = 5;
+              sumar(x);
+              System.out.println(x);
+          }
+      }
+    options: ['15', '10', '5', No compila]
+    answer: 2
+    explanation: 'El método recibe una copia del valor. Cambia su copia, no la variable de `main`.'
+
+  - id: sobrecarga
+    question: ¿Cuándo pueden dos métodos de una clase llamarse igual?
+    options:
+      - Cuando tienen parámetros distintos
+      - Nunca
+      - Cuando devuelven tipos distintos, aunque los parámetros sean iguales
+      - Solo si uno es `static`
+    answer: 0
+    explanation: 'Es la sobrecarga: Java los distingue por los parámetros. El tipo que devuelven no basta.'
+
+  - id: return
+    question: ¿Qué muestra este código?
+    code: |
+      public class Main {
+          static int f(int n) {
+              if (n > 3) {
+                  return 1;
+              }
+              return 2;
+          }
+
+          public static void main(String[] args) {
+              System.out.println(f(5) + f(3));
+          }
+      }
+    options: ['2', '4', '12', '3']
+    answer: 3
+    explanation: '`f(5)` devuelve 1 y `f(3)` devuelve 2, porque 3 no es mayor que 3. Son enteros, así que se suman.'
+
+  - id: constructor
+    question: ¿Qué es cierto sobre un constructor?
+    options:
+      - Siempre devuelve `void`
+      - Se llama igual que la clase y no tiene tipo de retorno
+      - Solo puede haber uno por clase
+      - Se llama `new`
+    answer: 1
+    explanation: '`new` lo ejecuta, pero su nombre es el de la clase. Puede haber varios con parámetros distintos.'
+
+  - id: referencias
+    question: ¿Qué muestra este código?
+    code: |
+      class Caja { int n; }
+
+      public class Main {
+          public static void main(String[] args) {
+              Caja a = new Caja();
+              Caja b = a;
+              b.n = 7;
+              System.out.println(a.n);
+          }
+      }
+    options: ['0', 'null', '7', No compila]
+    answer: 2
+    explanation: '`b = a` copia la flecha, no la caja. Las dos variables apuntan al mismo objeto.'
+
+  - id: this
+    question: ¿Para qué sirve `this` en `this.nombre = nombre;`?
+    options:
+      - Para distinguir el atributo del parámetro que se llama igual
+      - Para crear un objeto nuevo
+      - Para llamar a la clase padre
+      - Para hacer el atributo `static`
+    answer: 0
+    explanation: '`this.nombre` es el atributo de este objeto y `nombre` a secas, el parámetro.'
+
+  - id: 'null'
+    question: ¿Qué pasa al usar un método de una variable que vale `null`?
+    options:
+      - No hace nada
+      - No compila nunca
+      - Se crea el objeto automáticamente
+      - Se lanza `NullPointerException`
+    answer: 3
+    explanation: 'La variable no apunta a ningún objeto, así que no hay nadie que ejecute el método.'
+
+  - id: extends
+    question: ¿En qué caso tiene sentido usar herencia?
+    options:
+      - Un coche y su motor
+      - Un gato y un animal
+      - Una biblioteca y sus libros
+      - Una persona y su nombre
+    answer: 1
+    explanation: 'Un gato **es un** animal. En los demás casos uno **tiene** al otro, así que es un atributo.'
+
+  - id: polimorfismo
+    question: ¿Qué muestra este código?
+    code: |
+      class A {
+          String f() { return "A"; }
+      }
+
+      class B extends A {
+          @Override
+          String f() { return "B"; }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              A x = new B();
+              System.out.println(x.f());
+          }
+      }
+    options: [A, No compila, B, AB]
+    answer: 2
+    explanation: 'Se ejecuta la versión del objeto real, que es un `B`, aunque la variable sea de tipo `A`.'
+
+  - id: super
+    question: ¿Qué muestra este código?
+    code: |
+      class A {
+          A() { System.out.print("A"); }
+      }
+
+      class B extends A {
+          B() { System.out.print("B"); }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              new B();
+          }
+      }
+    options: [AB, B, BA, A]
+    answer: 0
+    explanation: 'Antes de ejecutar el constructor de la hija, Java llama siempre al del padre, aunque no escribas `super()`.'
+
+  - id: abstracta
+    question: ¿Qué no se puede hacer con una clase `abstract`?
+    options:
+      - Tener atributos
+      - Tener métodos con cuerpo
+      - Heredar de ella
+      - Crear objetos con `new`
+    answer: 3
+    explanation: 'Está pensada para que otras hereden de ella. Sí puede tener atributos y métodos normales.'
+
+  - id: cuantas-interfaces
+    question: ¿Cuántas clases puede heredar y cuántas interfaces puede implementar una clase?
+    options:
+      - Una clase y todas las interfaces que quiera
+      - Las que quiera de ambas
+      - Una de cada
+      - Todas las clases que quiera y una interfaz
+    answer: 0
+    explanation: 'Solo hay un padre con `extends`, pero con `implements` puedes poner varias interfaces separadas por comas.'
+
+  - id: 'default'
+    question: ¿Qué es un método `default` de una interfaz?
+    options:
+      - El primero que se ejecuta
+      - Uno que ya trae cuerpo y que las clases reciben hecho
+      - Uno privado
+      - Uno que es obligatorio sobrescribir
+    answer: 1
+    explanation: 'Las clases lo reciben gratis y pueden sobrescribirlo si quieren.'
+
+  - id: implements-public
+    question: ¿Qué muestra este código?
+    code: |
+      interface Saludo { String decir(); }
+
+      class Cortes implements Saludo {
+          String decir() { return "Buenas"; }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              System.out.println(new Cortes().decir());
+          }
+      }
+    options: [Buenas, 'null', No compila, Saludo]
+    answer: 2
+    explanation: 'Los métodos de una interfaz son públicos. A `decir()` de `Cortes` le falta `public`.'
+
+  - id: private
+    question: ¿Desde dónde se puede usar un atributo `private`?
+    options:
+      - Desde cualquier clase del paquete
+      - Desde su clase y sus hijas
+      - Desde cualquier sitio
+      - Solo desde su propia clase
+    answer: 3
+    explanation: 'Ni siquiera las clases hijas lo ven directamente. Para eso están los getters o `protected`.'
+
+  - id: static-compartido
+    question: ¿Qué muestra este código?
+    code: |
+      class Taza {
+          static int total = 0;
+          Taza() { total++; }
+      }
+
+      public class Main {
+          public static void main(String[] args) {
+              new Taza();
+              new Taza();
+              new Taza();
+              System.out.println(Taza.total);
+          }
+      }
+    options: ['1', '3', '0', No compila]
+    answer: 1
+    explanation: 'El atributo `static` es uno solo para toda la clase, así que cada taza nueva suma en el mismo contador.'
+
+  - id: inmutable
+    question: ¿Qué muestra este código?
+    code: |
+      String s = "hola";
+      s.toUpperCase();
+      System.out.println(s);
+    options: [HOLA, Hola, No compila, hola]
+    answer: 3
+    explanation: 'Los `String` son inmutables: `toUpperCase` devuelve un texto nuevo, y aquí nadie lo ha guardado.'

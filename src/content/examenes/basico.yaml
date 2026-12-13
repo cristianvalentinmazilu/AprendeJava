@@ -1,6 +1,6 @@
 block: basico
 title: Examen del bloque Básico
-description: Variables, tipos, operadores, condicionales, bucles y arrays. Diez preguntas; apruebas con siete aciertos.
+description: Variables, tipos, operadores, condicionales, bucles y arrays. En cada intento salen diez preguntas distintas; apruebas con siete aciertos.
 passScore: 0.7
 questions:
   - id: tipo-precio
@@ -132,3 +132,81 @@ questions:
       - Depende del ordenador
     answer: 1
     explanation: '`5 > 3` es `true`, así que `!(5 > 3)` es `false`. Pero `2 == 2` es `true`, y con `||` basta con que una parte sea verdadera.'
+
+  - id: resto
+    question: ¿Qué muestra este código?
+    code: |
+      System.out.println(17 % 5);
+    options: ['3', '2', '3.4', '5']
+    answer: 1
+    explanation: '`%` da el resto: 17 = 5 × 3 + 2. El 3 sería el resultado de `17 / 5`.'
+
+  - id: cast
+    question: ¿Qué muestra este código?
+    code: |
+      double precio = 9.99;
+      System.out.println((int) precio);
+    options: ['10', '9.99', '9', No compila]
+    answer: 2
+    explanation: 'El cast a `int` corta los decimales, no redondea.'
+
+  - id: final
+    question: ¿Qué pasa al intentar cambiar el valor de una variable declarada con `final`?
+    options:
+      - No compila
+      - Se cambia sin problema
+      - Se cambia, pero sale un aviso
+      - El programa se detiene al ejecutarse
+    answer: 0
+    explanation: 'Una variable `final` es una constante. El compilador lo detecta antes de ejecutar nada.'
+
+  - id: do-while
+    question: ¿Qué diferencia hay entre `while` y `do-while`?
+    options:
+      - Ninguna, son dos formas de escribir lo mismo
+      - '`do-while` solo funciona con números'
+      - '`while` ejecuta el bloque al menos una vez'
+      - '`do-while` ejecuta el bloque al menos una vez'
+    answer: 3
+    explanation: '`do-while` mira la condición al final, así que el bloque siempre se ejecuta una primera vez.'
+
+  - id: continue
+    question: ¿Qué muestra este código?
+    code: |
+      for (int i = 1; i <= 4; i++) {
+          if (i == 2) {
+              continue;
+          }
+          System.out.print(i);
+      }
+    options: ['1', '134', '1234', '34']
+    answer: 1
+    explanation: '`continue` salta solo la vuelta del 2. Con `break` se habría parado en el 1.'
+
+  - id: array-vacio
+    question: ¿Qué muestra este código?
+    code: |
+      int[] notas = new int[3];
+      System.out.println(notas[1]);
+    options: ['0', 'null', '1', No compila]
+    answer: 0
+    explanation: 'Las casillas de un array de números nuevo empiezan a 0.'
+
+  - id: ternario
+    question: ¿Qué muestra este código?
+    code: |
+      int n = 7;
+      System.out.println(n % 2 == 0 ? "par" : "impar");
+    options: [par, 'true', impar, 'false']
+    answer: 2
+    explanation: '`7 % 2` es 1, así que la condición es falsa y se elige lo que va tras los dos puntos.'
+
+  - id: javac
+    question: ¿Qué hace `javac`?
+    options:
+      - Ejecuta el programa
+      - Instala Java
+      - Borra los errores del código
+      - Traduce tu código a bytecode
+    answer: 3
+    explanation: '`javac` es el compilador: crea el fichero `.class`. Después, `java` lo ejecuta en la máquina virtual.'

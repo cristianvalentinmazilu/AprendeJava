@@ -73,7 +73,7 @@ export async function getCourse() {
       ...block,
       lessons: own,
       examReady: exam?.data.status === 'lista' && exam.data.questions.length > 0,
-      examQuestions: exam?.data.questions.length ?? 0,
+      examQuestions: Math.min(10, exam?.data.questions.length ?? 0),
     };
   });
 

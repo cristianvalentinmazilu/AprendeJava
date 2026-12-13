@@ -22,7 +22,9 @@ const block = blockById(Astro.params.bloque!)!;
 const ready = exam?.data.status === 'lista' && exam.data.questions.length > 0;
 const questions = exam?.data.questions ?? [];
 const passScore = exam?.data.passScore ?? 0.7;
-const needed = Math.ceil(questions.length * passScore);
+// De todas las preguntas salen PICK al azar en cada intento.
+const PICK = Math.min(10, questions.length);
+const needed = Math.ceil(PICK * passScore);
 const { prev, next } = await neighbours(`examen-${block.id}`);
 const inline = (s: string) => marked.parseInline(s) as string;
 ---
@@ -37,7 +39,7 @@ const inline = (s: string) => marked.parseInline(s) as string;
         {
           ready && (
             <div class="lesson-meta">
-              <span class="chip">{questions.length} preguntas</span>
+              <span class="chip">{PICK} preguntas al azar de {questions.length}</span>
               <span class="chip">Apruebas con {needed}</span>
               <span class="chip chip-done" data-best hidden />
             </div>
@@ -66,7 +68,7 @@ const inline = (s: string) => marked.parseInline(s) as string;
             class="exam"
             data-exam={block.id}
             data-needed={needed}
-            data-answers={JSON.stringify(questions.map((q) => q.answer))}
+            data-pick={PICK}
             data-achievement={JSON.stringify(block.achievement)}
             data-badge={badgeSvg(ROMAN[block.number - 1] ?? String(block.number), block.achievement.title, true, 120)}
             data-next-url={next?.href}
@@ -76,7 +78,7 @@ const inline = (s: string) => marked.parseInline(s) as string;
             <div class="exam-result" tabindex="-1" hidden />
             <ol class="questions">
               {questions.map((q, i) => (
-                <li class="q" data-q={i}>
+                <li class="q" data-q={q.id} data-answer={q.answer}>
                   <fieldset>
                     <legend>
                       <span class="q-num">Pregunta {i + 1}</span>
@@ -90,7 +92,7 @@ const inline = (s: string) => marked.parseInline(s) as string;
                     <div class="q-options">
                       {q.options.map((opt, j) => (
                         <label class="q-option">
-                          <input type="radio" name={`q${i}`} value={j} />
+                          <input type="radio" name={q.id} value={j} />
                           <span set:html={inline(opt)} />
                         </label>
                       ))}
