@@ -27,7 +27,7 @@ const { prev, next } = await neighbours(`examen-${block.id}`);
 const inline = (s: string) => marked.parseInline(s) as string;
 ---
 
-<Base title={`Examen: ${block.title}`} description={exam?.data.description ?? block.summary} currentExam={block.id}>
+<Base title={`Examen: ${block.title}`} description={exam?.data.description ?? block.summary} currentExam={block.id} noindex={!ready}>
   <div class="page">
     <div class="exam-wrap">
       <header class="lesson-head">

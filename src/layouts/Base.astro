@@ -20,9 +20,11 @@ interface Props {
   currentSlug?: string;
   currentExam?: string;
   currentPath?: string;
+  /** Páginas sin contenido propio todavía (borradores, 404, enlaces personales). */
+  noindex?: boolean;
 }
 
-const { title, description = SITE.description, currentSlug, currentExam, currentPath } = Astro.props;
+const { title, description = SITE.description, currentSlug, currentExam, currentPath, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const clientCourse = await getClientCourse();
@@ -47,6 +49,12 @@ const published = allLessons.filter((l) => l.ready).length / allLessons.length;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(url('/og.png'), Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aprende Java: curso gratuito en castellano" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       // Aplica el tema antes de pintar la página para evitar parpadeos.
