@@ -6,7 +6,7 @@ import { runnableCodeTransformer } from './src/lib/shiki-runnable.mjs';
 // En GitHub Actions estas variables las rellena el workflow (actions/configure-pages).
 // En local se usan los valores por defecto.
 // BASE_PATH vacío (dominio propio) significa la raíz.
-const site = process.env.SITE_URL || 'https://aprende-java.github.io';
+const site = process.env.SITE_URL || 'https://cristianvalentinmazilu.github.io';
 const base = process.env.BASE_PATH === undefined ? '/aprende-java' : process.env.BASE_PATH || '/';
 
 export default defineConfig({
