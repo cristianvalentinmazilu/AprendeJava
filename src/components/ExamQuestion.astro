@@ -1,0 +1,148 @@
+---
+// Pregunta de examen. La usan el examen de cada bloque y la página de repaso.
+import type { CollectionEntry } from 'astro:content';
+import { Code } from 'astro:components';
+import { marked } from 'marked';
+
+interface Props {
+  question: CollectionEntry<'exams'>['data']['questions'][number];
+  number?: number;
+  label?: string;
+  block?: string;
+}
+const { question: q, number = 1, label, block } = Astro.props;
+const inline = (s: string) => marked.parseInline(s) as string;
+---
+
+<li class="q" data-q={q.id} data-block={block} data-answer={q.answer}>
+  <fieldset>
+    <legend>
+      <span class="q-num">{label ?? `Pregunta ${number}`}</span>
+      <span class="q-text" set:html={inline(q.question)} />
+    </legend>
+    {q.code && (
+      <div class="q-code">
+        <Code code={q.code.replace(/\n$/, '')} lang="java" theme="css-variables" />
+      </div>
+    )}
+    <div class="q-options">
+      {q.options.map((opt, j) => (
+        <label class="q-option">
+          <input type="radio" name={q.id} value={j} />
+          <span set:html={inline(opt)} />
+        </label>
+      ))}
+    </div>
+    <p class="q-feedback" hidden>
+      <strong class="q-verdict" />
+      <span set:html={inline(q.explanation)} />
+    </p>
+  </fieldset>
+</li>
+
+<style>
+  /* Sin esto, una línea de código larga ensancha la página en el móvil. */
+  .q {
+    min-width: 0;
+  }
+  .q fieldset {
+    margin: 0;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    min-width: 0;
+  }
+  .q legend {
+    padding: 0;
+    float: left;
+    width: 100%;
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .q legend + * {
+    clear: both;
+  }
+  .q-num {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    font-weight: 650;
+    margin-bottom: 4px;
+  }
+  .q-text :global(code) {
+    font-size: 0.88em;
+  }
+  .q-code {
+    clear: both;
+    padding-top: 12px;
+  }
+  .q-options {
+    clear: both;
+    display: grid;
+    gap: 8px;
+    padding-top: 14px;
+  }
+  .q-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+    font-size: var(--step-0);
+  }
+  .q-option:hover {
+    border-color: var(--line-strong);
+  }
+  .q-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue);
+    flex: none;
+    margin: 0;
+  }
+  .q-option:has(input:checked) {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .q-option:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .q-option :global(code) {
+    font-size: 0.9em;
+  }
+  .q-option[data-state='correct'] {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .q-option[data-state='wrong'] {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .q[data-result] .q-option {
+    cursor: default;
+  }
+  .q-feedback {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+    font-size: var(--step-0);
+  }
+  .q-feedback :global(code) {
+    font-size: 0.88em;
+  }
+  .q-verdict {
+    margin-right: 6px;
+  }
+  .q[data-result='ok'] .q-verdict {
+    color: var(--green);
+  }
+  .q[data-result='ko'] .q-verdict {
+    color: var(--red);
+  }
+</style>
