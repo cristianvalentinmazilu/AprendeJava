@@ -4,34 +4,19 @@
 // funcionando y el progreso se guarda solo en memoria mientras dure la visita.
 
 import type { ClientCourse } from './course';
+import { emptyProgress as empty, type Progress } from './progress-data.ts';
+
+export type { ExamResult, Progress } from './progress-data.ts';
 
 export const STORAGE_KEY = 'aprende-java:progreso:v1';
 export const CODE_PREFIX = 'aprende-java:codigo:';
 export const CERT_KEY = 'aprende-java:certificado';
 export const CHANGE_EVENT = 'aprende-java:progreso';
 
-export interface ExamResult {
-  score: number;
-  total: number;
-  passed: boolean;
-  at: number;
-}
+/** De dónde viene un cambio: el alumno, otra pestaña o el servidor del código personal. */
+export type ChangeSource = 'local' | 'tab' | 'sync';
 
-export interface Progress {
-  v: 1;
-  /** «leccion/ejercicio» -> fecha en la que se resolvió. */
-  exercises: Record<string, number>;
-  /** Lecciones sin ejercicios marcadas como leídas. */
-  read: Record<string, number>;
-  /** Mejor resultado de cada examen, por id de bloque. */
-  exams: Record<string, ExamResult>;
-  /** «bloque/pregunta» -> fecha del último fallo. Desaparece al acertarla. */
-  missed: Record<string, number>;
-  /** Repasos hechos de cada reto: cuántos y cuándo fue el último. */
-  reviews: Record<string, { n: number; at: number }>;
-}
-
-const empty = (): Progress => ({ v: 1, exercises: {}, read: {}, exams: {}, missed: {}, reviews: {} });
+const notify = (source: ChangeSource) => window.dispatchEvent(new CustomEvent<ChangeSource>(CHANGE_EVENT, { detail: source }));
 
 let memory: Progress | null = null;
 let storageOk: boolean | null = null;
@@ -67,14 +52,14 @@ export function loadProgress(): Progress {
   return memory;
 }
 
-function persist(p: Progress) {
+function persist(p: Progress, source: ChangeSource = 'local') {
   memory = p;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
   } catch {
     /* sin almacenamiento: se queda en memoria */
   }
-  window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
+  notify(source);
 }
 
 // Si el progreso cambia en otra pestaña, recargamos la copia en memoria.
@@ -82,10 +67,13 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key === STORAGE_KEY) {
       memory = null;
-      window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
+      notify('tab');
     }
   });
 }
+
+/** Ahora, pero nunca antes del último «Empezar de cero» (por si el reloj va atrasado respecto a otro dispositivo). */
+const now = (p: Progress) => Math.max(Date.now(), p.reset + 1);
 
 export const exerciseKey = (lesson: string, exercise: string) => `${lesson}/${exercise}`;
 
@@ -97,7 +85,7 @@ export function markExerciseSolved(lesson: string, exercise: string) {
   const p = loadProgress();
   const key = exerciseKey(lesson, exercise);
   if (p.exercises[key]) return;
-  persist({ ...p, exercises: { ...p.exercises, [key]: Date.now() } });
+  persist({ ...p, exercises: { ...p.exercises, [key]: now(p) } });
 }
 
 // ---------- Repaso espaciado ----------
@@ -126,12 +114,12 @@ export function markReviewed(key: string) {
   const p = loadProgress();
   const due = nextReview(p, key);
   if (due === null || due > Date.now()) return;
-  persist({ ...p, reviews: { ...p.reviews, [key]: { n: (p.reviews[key]?.n ?? 0) + 1, at: Date.now() } } });
+  persist({ ...p, reviews: { ...p.reviews, [key]: { n: (p.reviews[key]?.n ?? 0) + 1, at: now(p) } } });
 }
 
-/** Sustituye todo el progreso (al importar una copia). */
-export function replaceProgress(p: Progress) {
-  persist(p);
+/** Sustituye todo el progreso (al importar una copia o al recibirlo del servidor). */
+export function replaceProgress(p: Progress, source: ChangeSource = 'local') {
+  persist(p, source);
 }
 
 export function isLessonRead(lesson: string): boolean {
@@ -141,7 +129,7 @@ export function isLessonRead(lesson: string): boolean {
 export function markLessonRead(lesson: string) {
   const p = loadProgress();
   if (p.read[lesson]) return;
-  persist({ ...p, read: { ...p.read, [lesson]: Date.now() } });
+  persist({ ...p, read: { ...p.read, [lesson]: now(p) } });
 }
 
 export function recordExam(block: string, score: number, total: number, passed: boolean): { firstPass: boolean } {
@@ -149,7 +137,7 @@ export function recordExam(block: string, score: number, total: number, passed: 
   const prev = p.exams[block];
   const firstPass = passed && !prev?.passed;
   // Guardamos el mejor intento y no se pierde un aprobado anterior.
-  const best = !prev || score / total > prev.score / prev.total ? { score, total, passed, at: Date.now() } : prev;
+  const best = !prev || score / total > prev.score / prev.total ? { score, total, passed, at: now(p) } : prev;
   persist({ ...p, exams: { ...p.exams, [block]: { ...best, passed: best.passed || Boolean(prev?.passed) } } });
   return { firstPass };
 }
@@ -157,14 +145,23 @@ export function recordExam(block: string, score: number, total: number, passed: 
 export function recordAnswers(block: string, results: Record<string, boolean>) {
   const p = loadProgress();
   const missed = { ...p.missed };
+  const fixed = { ...p.fixed };
   for (const [id, ok] of Object.entries(results)) {
-    if (ok) delete missed[`${block}/${id}`];
-    else missed[`${block}/${id}`] = Date.now();
+    const key = `${block}/${id}`;
+    if (!ok) {
+      missed[key] = now(p);
+      delete fixed[key];
+    } else if (key in missed) {
+      fixed[key] = now(p);
+      delete missed[key];
+    }
   }
-  persist({ ...p, missed });
+  persist({ ...p, missed, fixed });
 }
 
-export function resetProgress() {
+/** `everywhere`: con código personal, deja la marca para que los demás dispositivos también empiecen de cero. */
+export function resetProgress(everywhere = false) {
+  const reset = everywhere ? now(loadProgress()) : 0;
   try {
     const remove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -175,7 +172,7 @@ export function resetProgress() {
   } catch {
     /* nada que borrar */
   }
-  persist(empty());
+  persist({ ...empty(), reset });
 }
 
 // ---------- Código guardado de los ejercicios ----------
@@ -271,6 +268,6 @@ export function readPublished(): number {
   return Number(document.getElementById('datos-curso')?.dataset.published ?? 1);
 }
 
-export function onProgressChange(cb: () => void) {
-  window.addEventListener(CHANGE_EVENT, cb);
+export function onProgressChange(cb: (source: ChangeSource) => void) {
+  window.addEventListener(CHANGE_EVENT, (e) => cb((e as CustomEvent<ChangeSource>).detail));
 }

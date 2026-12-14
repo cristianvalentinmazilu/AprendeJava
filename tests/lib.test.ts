@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mergeProgress, parseBackup } from '../src/lib/backup.ts';
+import { parseBackup } from '../src/lib/backup.ts';
 import { decodeCert, encodeCert, linkedInUrl } from '../src/lib/certificate.ts';
 import { normalizeOutput, requirementMet } from '../src/lib/check.ts';
 import { explainCompileError, explainRuntimeError } from '../src/lib/explain.ts';
 import { certificatePercent, dueReviews } from '../src/lib/progress.ts';
+import { cleanProgress, mergeProgress, reviveProgress, sameProgress } from '../src/lib/progress-data.ts';
 import { isFragment, mapLines, parseTestOutput, prepareProgram } from '../src/lib/runner/prepare.ts';
 
 test('los requisitos ignoran comentarios y textos', () => {
@@ -91,7 +92,7 @@ test('con medio curso publicado no se llega al 100 %', () => {
   assert.equal(certificatePercent(s, 1), 100);
 });
 
-const progress = (over: object) => ({ v: 1 as const, exercises: {}, read: {}, exams: {}, missed: {}, reviews: {}, ...over });
+const progress = (over: object) => ({ v: 1 as const, exercises: {}, read: {}, exams: {}, missed: {}, fixed: {}, reviews: {}, reset: 0, ...over });
 
 test('una copia se valida y descarta lo que no toca', () => {
   assert.throws(() => parseBackup('hola'), /dañado/);
@@ -119,4 +120,52 @@ test('el repaso llega a los 3, 7 y 21 días y luego termina', () => {
   assert.deepEqual(dueReviews(p(1), 7 * day), []);
   assert.deepEqual(dueReviews(p(1), 8 * day), ['a/1']);
   assert.deepEqual(dueReviews(p(3), 999 * day), []);
+});
+
+test('una pregunta acertada en un dispositivo no vuelve como fallada desde otro', () => {
+  const old = progress({ missed: { 'basico/1': 10, 'basico/2': 10 } });
+  const now = progress({ fixed: { 'basico/1': 20, 'basico/2': 20 } });
+  assert.deepEqual(mergeProgress(old, now).missed, {});
+  // Si se falla otra vez después, vuelve a salir.
+  assert.deepEqual(mergeProgress(now, progress({ missed: { 'basico/2': 30 } })).missed, { 'basico/2': 30 });
+});
+
+test('empezar de cero llega a los demás dispositivos, pero una copia se puede recuperar', () => {
+  const other = progress({ exercises: { 'a/1': 10, 'a/2': 60 }, exams: { basico: { score: 9, total: 10, passed: true, at: 10 } }, reviews: { 'a/1': { n: 2, at: 20 } } });
+  const reset = progress({ reset: 50 });
+  const m = mergeProgress(other, reset);
+  assert.deepEqual([m.exercises, m.exams, m.reviews, m.reset], [{ 'a/2': 60 }, {}, {}, 50]);
+  const back = mergeProgress(reset, reviveProgress(other, reset.reset));
+  assert.deepEqual(Object.keys(back.exercises).sort(), ['a/1', 'a/2']);
+  assert.equal(back.exams.basico.passed, true);
+});
+
+test('la unión no depende del orden y repetirla no cambia nada', () => {
+  // Generador sencillo con semilla: las pruebas dan siempre lo mismo.
+  let seed = 7;
+  const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+  const some = <T>(make: () => T) => Object.fromEntries(['a/1', 'a/2', 'b/1'].filter(() => rnd(2)).map((k) => [k, make()]));
+  const random = () =>
+    progress({
+      exercises: some(() => 1 + rnd(9)),
+      read: some(() => 1 + rnd(9)),
+      exams: some(() => ({ score: rnd(4), total: 3, passed: rnd(2) === 1, at: 1 + rnd(9) })),
+      missed: some(() => 1 + rnd(9)),
+      fixed: some(() => 1 + rnd(9)),
+      reviews: some(() => ({ n: rnd(3), at: 1 + rnd(9) })),
+      reset: rnd(3) ? 0 : rnd(6),
+    });
+  for (let i = 0; i < 3000; i++) {
+    const [a, b] = [random(), random()];
+    const m = mergeProgress(a, b);
+    assert.ok(sameProgress(m, mergeProgress(b, a)), JSON.stringify([a, b]));
+    assert.ok(sameProgress(m, mergeProgress(m, b)), JSON.stringify([a, b]));
+    assert.ok(sameProgress(m, mergeProgress(m, a)), JSON.stringify([a, b]));
+  }
+});
+
+test('el progreso que llega de fuera se limpia', () => {
+  assert.deepEqual(cleanProgress(null), progress({}));
+  const p = cleanProgress({ exercises: { 'a/1': 5, 'a/2': -1, 'a/3': Infinity, '<b>': 5 }, exams: { x: { score: 1, total: 0, passed: true, at: 1 } }, reset: 'ayer', extra: 1 });
+  assert.deepEqual(p, progress({ exercises: { 'a/1': 5 } }));
 });

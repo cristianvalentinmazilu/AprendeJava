@@ -1,5 +1,6 @@
 // Copia de seguridad del progreso en un archivo JSON, para cambiar de navegador u ordenador.
-import { CERT_KEY, CODE_PREFIX, loadProgress, replaceProgress, type ExamResult, type Progress } from './progress.ts';
+import { cleanProgress, isObject, mergeProgress, reviveProgress, type Progress } from './progress-data.ts';
+import { CERT_KEY, CODE_PREFIX, loadProgress, replaceProgress } from './progress.ts';
 
 export interface Backup {
   app: 'aprende-java';
@@ -9,20 +10,6 @@ export interface Backup {
   code: Record<string, string>;
   certificate: string | null;
 }
-
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const KEY = /^[\w-]+(?:\/[\w-]+)?$/;
-const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
-
-function pick<T>(source: unknown, valid: (v: unknown) => v is T): Record<string, T> {
-  const out: Record<string, T> = {};
-  if (isObject(source)) for (const [k, v] of Object.entries(source)) if (KEY.test(k) && k !== '__proto__' && valid(v)) out[k] = v;
-  return out;
-}
-
-const isExam = (v: unknown): v is ExamResult =>
-  isObject(v) && isTime(v.at) && typeof v.score === 'number' && typeof v.total === 'number' && v.total > 0 && typeof v.passed === 'boolean';
-const isReview = (v: unknown): v is { n: number; at: number } => isObject(v) && isTime(v.at) && Number.isInteger(v.n);
 
 /** Lee el archivo y se queda solo con datos válidos. Lanza un error con un mensaje para el alumno si no es una copia. */
 export function parseBackup(text: string): Backup {
@@ -36,7 +23,6 @@ export function parseBackup(text: string): Backup {
     throw new Error('Ese archivo no es una copia de Aprende Java.');
   }
   if (raw.version !== 1) throw new Error('Esa copia es de una versión más nueva de la web. Recarga la página y prueba otra vez.');
-  const p = raw.progress;
   const code: Record<string, string> = {};
   if (isObject(raw.code)) {
     for (const [k, v] of Object.entries(raw.code)) if (typeof v === 'string' && v.length < 100_000 && /^[\w:/-]+$/.test(k)) code[k] = v;
@@ -45,36 +31,9 @@ export function parseBackup(text: string): Backup {
     app: 'aprende-java',
     version: 1,
     date: String(raw.date ?? ''),
-    progress: {
-      v: 1,
-      exercises: pick(p.exercises, isTime),
-      read: pick(p.read, isTime),
-      exams: pick(p.exams, isExam),
-      missed: pick(p.missed, isTime),
-      reviews: pick(p.reviews, isReview),
-    },
+    progress: cleanProgress(raw.progress),
     code,
     certificate: typeof raw.certificate === 'string' ? raw.certificate : null,
-  };
-}
-
-/** Une dos progresos sin perder nada: retos de ambos, la mejor nota de cada examen y el repaso más avanzado. */
-export function mergeProgress(a: Progress, b: Progress): Progress {
-  const exams = { ...a.exams };
-  for (const [k, e] of Object.entries(b.exams)) {
-    const mine = exams[k];
-    const best = !mine || e.score / e.total > mine.score / mine.total ? e : mine;
-    exams[k] = { ...best, passed: Boolean(mine?.passed) || e.passed };
-  }
-  const reviews = { ...a.reviews };
-  for (const [k, r] of Object.entries(b.reviews)) if (!reviews[k] || r.n > reviews[k].n) reviews[k] = r;
-  return {
-    v: 1,
-    exercises: { ...b.exercises, ...a.exercises },
-    read: { ...b.read, ...a.read },
-    exams,
-    missed: { ...b.missed, ...a.missed },
-    reviews,
   };
 }
 
@@ -101,5 +60,6 @@ export function restoreBackup(b: Backup) {
   } catch {
     /* sin almacenamiento */
   }
-  replaceProgress(mergeProgress(loadProgress(), b.progress));
+  const mine = loadProgress();
+  replaceProgress(mergeProgress(mine, reviveProgress(b.progress, mine.reset)));
 }
