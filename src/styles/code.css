@@ -195,8 +195,9 @@ pre.astro-code code {
 /* ---------- Mensajes de Moka (el dibujo se anima en moka.css) ---------- */
 
 .moka-row {
+  --moka-size: 84px;
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: var(--moka-size) 1fr;
   gap: 12px;
   align-items: start;
   padding: 14px;
@@ -208,8 +209,14 @@ pre.astro-code code {
 }
 
 .moka-row .moka {
-  width: 64px;
-  height: 64px;
+  width: var(--moka-size);
+  height: var(--moka-size);
+}
+
+@media (max-width: 600px) {
+  .moka-row {
+    --moka-size: 74px;
+  }
 }
 
 .moka-bubble {
@@ -228,7 +235,7 @@ pre.astro-code code {
   content: '';
   position: absolute;
   left: -9px;
-  top: 20px;
+  top: 26px;
   width: 14px;
   height: 14px;
   background: inherit;
