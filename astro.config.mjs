@@ -7,7 +7,7 @@ import { runnableCodeTransformer } from './src/lib/shiki-runnable.mjs';
 // En local se usan los valores por defecto.
 // BASE_PATH vacío (dominio propio) significa la raíz.
 const site = process.env.SITE_URL || 'https://cristianvalentinmazilu.github.io';
-const base = process.env.BASE_PATH === undefined ? '/aprende-java' : process.env.BASE_PATH || '/';
+const base = process.env.BASE_PATH === undefined ? '/AprendeJava' : process.env.BASE_PATH || '/';
 
 export default defineConfig({
   site,

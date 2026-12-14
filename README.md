@@ -6,7 +6,7 @@ Curso gratuito de Java en castellano, de básico a avanzado: lecciones cortas co
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321/aprende-java/
+npm run dev      # http://localhost:4321/AprendeJava/
 npm run build    # genera dist/
 npm run preview  # sirve dist/
 ```

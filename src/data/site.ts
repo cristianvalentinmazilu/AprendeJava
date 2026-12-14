@@ -17,7 +17,7 @@ export const SITE = {
   description:
     'Curso gratuito de Java en castellano: lecciones cortas con ejemplos que ejecutas en el navegador, ejercicios corregidos al momento y un examen al final de cada bloque.',
   // URL del repositorio para el enlace «Informar de un problema». Déjalo vacío para ocultarlo.
-  repoUrl: 'https://github.com/cristianvalentinmazilu/aprende-java',
+  repoUrl: 'https://github.com/cristianvalentinmazilu/AprendeJava',
   // Créditos del pie: «Web hecha por …». Añade aquí a quien haya participado.
   credits: [
     { name: 'Cristian Mazilu', instagram: 'https://www.instagram.com/_criis_.08/' },
