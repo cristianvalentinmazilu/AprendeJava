@@ -3,6 +3,7 @@ import Icon from '../components/Icon.astro';
 import Certificate from '../components/Certificate.astro';
 import Moka from '../components/Moka.astro';
 import Base from '../layouts/Base.astro';
+import { SYNC_URL } from '../lib/sync-config';
 import { getProjects } from '../lib/projects';
 import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
 
@@ -40,7 +41,9 @@ const faqs = [
   },
   {
     q: '¿Dónde se guarda mi progreso?',
-    a: 'En tu propio navegador (localStorage). No sale de tu dispositivo, así que si cambias de ordenador o borras los datos del navegador empezarás de cero. Lo único que se envía fuera es el código que ejecutas, que compilan los servicios Judge0 o Wandbox: no pongas en él datos personales.',
+    a: SYNC_URL
+      ? 'En tu propio navegador. Si quieres, crea un código personal en «Tu progreso»: se guarda también en nuestro servidor, sin cuenta ni correo, y podrás recuperarlo si borras el navegador o cambias de dispositivo. Aparte de eso, lo único que se envía fuera es el código que ejecutas, que compilan los servicios Judge0 o Wandbox: no pongas en él datos personales.'
+      : 'En tu propio navegador (localStorage). No sale de tu dispositivo, así que si cambias de ordenador o borras los datos del navegador empezarás de cero. Lo único que se envía fuera es el código que ejecutas, que compilan los servicios Judge0 o Wandbox: no pongas en él datos personales.',
   },
   {
     q: '¿Qué versión de Java se usa?',

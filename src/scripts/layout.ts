@@ -11,6 +11,7 @@ import {
   readPublished,
   storageAvailable,
 } from '../lib/progress';
+import { startSync } from '../lib/sync';
 import { initSearch } from './search';
 
 // ---------- Tema claro / oscuro ----------
@@ -124,4 +125,5 @@ if (!storageAvailable()) {
   document.querySelector<HTMLElement>('[data-storage-warning]')?.removeAttribute('hidden');
 }
 
+startSync();
 initSearch();

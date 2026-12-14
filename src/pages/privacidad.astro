@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+import { url } from '../lib/course';
+import { SYNC_URL } from '../lib/sync-config';
+---
+
+<Base title="Privacidad" description="Qué datos guarda Aprende Java, dónde y cómo borrarlos." currentPath="privacidad">
+  <div class="page">
+    <div class="privacy">
+      <h1 class="lesson-title">Privacidad</h1>
+      <p class="lesson-lead">No hay cuentas, ni publicidad, ni cookies de seguimiento. Esto es todo lo que se guarda y lo que sale de tu navegador.</p>
+
+      <h2>En tu navegador</h2>
+      <p>
+        Los retos resueltos, el código que escribes, las notas, el nombre de tu certificado y el modo claro u oscuro. Puedes
+        borrarlo en <a href={url('/progreso/')}>Tu progreso</a> o desde tu navegador.
+      </p>
+
+      {
+        SYNC_URL && (
+          <>
+            <h2>En nuestro servidor, solo si creas un código personal</h2>
+            <p>
+              <strong>Qué se guarda:</strong> los retos y lecciones completados, las notas de los exámenes, las preguntas
+              falladas, los repasos y la fecha del último uso. No se guarda tu nombre, ni tu correo, ni el código Java que
+              escribes.
+            </p>
+            <p>
+              <strong>Tu código personal</strong> no se guarda tal cual, sino una huella que sirve para comprobarlo pero no
+              para recuperarlo. Por eso no podemos darte otro si lo pierdes.
+            </p>
+            <p>
+              <strong>Dónde:</strong> en Cloudflare, la empresa que aloja el servidor. Para evitar abusos se usa tu dirección
+              IP al contar las peticiones; no la guardamos con tu progreso.
+            </p>
+            <p>
+              <strong>Cuánto tiempo:</strong> hasta que lo borres en <a href={url('/progreso/#guardar')}>Tu progreso</a>, o
+              hasta que pases dos años sin usarlo.
+            </p>
+          </>
+        )
+      }
+
+      <h2>Cuando ejecutas código</h2>
+      <p>
+        El código se envía a <a href="https://ce.judge0.com">Judge0</a> o <a href="https://wandbox.org">Wandbox</a>, dos
+        servicios externos que lo compilan y lo ejecutan. No escribas en él datos personales.
+      </p>
+
+      <h2>Quién está detrás</h2>
+      <p>
+        {SITE.credits.map((c) => c.name).join(' y ')}. La web está alojada en GitHub Pages. Si tienes alguna duda, escríbeme por{' '}
+        <a href={SITE.credits[0].instagram}>Instagram</a>.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .privacy {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .privacy h2 {
+    margin: 36px 0 10px;
+    font-size: var(--step-2);
+  }
+  .privacy p:not(.lesson-lead) {
+    color: var(--ink-2);
+  }
+  .privacy strong {
+    color: var(--ink);
+  }
+</style>

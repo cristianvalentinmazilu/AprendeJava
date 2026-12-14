@@ -3,11 +3,14 @@
 import type { EditorHandle } from '../lib/editor';
 import { normalizeOutput, requirementMet, type Requirement } from '../lib/check';
 import { NoBackendError, runJava, type RunResult, type TestCase } from '../lib/runner';
+import { getLink } from '../lib/sync';
+import { SYNC_URL } from '../lib/sync-config';
 import {
   clearCode,
   exerciseKey,
   isExerciseSolved,
   loadCode,
+  loadProgress,
   markExerciseSolved,
   markReviewed,
   saveCode,
@@ -98,6 +101,21 @@ function diffHtml(expected: string, actual: string, badLine: number): string {
   return `<div class="diff"><div><p>Esperada</p><pre>${lines(expected, false)}</pre></div><div><p>La tuya</p><pre>${
     actual ? lines(actual, true) : '<span class="bad-line">(nada)</span>'
   }</pre></div></div>`;
+}
+
+/** Una sola vez, tras los primeros retos: que el alumno sepa que puede no perder el progreso. */
+function saveReminder(): string {
+  const KEY = 'aprende-java:nube-aviso';
+  if (!SYNC_URL || getLink()) return '';
+  const solved = Object.keys(loadProgress().exercises).length;
+  try {
+    if (solved < 3 || localStorage.getItem(KEY)) return '';
+    localStorage.setItem(KEY, '1');
+  } catch {
+    return '';
+  }
+  const page = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/progreso/#guardar`;
+  return `</p><p>Por cierto, ya llevas ${solved} retos y solo están en este navegador. <a href="${page}">Guárdalos con un código</a> para no perderlos: es gratis y sin cuenta.`;
 }
 
 function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => void) {
@@ -230,12 +248,12 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
       return;
     }
 
+    solved();
     showMoka(moka, {
       mood: 'feliz',
       title: reviewing ? '¡Sigues en forma!' : `¡${section.dataset.word} superado!`,
-      html: md(cfg.tests?.length ? 'Todos los tests pasan. Buen trabajo.' : 'La salida es exactamente la esperada. Buen trabajo.'),
+      html: md(cfg.tests?.length ? 'Todos los tests pasan. Buen trabajo.' : 'La salida es exactamente la esperada. Buen trabajo.') + saveReminder(),
     });
-    solved();
   }
 
   async function run() {

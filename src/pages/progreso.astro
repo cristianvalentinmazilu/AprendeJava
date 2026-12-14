@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import PersonalCode from '../components/PersonalCode.astro';
 import { examUrl, getCourse, lessonUrl, url } from '../lib/course';
 import { getProjects } from '../lib/projects';
+import { SYNC_URL } from '../lib/sync-config';
 
 const { blocks } = await getCourse();
 const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.title, ids: x.steps.map((e) => e.id) }));
@@ -13,8 +15,11 @@ const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.titl
       <header class="lesson-head">
         <h1 class="lesson-title">Tu progreso</h1>
         <p class="lesson-lead">
-          Se guarda solo en este navegador: no hace falta registrarse. Si borras los datos del navegador o cambias de
-          dispositivo, empezarás de cero.
+          {
+            SYNC_URL
+              ? 'Se guarda en este navegador y no hace falta registrarse. Con un código personal, además, no lo pierdes si borras los datos del navegador o cambias de dispositivo.'
+              : 'Se guarda solo en este navegador: no hace falta registrarse. Si borras los datos del navegador o cambias de dispositivo, empezarás de cero.'
+          }
         </p>
       </header>
 
@@ -23,6 +28,8 @@ const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.titl
         <div><dt>Lecciones completadas</dt><dd data-stat="lessons">0</dd></div>
         <div><dt>Exámenes aprobados</dt><dd data-stat="exams">0</dd></div>
       </dl>
+
+      {SYNC_URL && <PersonalCode />}
 
       <section aria-labelledby="logros-titulo">
         <h2 id="logros-titulo" class="section-title">Logros</h2>
@@ -73,7 +80,7 @@ const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.titl
 
       <section class="danger" aria-labelledby="borrar-titulo">
         <h2 id="borrar-titulo" class="section-title">Empezar de cero</h2>
-        <p>Borra los retos resueltos, el código que has escrito y los resultados de los exámenes. No se puede deshacer.</p>
+        <p>Borra los retos resueltos, el código que has escrito y los resultados de los exámenes. No se puede deshacer.<span data-reset-linked hidden> Como usas un código personal, se borrará en todos tus dispositivos. Si solo quieres borrarlo aquí, desconecta antes este navegador.</span></p>
         <button class="btn btn-secondary" type="button" data-reset>Borrar mi progreso</button>
         <p class="reset-status" role="status"></p>
       </section>
@@ -83,6 +90,7 @@ const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.titl
 
 <script>
   import { createBackup, parseBackup, restoreBackup } from '../lib/backup';
+  import { getLink, onSyncStatus } from '../lib/sync';
   import { achievementsFor } from '../data/achievements';
   import { badgeSvg } from '../lib/badge-svg';
   import {
@@ -164,6 +172,11 @@ const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.titl
     importInput.value = '';
   });
 
+  const resetNote = document.querySelector<HTMLElement>('[data-reset-linked]')!;
+  const showResetNote = () => (resetNote.hidden = getLink() === null);
+  showResetNote();
+  onSyncStatus(showResetNote);
+
   const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset]');
   const status = document.querySelector<HTMLElement>('.reset-status');
   let armed = false;
@@ -180,7 +193,7 @@ const projects = (await getProjects()).map((x) => ({ slug: x.slug, title: x.titl
     }
     clearTimeout(timer);
     armed = false;
-    resetProgress();
+    resetProgress(getLink() !== null);
     resetBtn.textContent = 'Borrar mi progreso';
     if (status) status.textContent = 'Progreso borrado. Empiezas de cero.';
   });

@@ -2,6 +2,7 @@
 import { SITE } from '../data/site';
 import { url } from '../lib/course';
 import { icon } from '../lib/icons';
+import { SYNC_URL } from '../lib/sync-config';
 
 const year = new Date().getFullYear();
 const credits = SITE.credits;
@@ -25,8 +26,8 @@ const credits = SITE.credits;
       }
     </p>
     <p class="footer-privacy">
-      Tu progreso se guarda solo en tu navegador. El código que ejecutas se envía a Judge0 o Wandbox para compilarlo: no
-      escribas en él datos personales.
+      Tu progreso se guarda en tu navegador{SYNC_URL ? ' y, si creas un código personal, también en nuestro servidor' : ''}. El código que ejecutas se envía a Judge0 o Wandbox para compilarlo: no
+      escribas en él datos personales. <a href={url('/privacidad/')}>Privacidad</a>
     </p>
   </div>
   <nav class="footer-links" aria-label="Enlaces del pie">

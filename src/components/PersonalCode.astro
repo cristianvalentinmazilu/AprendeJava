@@ -1,0 +1,271 @@
+---
+// Código personal en «Tu progreso»: crear, recuperar, ver, desconectar y borrar. La lógica está en src/lib/sync.ts.
+import { url } from '../lib/course';
+---
+
+<section class="pcode" id="guardar" aria-labelledby="guardar-titulo">
+  <h2 id="guardar-titulo">Guardar mi progreso</h2>
+
+  <div data-view="off">
+    <p>
+      Crea un código personal y tu progreso se guardará solo, también fuera de este navegador. Sin cuenta, sin correo y
+      sin contraseña.
+    </p>
+    <div class="pcode-actions">
+      <button class="btn btn-primary" type="button" data-create>Crear mi código</button>
+      <button class="btn btn-secondary" type="button" data-have aria-expanded="false" aria-controls="pcode-form">Ya tengo un código</button>
+    </div>
+    <form id="pcode-form" hidden novalidate>
+      <label for="pcode-input">Tu código</label>
+      <div class="pcode-actions">
+        <input id="pcode-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MOKA-XXXX-XXXX-XXXX-XXXX" />
+        <button class="btn btn-primary" type="submit">Recuperar</button>
+      </div>
+      <p class="pcode-note">Lo que ya tengas en este navegador se suma: no se pierde nada.</p>
+    </form>
+  </div>
+
+  <div data-view="on" hidden>
+    <p class="pcode-value" data-code tabindex="-1"></p>
+    <p>
+      <strong>Guárdalo en un sitio seguro.</strong> Es la única forma de recuperar tu progreso y no podemos darte otro si lo
+      pierdes. No lo publiques: quien lo tenga puede ver y cambiar tu progreso.
+    </p>
+    <div class="pcode-actions">
+      <button class="btn btn-secondary" type="button" data-copy>Copiar</button>
+      <button class="btn btn-secondary" type="button" data-download>Descargar</button>
+      <button class="btn btn-secondary" type="button" data-share hidden>Enviármelo</button>
+    </div>
+    <p class="pcode-state" data-state></p>
+    <details>
+      <summary>Desconectar o borrar</summary>
+      <p>Desconectar olvida el código en este navegador, por ejemplo si no es tuyo. Tu progreso sigue guardado con el código.</p>
+      <button class="btn btn-secondary btn-small" type="button" data-disconnect>Desconectar este navegador</button>
+      <p>Borrar elimina tu progreso del servidor y el código deja de funcionar. Lo que hay en este navegador se queda.</p>
+      <button class="btn btn-secondary btn-small" type="button" data-delete>Borrar del servidor</button>
+    </details>
+  </div>
+
+  <p class="pcode-status" role="status" data-status></p>
+  <p class="pcode-note">Solo se guardan tus retos, lecciones, notas y repasos, no tu nombre ni el código que escribes. Se borra tras dos años sin usarse. <a href={url('/privacidad/')}>Más sobre privacidad</a></p>
+</section>
+
+<script>
+  import { connectLink, createLink, deleteRemote, disconnect, getLink, onSyncStatus, type SyncStatus } from '../lib/sync';
+
+  const root = document.querySelector<HTMLElement>('.pcode');
+  if (root) setup(root);
+
+  function setup(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const code = $('[data-code]');
+    const state = $('[data-state]');
+    const status = $('[data-status]');
+    const form = $<HTMLFormElement>('form');
+    const input = $<HTMLInputElement>('#pcode-input');
+    const have = $('[data-have]');
+
+    function say(text: string, error = false) {
+      status.textContent = text;
+      status.dataset.error = String(error);
+    }
+
+    function render(sync?: SyncStatus) {
+      const link = getLink();
+      $('[data-view="off"]').hidden = link !== null;
+      $('[data-view="on"]').hidden = link === null;
+      if (sync === 'gone') say('Ese código ya no existe en el servidor. Tu progreso sigue en este navegador: puedes crear otro código.', true);
+      if (!link) return;
+      code.textContent = link.code;
+      const when = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' }).format(link.at);
+      if (sync === 'saving') state.textContent = 'Guardando…';
+      else if (sync === 'offline') state.textContent = 'Sin conexión con el servidor. Tu progreso está a salvo en este navegador y se subirá cuando se pueda.';
+      else state.textContent = link.changes === link.saved ? `✓ Todo guardado (${when})` : 'Hay cambios pendientes de guardar.';
+    }
+
+    /** Desactiva el botón mientras trabaja y enseña el error si algo falla. */
+    async function busy(button: HTMLButtonElement, work: () => Promise<void>) {
+      if (button.disabled) return;
+      button.disabled = true;
+      say('Un momento…');
+      try {
+        await work();
+      } catch (err) {
+        say((err as Error).message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    $<HTMLButtonElement>('[data-create]').addEventListener('click', (e) =>
+      busy(e.currentTarget as HTMLButtonElement, async () => {
+        await createLink();
+        render();
+        say('Código creado. Cópialo o descárgalo ahora.');
+        code.focus();
+      }),
+    );
+
+    have.addEventListener('click', () => {
+      form.hidden = !form.hidden;
+      have.setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) input.focus();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      busy($<HTMLButtonElement>('[type="submit"]'), async () => {
+        const added = await connectLink(input.value);
+        input.value = '';
+        render();
+        say(added === 0 ? 'Código conectado.' : added === 1 ? 'Código conectado: se ha recuperado 1 reto.' : `Código conectado: se han recuperado ${added} retos.`);
+        code.focus();
+      });
+    });
+
+    $('[data-copy]').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        say('Código copiado.');
+      } catch {
+        getSelection()?.selectAllChildren(code);
+        say('No se ha podido copiar solo. El código está seleccionado: cópialo tú.', true);
+      }
+    });
+
+    const page = location.origin + location.pathname;
+    const text = () => `Mi código de Aprende Java: ${code.textContent}\nPara recuperar mi progreso: ${page}\n`;
+    $('[data-download]').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text()], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'codigo-aprende-java.txt';
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      say('Código descargado.');
+    });
+
+    const share = $('[data-share]');
+    share.hidden = !('share' in navigator);
+    share.addEventListener('click', () => navigator.share({ text: text() }).catch(() => {}));
+
+    $('[data-disconnect]').addEventListener('click', () => {
+      const old = getLink()?.code;
+      disconnect();
+      render();
+      say(`Navegador desconectado. Para volver necesitarás el código${old ? ` ${old}` : ''}.`);
+    });
+
+    const del = $<HTMLButtonElement>('[data-delete]');
+    const label = del.textContent!;
+    let timer: number | undefined;
+    const disarm = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      del.textContent = label;
+    };
+    del.addEventListener('click', () => {
+      if (!timer) {
+        del.textContent = 'Pulsa otra vez para borrarlo';
+        timer = window.setTimeout(disarm, 4000);
+        return;
+      }
+      disarm();
+      busy(del, async () => {
+        await deleteRemote();
+        render();
+        say('Borrado del servidor. Tu progreso sigue en este navegador.');
+      });
+    });
+
+    render();
+    onSyncStatus(render);
+  }
+</script>
+
+<style>
+  .pcode {
+    margin-top: 28px;
+    padding: 20px 22px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .pcode h2 {
+    margin: 0 0 8px;
+    font-size: var(--step-1);
+  }
+  .pcode p {
+    max-width: 64ch;
+    margin: 0 0 14px;
+    color: var(--ink-2);
+  }
+  .pcode strong {
+    color: var(--ink);
+  }
+  .pcode-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .pcode label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 650;
+  }
+  .pcode input {
+    flex: 1 1 16rem;
+    max-width: 24rem;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0.4em 0.8em;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    text-transform: uppercase;
+  }
+  .pcode .pcode-value {
+    width: fit-content;
+    max-width: 100%;
+    padding: 10px 16px;
+    border-radius: var(--radius-m);
+    background: var(--blue-soft);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: clamp(0.95rem, 4vw, 1.25rem);
+    font-weight: 700;
+    user-select: all;
+  }
+  .pcode .pcode-state {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .pcode details {
+    margin-bottom: 14px;
+  }
+  .pcode summary {
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .pcode details p {
+    margin: 12px 0 8px;
+  }
+  .pcode .pcode-status {
+    color: var(--green);
+    font-weight: 650;
+  }
+  .pcode .pcode-status[data-error='true'] {
+    color: var(--red);
+  }
+  .pcode .pcode-status:empty {
+    display: none;
+  }
+  .pcode .pcode-note {
+    margin-bottom: 0;
+    font-size: var(--step--1);
+  }
+</style>

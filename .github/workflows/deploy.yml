@@ -48,6 +48,8 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Servidor del código personal (servidor/). Sin esta línea, la web funciona sin él.
+          PUBLIC_SYNC_URL: https://aprende-java-progreso.cris-ai-bridge.workers.dev
 
       - uses: actions/upload-pages-artifact@v3
         with:
