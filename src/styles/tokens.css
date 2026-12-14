@@ -69,13 +69,15 @@
   --astro-code-token-string-expression: #a14500;
   --astro-code-token-link: #0b6a8f;
 
-  --mug: #fdfdfb;
-  --mug-face: #152430;
-  --mug-shade: #e3e7ef;
-  --mug-rim: #5382a1;
-  --coffee: #6b3f24;
-  --steam: #e76f00;
-  --cheek: #f4a9a1;
+  --mug: #fbf0dc;
+  --mug-face: #4a2c1c;
+  --mug-shade: #e6ceb0;
+  --mug-line: #7d5035;
+  --mug-shadow: rgb(125 80 53 / 0.16);
+  --coffee: #8f5427;
+  --coffee-light: #c48a56;
+  --steam: #d9b592;
+  --cheek: #f4a58f;
 }
 
 :root[data-theme='dark'] {
@@ -122,11 +124,13 @@
   --astro-code-token-string-expression: #ffb37a;
   --astro-code-token-link: #7cbbe0;
 
-  --mug: #eef1ea;
-  --mug-face: #0f1c26;
-  --mug-shade: #c9d0c8;
-  --mug-rim: #7cbbe0;
-  --coffee: #8a5634;
-  --steam: #ffa463;
-  --cheek: #e79a92;
+  --mug: #fbf0dc;
+  --mug-face: #4a2c1c;
+  --mug-shade: #e6ceb0;
+  --mug-line: #8f6043;
+  --mug-shadow: rgb(0 0 0 / 0.35);
+  --coffee: #8f5427;
+  --coffee-light: #c48a56;
+  --steam: #e8cfb4;
+  --cheek: #f4a58f;
 }
