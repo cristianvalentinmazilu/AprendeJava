@@ -414,6 +414,8 @@ const faqs = [
   .btn-big {
     min-height: 50px;
     padding-inline: 1.4em;
+    /* «Continuar: …» puede ser largo y en móvil no cabe en una línea. */
+    white-space: normal;
     font-size: var(--step-1);
   }
   .hero-facts {
