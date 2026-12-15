@@ -63,6 +63,8 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
 </figure>
 
 <script>
+  import { fadeIn, printOut } from '../../lib/motion';
+
   interface Paso {
     nota: string;
     visibles?: number;
@@ -93,13 +95,19 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
     let playing = !reduce;
     let visible = false;
     let timer: number | undefined;
+    let lastOut = '';
 
     function render() {
       const s = steps[i];
       const shown = s.visibles ?? lines.length;
       root.querySelectorAll('.ex-anno').forEach((a) => a.remove());
+      let order = 0;
       lines.forEach((l, n) => {
-        l.classList.toggle('ex-hidden', n >= shown);
+        const hide = n >= shown;
+        // Las líneas nuevas entran una detrás de otra.
+        const fresh = !hide && l.classList.contains('ex-hidden');
+        l.style.setProperty('--d', fresh ? `${Math.min(order++, 8) * 70}ms` : '0ms');
+        l.classList.toggle('ex-hidden', hide);
         l.classList.toggle('ex-hl', Boolean(s.resaltar?.includes(n + 1)));
       });
       if (s.etiqueta && s.resaltar?.length) {
@@ -121,6 +129,16 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
       });
       root.dataset.playing = String(playing && visible);
       schedule();
+    }
+
+    /** Pinta el paso y anima lo que ha cambiado (reserveHeight usa render a secas, sin animar). */
+    function showStep() {
+      render();
+      fadeIn(note);
+      fadeIn(root.querySelector('.ex-anno'));
+      const text = steps[i].salida ?? '';
+      if (text && text !== lastOut) printOut(out);
+      lastOut = text;
     }
 
     // Solo se anuncia a los lectores de pantalla el paso que pide la persona, no el avance automático.
@@ -150,7 +168,7 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
       timer = window.setTimeout(() => {
         if (i < steps.length - 1) {
           i++;
-          render();
+          showStep();
         } else {
           playing = false;
           syncPlay();
@@ -167,20 +185,20 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
     playBtn.addEventListener('click', () => {
       if (!playing && i === steps.length - 1) i = 0;
       playing = !playing;
-      render();
+      showStep();
       syncPlay();
     });
     root.querySelector('[data-ex="prev"]')?.addEventListener('click', () => {
       i = Math.max(0, i - 1);
       playing = false;
-      render();
+      showStep();
       syncPlay();
       announce();
     });
     root.querySelector('[data-ex="next"]')?.addEventListener('click', () => {
       i = Math.min(steps.length - 1, i + 1);
       playing = false;
-      render();
+      showStep();
       syncPlay();
       announce();
     });
@@ -188,7 +206,7 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
       g.addEventListener('click', () => {
         i = Number(g.dataset.go);
         playing = false;
-        render();
+        showStep();
         syncPlay();
         announce();
       }),
@@ -249,15 +267,20 @@ const { codigo, pasos, fichero = 'Main.java' } = Astro.props;
     display: inline-block;
     min-width: 100%;
     padding: 0 16px;
+    /* El resaltado pasa de izquierda a derecha, como un rotulador. */
+    --mark: color-mix(in srgb, var(--marker) 35%, transparent);
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 0 100%;
     transition:
-      opacity 0.35s ease,
-      background-color 0.25s ease;
+      opacity 0.3s ease var(--d, 0ms),
+      translate 0.3s var(--ease-out) var(--d, 0ms),
+      background-size 0.4s var(--ease-out) var(--d, 0ms);
   }
   .ex-code :global(.line.ex-hidden) {
     opacity: 0;
+    translate: -10px 0;
   }
   .ex-code :global(.line.ex-hl) {
-    background: color-mix(in srgb, var(--marker) 35%, transparent);
+    background-size: 100% 100%;
     box-shadow: inset 3px 0 0 var(--red);
   }
   .ex-code :global(.ex-anno) {

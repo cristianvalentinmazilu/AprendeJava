@@ -11,21 +11,53 @@ import {
   readPublished,
   storageAvailable,
 } from '../lib/progress';
+import { reducedMotion } from '../lib/motion';
 import { startSync } from '../lib/sync';
 import { initSearch } from './search';
 
 // ---------- Tema claro / oscuro ----------
 const THEME_KEY = 'aprende-java:tema';
 const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+let theme = document.documentElement.dataset.theme;
 
 function syncThemeButton() {
-  const dark = document.documentElement.dataset.theme === 'dark';
+  const dark = theme === 'dark';
   toggle?.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
 }
 
+/** Aplica el tema abriendo un círculo desde el botón, si el navegador sabe hacerlo. */
+function applyTheme() {
+  const root = document.documentElement;
+  const apply = () => {
+    root.dataset.theme = theme;
+  };
+  // Nunca dos transiciones a la vez: al encadenarlas (clics seguidos), Chrome bloquea la página.
+  if (!toggle || !document.startViewTransition || reducedMotion() || 'themeSwap' in root.dataset) return apply();
+  const box = toggle.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  root.dataset.themeSwap = '';
+  const transition = document.startViewTransition(apply);
+  transition.ready
+    .then(() =>
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+      ),
+    )
+    .catch(() => {
+      /* transición omitida (por ejemplo, con la pestaña oculta): el tema se aplica igual */
+    });
+  transition.finished.finally(() => {
+    delete root.dataset.themeSwap;
+  });
+}
+
 toggle?.addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
+  const next = theme === 'dark' ? 'light' : 'dark';
+  theme = next;
+  applyTheme();
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch {

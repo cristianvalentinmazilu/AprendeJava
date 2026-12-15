@@ -1,0 +1,222 @@
+/* Movimiento de la interfaz (Moka tiene el suyo en moka.css).
+   Regla: se anima lo que cambia por algo que hace el alumno, y dura poco.
+   Con «reducir movimiento» no se aplica nada de este archivo. */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Cambio de página y de tema ---------- */
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.18s;
+  }
+
+  /* El tema nuevo se abre en círculo desde el botón (la animación está en layout.ts). */
+  :root[data-theme-swap]::view-transition-old(root),
+  :root[data-theme-swap]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* En la portada, «Ver el temario» baja con suavidad. */
+  html:has(#temario) {
+    scroll-behavior: smooth;
+  }
+
+  /* ---------- Controles ---------- */
+
+  .icon-btn,
+  .ex-tab,
+  .side-link,
+  .search-trigger,
+  .q-option,
+  .project-list a {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .boxes span,
+  .side-link::before,
+  .side-block-num {
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      color 0.3s;
+  }
+
+  .side-status-bar span {
+    transition: width 0.6s var(--ease-out);
+  }
+
+  /* ---------- Buscador y fondo del menú ---------- */
+
+  .search-dialog,
+  .search-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.18s,
+      translate 0.22s var(--ease-out),
+      overlay 0.22s allow-discrete,
+      display 0.22s allow-discrete;
+  }
+
+  .search-dialog {
+    translate: 0 -12px;
+  }
+
+  .search-dialog[open],
+  .search-dialog[open]::backdrop {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .search-dialog[open],
+    .search-dialog[open]::backdrop {
+      opacity: 0;
+    }
+
+    .search-dialog[open] {
+      translate: 0 -12px;
+    }
+  }
+
+  .sidebar-backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.22s,
+      display 0.22s allow-discrete;
+  }
+
+  .sidebar-backdrop[data-open='true'] {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Desplegables ---------- */
+
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    /* flow-root: los márgenes del contenido cuentan en la altura y no hay salto al final. */
+    display: flow-root;
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.25s var(--ease-out),
+      content-visibility 0.25s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
+  /* ---------- Moka responde ---------- */
+
+  /* Solo en los mensajes creados al ejecutar o pedir una pista (createMoka). */
+  .moka-live .moka-bubble {
+    transform-origin: 0 32px;
+    animation: bubble-in 0.32s var(--ease-pop) backwards;
+  }
+
+  .moka-live .moka-bubble > p {
+    animation: rise-in 0.25s var(--ease-out) backwards;
+  }
+
+  /* ---------- Retos ---------- */
+
+  .ex-panel {
+    animation: fade-in 0.2s;
+  }
+
+  .test-list li {
+    animation: rise-in 0.25s var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 10) * 70ms);
+  }
+
+  .test-list .mark {
+    animation: pop-in 0.35s var(--ease-pop) backwards;
+    animation-delay: calc(min(var(--i, 0), 10) * 70ms + 80ms);
+  }
+
+  .diff,
+  .solution {
+    animation: rise-in 0.25s var(--ease-out);
+  }
+
+  .just-solved .ex-solved,
+  .ex-tab.just-solved {
+    animation: pop-in 0.45s var(--ease-pop);
+  }
+
+  /* Un anillo verde que se abre una vez alrededor del resultado. */
+  .just-solved .ex-feedback {
+    animation: solved-ring 0.9s ease-out;
+  }
+
+  .lesson-done:not([hidden]) {
+    animation: rise-in 0.4s var(--ease-out);
+  }
+
+  /* ---------- Examen ---------- */
+
+  .exam-result .achievement > svg {
+    animation: pop-in 0.5s var(--ease-pop) 0.55s backwards;
+  }
+
+  .q-feedback {
+    animation: rise-in 0.25s var(--ease-out);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: -8px 0;
+  }
+}
+
+@keyframes solved-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}

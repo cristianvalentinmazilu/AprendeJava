@@ -10,6 +10,7 @@ import {
   type Explanation,
   type Mood,
 } from '../lib/explain';
+import { printOut } from '../lib/motion';
 import { mokaSvg } from '../lib/moka-svg';
 import type { RunResult } from '../lib/runner/types';
 
@@ -82,6 +83,7 @@ export function consoleResult(con: HTMLElement, r: RunResult) {
     }
   }
   body.innerHTML = html;
+  printOut(body);
   foot.textContent = `Ejecutado con ${r.backend} en ${(r.durationMs / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} s`;
 }
 
@@ -106,7 +108,7 @@ export { explainUnavailable, md };
 
 export function createMoka(): HTMLElement {
   const row = document.createElement('div');
-  row.className = 'moka-row';
+  row.className = 'moka-row moka-live';
   row.hidden = true;
   row.innerHTML = `${mokaSvg('normal')}<div class="moka-bubble" data-mood="normal" aria-live="polite"></div>`;
   return row;

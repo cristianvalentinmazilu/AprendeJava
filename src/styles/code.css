@@ -156,6 +156,8 @@ pre.astro-code code {
   padding: 8px 14px 12px;
   white-space: pre-wrap;
   word-break: break-word;
+  /* Reserva una línea para que no salte al vaciarse mientras compila. */
+  min-height: calc(1.55em + 20px);
   max-height: 360px;
   overflow: auto;
 }

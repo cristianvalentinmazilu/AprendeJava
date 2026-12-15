@@ -169,6 +169,12 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
     return editorLoading;
   }
 
+  /** Marca el reto recién superado para animarlo (no al volver a abrir la página). */
+  function celebrate(on: boolean) {
+    panel.classList.toggle('just-solved', on);
+    section.querySelector(`.ex-tab[data-ex="${CSS.escape(cfg.id)}"]`)?.classList.toggle('just-solved', on);
+  }
+
   function solved() {
     panel.dataset.solved = 'true';
     if (reviewing) {
@@ -178,6 +184,7 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
     }
     markExerciseSolved(lesson, cfg.id);
     onSolved();
+    celebrate(true);
   }
 
   function evaluate(code: string, r: RunResult) {
@@ -193,13 +200,13 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
     if (cfg.tests?.length) {
       const list = r.tests ?? [];
       const items = list
-        .map((t) => {
+        .map((t, n) => {
           const why = t.passed
             ? ''
             : t.error
               ? `Ha lanzado ${escapeHtml(t.error)}`
               : `Se esperaba <code>${escapeHtml(t.expected ?? '')}</code> y ha dado <code>${escapeHtml(t.actual ?? '')}</code>`;
-          return `<li class="${t.passed ? 'pass' : 'fail'}"><span class="mark" aria-hidden="true">${t.passed ? '✓' : '✗'}</span><span><span class="visually-hidden">${t.passed ? 'Correcto: ' : 'Falla: '}</span><code>${escapeHtml(t.label)}</code>${why ? `<span class="why">${why}</span>` : ''}</span></li>`;
+          return `<li class="${t.passed ? 'pass' : 'fail'}" style="--i:${n}"><span class="mark" aria-hidden="true">${t.passed ? '✓' : '✗'}</span><span><span class="visually-hidden">${t.passed ? 'Correcto: ' : 'Falla: '}</span><code>${escapeHtml(t.label)}</code>${why ? `<span class="why">${why}</span>` : ''}</span></li>`;
         })
         .join('');
       tests.innerHTML = items ? `<ul class="test-list">${items}</ul>` : '';
@@ -260,6 +267,7 @@ function setupPanel(section: HTMLElement, panel: HTMLElement, onSolved: () => vo
     if (busy) return;
     busy = true;
     runBtn.disabled = true;
+    celebrate(false);
     const ed = await ensureEditor();
     const code = ed.getValue();
     saveCode(draftKey, code);

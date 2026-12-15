@@ -1,6 +1,7 @@
 // Examen de bloque: corrige, muestra explicaciones, guarda el mejor resultado y desbloquea el logro.
 
 import { md } from '../lib/explain';
+import { scrollBehavior } from '../lib/motion';
 import { mokaSvg } from '../lib/moka-svg';
 import { loadProgress, recordAnswers, recordExam } from '../lib/progress';
 
@@ -125,7 +126,7 @@ if (form) {
       </div>`;
     result.querySelector('[data-retry-top]')?.addEventListener('click', retry);
     result.focus();
-    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    result.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 
     submitBtn.hidden = true;
     retryBtn.hidden = false;
@@ -147,7 +148,7 @@ if (form) {
     result.innerHTML = '';
     submitBtn.hidden = false;
     retryBtn.hidden = true;
-    form!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    form!.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     questions[0]?.querySelector('input')?.focus({ preventScroll: true });
   }
 
