@@ -13,6 +13,7 @@ import {
 } from '../lib/progress';
 import { reducedMotion } from '../lib/motion';
 import { startSync } from '../lib/sync';
+import './moka-hover';
 import { initSearch } from './search';
 
 // ---------- Tema claro / oscuro ----------

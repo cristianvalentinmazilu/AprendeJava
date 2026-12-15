@@ -80,13 +80,7 @@
   animation: moka-sweat 2.4s ease-in infinite;
 }
 
-/* Al pasar el ratón, salta (otro nombre de animación para que vuelva a empezar). */
-@media (hover: hover) {
-  .moka:hover .cup,
-  .brand:hover .moka .cup {
-    animation: moka-jump-hover 0.9s;
-  }
-}
+/* El salto al pasar el ratón está en src/scripts/moka-hover.ts. */
 
 @keyframes moka-steam {
   0%,
@@ -138,27 +132,6 @@
   }
   44% {
     transform: translateY(-15px) rotate(-5deg) scale(0.95, 1.07);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
-  }
-  68% {
-    transform: scale(1.12, 0.84);
-  }
-  84% {
-    transform: scale(0.97, 1.04);
-  }
-}
-
-@keyframes moka-jump-hover {
-  0%,
-  100% {
-    transform: none;
-  }
-  16% {
-    transform: scale(1.1, 0.86);
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-  }
-  44% {
-    transform: translateY(-15px) rotate(5deg) scale(0.95, 1.07);
     animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
   }
   68% {
